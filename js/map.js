@@ -37,6 +37,51 @@ function criarMapa(container, center, zoom = 15) {
 // Cada mapa usa uma div com um id único.
 const map = criarMapa('map', [-46.7093, -23.6270], 15);
 
+const botao2D = document.getElementById('mapa-modo-2d');
+const botao3D = document.getElementById('mapa-modo-3d');
+
+if (botao2D && botao3D) {
+  let relevoAtivo = true; // O mapa começa em 3D, com prédios em volume.
+
+  function atualizarRelevo() {
+    const camadas = map.getStyle()?.layers ?? [];
+    for (const camada of camadas) {
+      if (camada.type === 'fill-extrusion') {
+        // Esconde só as camadas com volume. Ruas, nomes e marcadores continuam visíveis.
+        map.setLayoutProperty(camada.id, 'visibility', relevoAtivo ? 'visible' : 'none');
+      }
+    }
+  }
+
+  function selecionarModo(comRelevo) {
+    const mesmoModo = relevoAtivo === comRelevo;
+    // Ao trocar de modo, 2D abre de cima e 3D abre inclinado.
+    // Ao clicar no modo ativo, alterna entre 0° e 60°.
+    const inclinar = mesmoModo ? map.getPitch() === 0 : comRelevo;
+
+    relevoAtivo = comRelevo;
+    botao2D.setAttribute('aria-pressed', String(!relevoAtivo));
+    botao3D.setAttribute('aria-pressed', String(relevoAtivo));
+    atualizarRelevo();
+    map.easeTo({ pitch: inclinar ? 60 : 0 });
+  }
+
+  map.on('load', atualizarRelevo); // Aplica o modo escolhido quando o estilo carregar.
+  botao2D.addEventListener('click', () => selecionarModo(false));
+  botao3D.addEventListener('click', () => selecionarModo(true));
+}
+
+function girarMapa(graus) {
+  const anguloAtual = map.getBearing(); // Lê a rotação atual.
+  map.easeTo({
+    bearing: anguloAtual + graus, // Gira a câmera sem alterar a inclinação.
+    duration: 250,
+  });
+}
+
+document.getElementById('mapa-girar-esquerda')?.addEventListener('click', () => girarMapa(-30));
+document.getElementById('mapa-girar-direita')?.addEventListener('click', () => girarMapa(30));
+
 // Busca de lugares exclusiva do map2.
 const searchForm = document.querySelector('#map2-search-form');
 const searchInput = document.querySelector('#map2-search-input');
@@ -95,7 +140,10 @@ searchForm?.addEventListener('submit', async (event) => {
 });
 
 // A localização do usuário será aplicada ao primeiro mapa.
-if (navigator.geolocation) {
+if (
+  navigator.geolocation && // Verifica se o navegador oferece geolocalização.
+  window.confirm('Você permite que o Conexão Segura use sua localização para mostrar onde você está no mapa?')
+) {
   navigator.geolocation.getCurrentPosition(
     (position) => {
       const lon = position.coords.longitude;
@@ -117,7 +165,7 @@ if (navigator.geolocation) {
       alert('Não foi possível obter sua localização. Verifique as permissões do navegador.');
     }
   );
-} else {
+} else if (!navigator.geolocation) {
   alert('Seu navegador não suporta geolocalização.');
 }
 
