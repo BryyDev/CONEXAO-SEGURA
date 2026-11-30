@@ -254,3 +254,37 @@
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(snap);
   }
 })();
+
+
+/* Mostra a foto da sessão atual no botão Minha conta. */
+(async function carregarFotoDaConta() {
+  const botaoConta = document.querySelector('.header .icone-conta');
+  if (!botaoConta || !window.supabase) return;
+
+  try {
+    const cliente = window.supabase.createClient(
+      'https://mtbxxnunuwbmkzfzwnjy.supabase.co',
+      'sb_publishable_3wUv8rwr5d_V3Ios-5i_IA_NbR5fBJp',
+      { auth: { flowType: 'pkce', detectSessionInUrl: false } },
+    );
+    const { data, error } = await cliente.auth.getUser();
+    if (error || !data.user) return;
+
+    const perfil = data.user.user_metadata;
+    const foto = perfil?.avatar_url || perfil?.picture;
+    if (!foto) return;
+
+    // Só carrega fotos hospedadas pelo Google.
+    const urlFoto = new URL(foto);
+    if (urlFoto.protocol !== 'https:' || !urlFoto.hostname.endsWith('.googleusercontent.com')) return;
+
+    const imagem = document.createElement('img');
+    imagem.className = 'foto-conta';
+    imagem.alt = ''; // O link já anuncia Minha conta.
+    imagem.referrerPolicy = 'no-referrer';
+    imagem.addEventListener('load', () => botaoConta.replaceChildren(imagem), { once: true });
+    imagem.src = urlFoto.href; // O ícone padrão permanece se a imagem falhar.
+  } catch {
+    // Mantém o ícone padrão se a sessão ou a foto estiver indisponível.
+  }
+})();

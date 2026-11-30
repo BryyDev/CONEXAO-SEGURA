@@ -12,7 +12,7 @@ const confirmarSenha = document.getElementById("confirm-password"); // Procura o
 
 // 2. IDENTIFICANDO O ENVIO DO FORMULÁRIO
 
-formulario.addEventListener("submit", function(evento) { // Quando o formulário for enviado, executa tudo que está dentro desta função.
+formulario.addEventListener("submit", async function(evento) { // Quando o formulário for enviado, executa tudo que está dentro desta função.
 
     evento.preventDefault(); // Impede que o navegador recarregue a página ao enviar o formulário.
 
@@ -74,6 +74,42 @@ formulario.addEventListener("submit", function(evento) { // Quando o formulário
 
     // 9. RESULTADO FINAL
 
-    alert("Formulário validado! O cadastro real ainda precisa ser conectado ao Supabase."); // Esta mensagem só aparece se todas as verificações anteriores forem aprovadas.
+    const botaoCadastro = formulario.querySelector('button[type="submit"]'); // Evita enviar o mesmo cadastro duas vezes.
+    const statusCadastro = document.getElementById('status-cadastro'); // Mostra o resultado sem sair da página.
+    botaoCadastro.disabled = true;
+    statusCadastro.textContent = 'Criando conta…';
+
+    try {
+        // A chave publicável identifica o projeto para chamadas feitas pelo navegador.
+        const resposta = await fetch('https://mtbxxnunuwbmkzfzwnjy.supabase.co/auth/v1/signup', {
+            method: 'POST',
+            headers: {
+                apikey: 'sb_publishable_3wUv8rwr5d_V3Ios-5i_IA_NbR5fBJp',
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+                email: emailDigitado,
+                password: senhaDigitada,
+                data: { nome: nomeDigitado },
+            }),
+        });
+
+        if (!resposta.ok) {
+            statusCadastro.textContent = resposta.status === 429
+                ? 'Muitas tentativas. Aguarde um pouco e tente novamente.'
+                : 'Não foi possível criar a conta. Confira os dados e tente novamente.';
+            return;
+        }
+
+        const cadastro = await resposta.json();
+        formulario.reset(); // Limpa a senha e os demais campos depois do envio.
+        statusCadastro.textContent = cadastro.access_token
+            ? 'Conta criada. Use “Já tenho uma conta” para entrar.'
+            : 'Confira seu e-mail para confirmar a conta.';
+    } catch {
+        statusCadastro.textContent = 'Não foi possível conectar ao cadastro. Tente novamente.';
+    } finally {
+        botaoCadastro.disabled = false;
+    }
 
 }); // Encerra a função do evento submit e o addEventListener.
