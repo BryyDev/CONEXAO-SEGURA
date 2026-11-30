@@ -1,0 +1,934 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mapa 2 | Conexão Segura</title>
+  <link rel="icon" href="../assets/Favicon.png" type="image/png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap"
+  >
+  <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@3.6.2/dist/maplibre-gl.css">
+  <link rel="stylesheet" href="../mapa2/css/mapa2-app.css">
+
+  <!-- Carregue o MapLibre e os módulos antes do controlador principal, que usa suas funções globais. -->
+  <script src="https://unpkg.com/maplibre-gl@3.6.2/dist/maplibre-gl.js" defer></script>
+  <script src="../mapa2/js/mapa2.js" defer></script>
+  <script src="../mapa2/js/mapa2-iluminacao.js" defer></script>
+
+  <!-- Ocorrências usam um instantâneo agregado da SSP; atualize os pontos de alagamento com o script Node, pois o WFS bloqueia fetch no navegador. -->
+  <script src="../mapa2/js/mapa2-ocorrencias-dados.js" defer></script>
+  <script src="../mapa2/js/mapa2-ocorrencias.js" defer></script>
+  <script src="../mapa2/js/mapa2-alagamentos-dados.js" defer></script>
+  <script src="../mapa2/js/mapa2-alagamentos.js" defer></script>
+  <script src="../mapa2/js/mapa2-noticias-locais.js" defer></script>
+  <script src="../mapa2/js/mapa2-noticias-api.js" defer></script>
+  <script src="../mapa2/js/mapa2-alertas-locais.js" defer></script>
+  <script src="../mapa2/js/mapa2-clima.js" defer></script>
+  <script src="../mapa2/js/mapa2-zonas.js" defer></script>
+
+  <!-- O controlador deve ser o último script para encontrar os módulos anteriores já carregados. -->
+  <script src="../mapa2/js/mapa2-app.js" defer></script>
+
+  <!-- EmailJS usa chave pública; os modelos devem manter To Email e Reply To fixos. -->
+  <meta
+    name="conexao-emailjs"
+    data-servico="service_4cybsq5"
+    data-chave-publica="j0cgemak2d0kkphMn"
+    data-modelo-teste="template_cs_desvio_teste"
+    data-modelo-aviso="template_cs_desvio_aviso"
+  >
+</head>
+<body class="mapa2-app">
+  <!-- Barra de atalhos, cabeçalho de busca e painel lateral. -->
+  <nav class="mapa2-trilho" aria-label="Atalhos do mapa">
+    <button
+      class="mapa2-menu-toggle"
+      type="button"
+      aria-label="Menu lateral"
+      aria-expanded="true"
+      aria-controls="mapa2-lateral"
+    >
+      <svg
+        width="22"
+        height="22"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        aria-hidden="true"
+      >
+        <path d="M4 6h16M4 12h16M4 18h16" />
+      </svg>
+    </button>
+    <button type="button" data-acao="rotas">
+      <img src="../assets/configuracoes_de_usuario/icones/svg/compartilhar-localizacao.svg" alt="">
+      <span>Rotas</span>
+    </button>
+    <button type="button" data-acao="alertas">
+      <img src="../assets/mapTrue/bell.svg" alt="">
+      <span>Alertas</span>
+    </button>
+    <button type="button" data-acao="noticias">
+      <img src="../assets/configuracoes_de_usuario/icones/svg/documento.svg" alt="">
+      <span>Notícias</span>
+    </button>
+    <button
+      class="mapa2-atalho-contato"
+      type="button"
+      data-acao="contato-emergencia"
+      aria-label="Contato de emergência"
+      title="Contato de emergência"
+    >
+      <img src="../assets/configuracoes_de_usuario/icones/svg/telefone.svg" alt="">
+      <span>Contato</span>
+    </button>
+  </nav>
+  <header class="mapa2-topo">
+    <form class="mapa2-app-busca" id="mapa2-app-busca">
+      <button type="submit" aria-label="Buscar no mapa">
+        <img src="../assets/mapTrue/search.svg" alt="">
+      </button>
+      <input
+        type="search"
+        name="local"
+        aria-label="Buscar endereço ou bairro"
+        placeholder="Buscar endereço, bairro ou ponto de referência..."
+        list="sugestoes-busca"
+        autocomplete="off"
+        required
+      >
+      <datalist id="sugestoes-busca"></datalist>
+    </form>
+    <div class="mapa2-topo-acoes">
+      <button class="mapa2-regiao-botao" type="button" data-acao="regiao">
+        <img src="../assets/mapTrue/pin.svg" alt="">
+        <span id="mapa2-regiao-atual">Nenhuma região</span>
+        <img src="../assets/configuracoes_de_usuario/icones/svg/seta-baixo.svg" alt="">
+      </button>
+      <button type="button" data-acao="alertas" aria-label="Notificações">
+        <img src="../assets/mapTrue/bell.svg" alt="">
+      </button>
+      <a class="mapa2-conta" href="minha-conta.html" aria-label="Minha conta">
+        <span>US</span>
+        <span>Olá, Usuário</span>
+        <img src="../assets/configuracoes_de_usuario/icones/svg/seta-baixo.svg" alt="">
+      </a>
+    </div>
+  </header>
+
+  <!-- Painéis da navegação, transporte público, alertas e notícias. -->
+  <aside
+    class="mapa2-lateral"
+    id="mapa2-lateral"
+    aria-label="Navegação e informações do mapa"
+  >
+    <a class="mapa2-marca" href="../index.html" aria-label="Conexão Segura, início">
+      <img src="../assets/mapTrue/Logo.png" width="110" height="60" alt="Conexão Segura">
+    </a>
+    <nav class="mapa2-menu" aria-label="Mapa e ferramentas">
+      <a href="#mapa2-canvas" aria-current="page">
+        <img src="../assets/configuracoes_de_usuario/icones/svg/localizacao.svg" alt="">
+        Mapa
+      </a>
+      <button type="button" data-acao="alertas">
+        <img src="../assets/mapTrue/bell.svg" alt="">
+        Alertas
+        <span class="mapa2-contador">3</span>
+      </button>
+      <button type="button" data-acao="rotas">
+        <img src="../assets/configuracoes_de_usuario/icones/svg/compartilhar-localizacao.svg" alt="">
+        Planejar rota
+      </button>
+      <button
+        type="button"
+        data-acao="transporte-publico"
+        aria-expanded="false"
+        aria-controls="mapa2-transporte-painel"
+      >
+        <img src="../assets/noticias-mapa/Bus.png" alt="">
+        Transporte público
+      </button>
+      <button type="button" data-acao="regiao">
+        <img src="../assets/configuracoes_de_usuario/icones/svg/regiao.svg" alt="">
+        Regiões
+      </button>
+      <button type="button" data-acao="noticias">
+        <img src="../assets/configuracoes_de_usuario/icones/svg/documento.svg" alt="">
+        Notícias
+      </button>
+    </nav>
+    <section
+      class="mapa2-transporte-painel"
+      id="mapa2-transporte-painel"
+      aria-labelledby="mapa2-transporte-titulo"
+      hidden
+    >
+      <div class="mapa2-transporte-topo">
+        <h2 id="mapa2-transporte-titulo">Transporte público</h2>
+        <button type="button" id="mapa2-transporte-atualizar">Atualizar paradas</button>
+        <button type="button" id="mapa2-transporte-fechar">Fechar</button>
+      </div>
+      <p class="mapa2-transporte-status" id="mapa2-transporte-status" role="status">
+        Paradas próximas ao centro visível do mapa.
+      </p>
+      <div class="mapa2-transporte-paradas" id="mapa2-transporte-paradas"></div>
+      <section
+        class="mapa2-transporte-horarios"
+        id="mapa2-transporte-horarios"
+        aria-labelledby="mapa2-transporte-horarios-titulo"
+        hidden
+      >
+        <h3 id="mapa2-transporte-horarios-titulo"></h3>
+        <p id="mapa2-transporte-horarios-status" role="status"></p>
+        <div id="mapa2-transporte-horarios-lista"></div>
+      </section>
+      <p class="mapa2-transporte-fonte">
+        Horários de tabela, sem previsão em tempo real. Dados do
+        <a href="https://transitous.org/" target="_blank" rel="noopener noreferrer">
+          Transitous
+        </a>
+        —
+        <a href="https://transitous.org/sources/" target="_blank" rel="noopener noreferrer">
+          fontes de dados
+        </a>.
+      </p>
+    </section>
+    <section class="mapa2-atalhos" aria-labelledby="mapa2-atalhos-titulo">
+      <h2 id="mapa2-atalhos-titulo">Ações rápidas</h2>
+      <div>
+        <button type="button" data-acao="criar-alerta">
+          <img src="../assets/mapTrue/bell.svg" alt="">
+          Criar alerta
+        </button>
+        <button type="button" data-acao="reportar">
+          <img src="../assets/configuracoes_de_usuario/icones/svg/documento.svg" alt="">
+          Adicionar notícia
+        </button>
+        <button type="button" data-acao="compartilhar">
+          <img src="../assets/configuracoes_de_usuario/icones/svg/compartilhar-localizacao.svg" alt="">
+          Compartilhar
+        </button>
+        <button type="button" data-acao="apoio">
+          <img src="../assets/configuracoes_de_usuario/icones/svg/contato-apoio.svg" alt="">
+          Apoio
+        </button>
+        <button type="button" data-acao="emergencia">
+          <img src="../assets/configuracoes_de_usuario/icones/svg/telefone.svg" alt="">
+          Emergência
+        </button>
+      </div>
+    </section>
+    <section
+      class="mapa2-alertas"
+      id="mapa2-alertas"
+      aria-labelledby="mapa2-alertas-titulo"
+      tabindex="-1"
+    >
+      <div class="mapa2-alertas-topo">
+        <h2 id="mapa2-alertas-titulo">Perto de você</h2>
+        <a href="noticias.html">
+          Ver todas
+          <img src="../assets/configuracoes_de_usuario/icones/svg/seta-direita.svg" alt="">
+        </a>
+      </div>
+      <div class="mapa2-abas" role="tablist" aria-label="Conteúdo próximo">
+        <button
+          type="button"
+          id="mapa2-aba-alertas"
+          role="tab"
+          aria-selected="true"
+          aria-controls="mapa2-alertas-feed"
+        >
+          Alertas
+        </button>
+        <button
+          type="button"
+          id="mapa2-aba-noticias"
+          role="tab"
+          aria-selected="false"
+          aria-controls="mapa2-noticias-feed"
+        >
+          Notícias
+        </button>
+      </div>
+      <p class="mapa2-exemplo" id="mapa2-feed-status">
+        Exemplos e relatos locais; trânsito sem atualização ao vivo
+      </p>
+      <div
+        class="mapa2-lista"
+        id="mapa2-alertas-feed"
+        role="tabpanel"
+        aria-labelledby="mapa2-aba-alertas"
+      >
+        <button type="button" data-ponto="0">
+          <img src="../assets/index/noticia-pracas.png" alt="">
+          <span>
+            <small>Iluminação</small>
+            <strong>Poste apagado em trecho de grande circulação</strong>
+          </span>
+        </button>
+        <button type="button" data-ponto="1">
+          <img src="../assets/index/noticia-onibus.png" alt="">
+          <span>
+            <small>Obras</small>
+            <strong>Obra interdita faixa e muda o trajeto dos ônibus</strong>
+          </span>
+        </button>
+        <button type="button" data-ponto="2">
+          <img src="../assets/noticias-mapa/mapa.png" alt="">
+          <span>
+            <small>Alagamento</small>
+            <strong>Alagamento em via principal</strong>
+          </span>
+        </button>
+        <button type="button" data-ponto="3">
+          <img src="../assets/index/noticia-escolas.png" alt="">
+          <span>
+            <small>Apoio</small>
+            <strong>Posto de saúde amplia horário de atendimento</strong>
+          </span>
+        </button>
+      </div>
+      <div
+        class="mapa2-lista mapa2-noticias-feed"
+        id="mapa2-noticias-feed"
+        role="tabpanel"
+        aria-labelledby="mapa2-aba-noticias"
+        hidden
+      >
+        <section class="mapa2-noticias-publicas" aria-labelledby="mapa2-noticias-publicas-titulo">
+          <div class="mapa2-noticias-publicas-topo">
+            <h3 id="mapa2-noticias-publicas-titulo">Notícias recentes de São Paulo</h3>
+            <button type="button" id="mapa2-noticias-atualizar">Atualizar</button>
+          </div>
+          <p id="mapa2-noticias-api-status" role="status">As manchetes são carregadas sob demanda.</p>
+          <div id="mapa2-noticias-api-lista"></div>
+          <p>As manchetes não são verificadas como alertas; a API pública pode limitar consultas.</p>
+          <a href="https://www.gdeltproject.org/" target="_blank" rel="noopener noreferrer">Fonte: GDELT DOC API</a>
+        </section>
+        <div class="mapa2-lista mapa2-noticias-locais-feed" id="mapa2-noticias-locais-feed"></div>
+      </div>
+    </section>
+    <a class="mapa2-ajuda" href="../index.html#contato">
+      <img src="../assets/configuracoes_de_usuario/icones/svg/contato-apoio.svg" alt="">
+      Central de ajuda
+    </a>
+    <button class="mapa2-preferencias" type="button" data-acao="privacidade">
+      Preferências de privacidade
+    </button>
+  </aside>
+
+  <!-- Área principal: o canvas fica atrás dos formulários e controles flutuantes. -->
+  <main class="mapa2-area" aria-label="Mapa interativo do Estado de São Paulo">
+    <div
+      id="mapa2-canvas"
+      class="mapa2-canvas"
+      role="region"
+      aria-label="Mapa do Estado de São Paulo"
+    ></div>
+    <!-- Formulário de busca, confirmação, cálculo e simulação de rotas. -->
+    <form class="mapa2-rota" id="mapa2-rota">
+      <button
+        class="mapa2-rota-toggle"
+        type="button"
+        aria-expanded="true"
+        aria-controls="mapa2-rota-campos"
+      >
+        <span>Planejar rota</span><img src="../assets/configuracoes_de_usuario/icones/svg/seta-baixo.svg" alt="">
+      </button>
+      <div class="mapa2-rota-campos" id="mapa2-rota-campos">
+        <div class="mapa2-partida">
+          <label>
+            <img src="../assets/configuracoes_de_usuario/icones/svg/localizacao.svg" alt="">
+            <input
+              name="partida"
+              placeholder="Ponto de partida"
+              aria-label="Ponto de partida"
+              list="sugestoes-partida"
+              autocomplete="off"
+              required
+            >
+          </label>
+          <button
+            type="button"
+            data-acao="localizar-partida"
+            aria-label="Usar minha localização como ponto de partida"
+            aria-describedby="mapa2-localizacao-status"
+            title="Usar minha localização"
+          >
+            <img src="../assets/configuracoes_de_usuario/icones/svg/localizacao.svg" alt="">
+          </button>
+        </div>
+        <p class="mapa2-status" id="mapa2-localizacao-status" role="status"></p>
+        <label>
+          <img src="../assets/configuracoes_de_usuario/icones/svg/localizacao.svg" alt="">
+          <input
+            name="destino"
+            placeholder="Para onde você vai?"
+            aria-label="Destino"
+            list="sugestoes-destino"
+            autocomplete="off"
+            required
+          >
+        </label>
+        <datalist id="sugestoes-partida"></datalist>
+        <datalist id="sugestoes-destino"></datalist>
+        <div class="mapa2-marcar">
+          <button type="button" data-acao="marcar-partida">Marcar partida no mapa</button>
+          <button type="button" data-acao="marcar-destino">Marcar destino no mapa</button>
+        </div>
+        <div class="mapa2-rota-opcoes">
+          <label>
+            <img src="../assets/configuracoes_de_usuario/icones/svg/escudo.svg" alt="">
+            <select name="preferencia" aria-label="Opção de rota">
+              <option value="zonas">Menor risco estimado (histórico)</option>
+              <option value="iluminacao">Mais iluminada</option>
+              <option value="padrao">Sugerida</option>
+              <option value="curta">Mais curta</option>
+            </select>
+          </label>
+        </div>
+        <fieldset class="mapa2-transportes">
+          <legend>Meio de transporte</legend>
+          <label>
+            <input type="radio" name="transporte" value="foot" checked>
+            <img src="../assets/noticias-mapa/Near Me.png" alt="">
+            <span>A pé</span>
+          </label>
+          <label>
+            <input type="radio" name="transporte" value="bike">
+            <svg
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.6"
+              aria-hidden="true"
+            >
+              <circle cx="5.5" cy="16.5" r="3.5" />
+              <circle cx="18.5" cy="16.5" r="3.5" />
+              <path d="M5.5 16.5 9 10h6l-4 6.5H5.5M18.5 16.5l-3-9H13M8 10l-.7-2H5" />
+            </svg>
+            <span>Bicicleta</span>
+          </label>
+          <label>
+            <input type="radio" name="transporte" value="car">
+            <svg
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.6"
+              aria-hidden="true"
+            >
+              <path d="m4 11 2-5h12l2 5M4 11h16v7H4zM7 18v2m10-2v2M7 14h2m6 0h2" />
+            </svg>
+            <span>Carro</span>
+          </label>
+          <label>
+            <input type="radio" name="transporte" value="publico">
+            <img src="../assets/noticias-mapa/Bus.png" alt="">
+            <span>Transp. público</span>
+          </label>
+        </fieldset>
+        <fieldset class="mapa2-transporte-filtros" id="mapa2-transporte-filtros" hidden>
+          <legend>Usar nestas rotas</legend>
+          <label>
+            <input type="checkbox" name="filtro-transporte" value="BUS" checked>
+            Ônibus
+          </label>
+          <label>
+            <input type="checkbox" name="filtro-transporte" value="SUBWAY" checked>
+            Metrô
+          </label>
+          <label>
+            <input type="checkbox" name="filtro-transporte" value="REGIONAL_RAIL" checked>
+            Trem / CPTM
+          </label>
+        </fieldset>
+        <button class="mapa2-tracar" type="submit">
+          Traçar rota
+          <img src="../assets/configuracoes_de_usuario/icones/svg/seta-direita.svg" alt="">
+        </button>
+        <p class="mapa2-status" id="mapa2-avaliacao-rota" role="status"></p>
+        <section
+          class="mapa2-itinerarios"
+          id="mapa2-itinerarios"
+          aria-label="Opções de transporte público"
+          hidden
+        >
+          <h2>Opções de trajeto</h2>
+          <p>
+            Horários programados; confirme a operação com a empresa responsável.
+            <a href="https://transitous.org/sources/" target="_blank" rel="noopener noreferrer">
+              Fonte dos dados
+            </a>.
+          </p>
+          <div id="mapa2-itinerario-lista"></div>
+        </section>
+      </div>
+      <details class="mapa2-rota-habitual" id="mapa2-rota-habitual">
+        <summary>Rota habitual</summary>
+        <div class="mapa2-habitual-acoes">
+          <button type="button" id="mapa2-salvar-habitual" disabled>Salvar trajeto como habitual</button>
+          <button type="button" id="mapa2-carregar-habitual" disabled>Abrir rota habitual</button>
+          <p id="mapa2-habitual-status" role="status"></p>
+        </div>
+      </details>
+      <div class="mapa2-aviso-desvio" id="mapa2-aviso-desvio" hidden>
+        <strong id="mapa2-desvio-mensagem" role="alert"></strong>
+        <p id="mapa2-desvio-envio" role="status"></p>
+        <button type="button" id="mapa2-ver-trajeto-habitual">Ver trajeto no mapa</button>
+        <button type="button" id="mapa2-fechar-desvio">Fechar aviso</button>
+      </div>
+      <p class="mapa2-status" id="mapa2-app-status" role="status"></p>
+      <button
+        class="mapa2-iniciar-rota"
+        id="mapa2-iniciar-rota"
+        type="button"
+        disabled
+        title="Trace uma rota a pé, de bicicleta ou de carro para iniciar."
+      >
+        Iniciar rota
+      </button>
+      <div class="mapa2-simulacao" id="mapa2-controles-simulacao" hidden>
+        <button class="mapa2-simular-rota" type="button" id="mapa2-simular-habitual">Simular trajeto</button>
+        <label for="mapa2-velocidade-simulacao">
+          Velocidade
+          <select id="mapa2-velocidade-simulacao" aria-label="Velocidade da simulação">
+            <option value="0.5">0.5x</option>
+            <option value="1" selected>1x</option>
+            <option value="1.5">1.5x</option>
+            <option value="2">2x</option>
+          </select>
+        </label>
+      </div>
+    </form>
+    <!-- Controles sobrepostos ao mapa: camadas, zoom, localização e região. -->
+    <div class="mapa2-camadas" aria-label="Camadas do mapa">
+      <button type="button" data-acao="camada-alertas" aria-pressed="true">
+        <img src="../assets/mapTrue/bell.svg" alt="">
+        Alertas
+      </button>
+      <button type="button" data-acao="camada-transito" aria-pressed="true">
+        <img src="../assets/noticias-mapa/Bus.png" alt="">
+        Trânsito
+      </button>
+      <button type="button" data-acao="camada-rotas" aria-pressed="true">
+        <img src="../assets/configuracoes_de_usuario/icones/svg/compartilhar-localizacao.svg" alt="">
+        Rotas
+      </button>
+      <button type="button" data-acao="camada-clima" aria-pressed="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="4"></circle>
+          <path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"></path>
+        </svg>
+        Clima
+      </button>
+      <button
+        type="button"
+        data-acao="camadas"
+        aria-expanded="false"
+        aria-controls="mapa2-temas"
+      >
+        <img src="../assets/configuracoes_de_usuario/icones/svg/preferencias.svg" alt="">
+        Camadas
+      </button>
+    </div>
+    <div class="mapa2-controles" aria-label="Controles do mapa">
+      <button type="button" data-acao="localizar" aria-label="Minha localização">
+        <img src="../assets/configuracoes_de_usuario/icones/svg/localizacao.svg" alt="">
+      </button>
+      <div>
+        <button
+          type="button"
+          data-acao="girar-esquerda"
+          aria-label="Girar mapa para a esquerda"
+          title="Girar mapa para a esquerda"
+        >
+          ↶
+        </button>
+        <button
+          type="button"
+          data-acao="girar-direita"
+          aria-label="Girar mapa para a direita"
+          title="Girar mapa para a direita"
+        >
+          ↷
+        </button>
+      </div>
+      <div>
+        <button type="button" data-acao="aproximar" aria-label="Aproximar">+</button>
+        <button type="button" data-acao="afastar" aria-label="Afastar">−</button>
+      </div>
+    </div>
+    <div class="mapa2-local">
+      <img src="../assets/configuracoes_de_usuario/icones/svg/cidade.svg" alt="">
+      <span>
+        <strong id="mapa2-local-regiao">Nenhuma região</strong>
+        <small>Região do mapa</small>
+      </span>
+    </div>
+    <div class="mapa2-temas" id="mapa2-temas" hidden>
+      <section class="mapa2-modo-visual" aria-labelledby="mapa2-modo-visual-titulo">
+        <h2 id="mapa2-modo-visual-titulo">Visualização</h2>
+        <div role="radiogroup" aria-label="Modo do mapa">
+          <button type="button" role="radio" data-acao="modo-2d" aria-checked="false">
+            2D
+          </button>
+          <button type="button" role="radio" data-acao="modo-3d" aria-checked="true">
+            3D
+          </button>
+        </div>
+      </section>
+      <section class="mapa2-camadas-opcoes" aria-label="Camadas visíveis">
+        <label>
+          <input type="checkbox" data-camada="alertas" checked>
+          Alertas e apoio
+        </label>
+        <label>
+          <input type="checkbox" data-camada="transito" checked>
+          Trânsito reportado
+        </label>
+        <label>
+          <input type="checkbox" data-camada="zonas" checked>
+          Zonas históricas do Estado de São Paulo
+        </label>
+        <label>
+          <input type="checkbox" data-camada="noticias" checked>
+          Notícias locais no mapa
+        </label>
+        <label>
+          <input type="checkbox" data-camada="clima" checked>
+          Clima na área visível
+        </label>
+        <p>Relatos de trânsito são comunitários; não há feed de congestionamento em tempo real.</p>
+      </section>
+      <details class="mapa2-ocorrencias" id="mapa2-ocorrencias" open>
+        <summary>Ocorrências de celular</summary>
+        <div class="mapa2-ocorrencias-opcoes">
+          <p id="mapa2-ocorrencias-fonte"></p>
+          <button type="button" class="mapa2-ocorrencias-estado">
+            Ver estado de São Paulo
+          </button>
+          <div class="mapa2-ocorrencias-filtros">
+            <label>
+              Tipo
+              <select name="tipo-ocorrencia">
+                <option value="todos">Furtos e roubos</option>
+                <option value="furto">Furtos</option>
+                <option value="roubo">Roubos</option>
+              </select>
+            </label>
+            <label>
+              Período
+              <select name="turno-ocorrencia">
+                <option value="todos">Todos</option>
+                <option value="dia">Dia</option>
+                <option value="noite">Noite e madrugada</option>
+              </select>
+            </label>
+          </div>
+          <div
+            class="mapa2-ocorrencias-legenda"
+            aria-label="Legenda de ocorrências por área"
+          ></div>
+          <p id="mapa2-ocorrencias-status" role="status">Carregando a camada…</p>
+          <p>
+            Os hexágonos agregam registros estaduais, não são limites municipais nem zonas
+            oficiais de risco. Áreas sem cor podem ter ocorrências.
+          </p>
+        </div>
+      </details>
+      <details class="mapa2-ocorrencias mapa2-alagamentos" id="mapa2-alagamentos" open>
+        <summary>Enchentes e alagamentos</summary>
+        <div class="mapa2-ocorrencias-opcoes">
+          <label>
+            <input type="checkbox" name="pontos-alagamento" checked>
+            Pontos registrados na capital
+          </label>
+          <label>
+            <input type="checkbox" name="areas-inundacao" checked>
+            Áreas sujeitas a inundação no estado
+          </label>
+          <div class="mapa2-ocorrencias-legenda" aria-label="Legenda">
+            <span><i class="legenda-alagamento"></i> Alagamento</span>
+            <span><i class="legenda-inundacao"></i> Inundação</span>
+            <span><i class="legenda-suscetibilidade"></i> Área suscetível</span>
+          </div>
+          <p id="mapa2-alagamentos-status" role="status">Carregando a camada…</p>
+          <p id="mapa2-alagamentos-data"></p>
+          <button
+            type="button"
+            class="mapa2-ocorrencias-estado"
+            id="mapa2-ver-alagamentos"
+          >
+            Ver pontos da capital
+          </button>
+          <p>
+            Os pontos são registros históricos. As áreas indicam suscetibilidade, sem
+            confirmar enchente ativa.
+          </p>
+          <p>
+            <a href="https://www.cgesp.org/v3/alagamentos.jsp" target="_blank" rel="noopener noreferrer">
+              Consultar alagamentos de hoje na capital (CGE)
+            </a>
+          </p>
+          <p>
+            Fontes:
+            <a
+              href="https://metadados.geosampa.prefeitura.sp.gov.br/geonetwork/srv/resources/datasets/432c06b1-03a1-4b1f-9210-423e1b58e869"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              GeoSampa
+            </a>
+            e
+            <a
+              href="https://geoportal.sgb.gov.br/server/rest/services/gestaoterritorial/inundacao/FeatureServer"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Serviço Geológico do Brasil
+            </a>.
+          </p>
+        </div>
+      </details>
+    </div>
+    <section
+      class="mapa2-clima"
+      id="mapa2-clima"
+      aria-labelledby="mapa2-clima-titulo"
+      hidden
+    >
+      <div class="mapa2-clima-topo">
+        <h2 id="mapa2-clima-titulo">Clima na área do mapa</h2>
+        <button type="button" id="mapa2-clima-atualizar" aria-label="Atualizar clima">Atualizar</button>
+      </div>
+      <p class="mapa2-clima-local">Área aproximada perto do centro visível</p>
+      <strong id="mapa2-clima-temperatura">-- °C</strong>
+      <p id="mapa2-clima-condicao">Aguardando consulta</p>
+      <p id="mapa2-clima-detalhes"></p>
+      <p id="mapa2-clima-status" role="status"></p>
+      <small>
+        Open-Meteo · coordenadas arredondadas (~1 km); não é alerta oficial.
+      </small>
+    </section>
+    <div class="mapa2-creditos">
+      <a href="https://routing.openstreetmap.de/about.html">Rotas: FOSSGIS / OSRM</a>
+      ·
+      <a href="https://www.openstreetmap.org/fixthemap">Corrigir o mapa</a>
+    </div>
+  </main>
+
+  <!-- Diálogos independentes para formulários, confirmações e preferências. -->
+  <dialog
+    class="mapa2-dialogo"
+    id="mapa2-regioes-dialogo"
+    aria-labelledby="mapa2-regioes-titulo"
+  >
+    <h2 id="mapa2-regioes-titulo">Minhas regiões</h2>
+    <p>
+      Escolha um dos municípios de São Paulo para criar uma região e centralizar o mapa.
+      Também é possível salvar a área que está sendo visualizada.
+    </p>
+    <label class="mapa2-regiao-catalogo" for="mapa2-regiao-municipio">
+      Município de São Paulo
+      <select id="mapa2-regiao-municipio" disabled>
+        <option value="">Carregando municípios...</option>
+      </select>
+    </label>
+    <p id="mapa2-regiao-catalogo-status" role="status">O catálogo oficial será carregado ao abrir esta aba.</p>
+    <button type="button" id="mapa2-regiao-municipio-adicionar" disabled>
+      Adicionar município selecionado
+    </button>
+    <p class="mapa2-regioes-vazio" id="mapa2-regioes-vazio">
+      Nenhuma região salva.
+    </p>
+    <div class="mapa2-regioes-opcoes" id="mapa2-regioes-opcoes"></div>
+    <p id="mapa2-regiao-status" role="status"></p>
+    <button type="button" id="mapa2-regiao-adicionar">
+      Adicionar região atual
+    </button>
+    <form class="mapa2-regiao-form" id="mapa2-regiao-form" hidden>
+      <label>
+        Nome da região
+        <input name="nome" maxlength="60" required autocomplete="off">
+      </label>
+      <div class="mapa2-dialogo-acoes">
+        <button type="button" id="mapa2-regiao-cancelar">Cancelar</button>
+        <button type="submit">Salvar região</button>
+      </div>
+    </form>
+    <form method="dialog" class="mapa2-dialogo-acoes">
+      <button>Fechar</button>
+    </form>
+  </dialog>
+
+  <dialog
+    class="mapa2-dialogo"
+    id="mapa2-alerta-dialogo"
+    aria-labelledby="mapa2-alerta-titulo"
+  >
+    <h2 id="mapa2-alerta-titulo">Criar alerta local</h2>
+    <p>
+      O relato ficará salvo somente neste navegador e não é uma confirmação oficial.
+    </p>
+    <form class="mapa2-alerta-form" id="mapa2-alerta-form">
+      <label>
+        Categoria
+        <select name="tipo" required>
+          <option value="alertas">Alerta comunitário</option>
+          <option value="transito">Trânsito / ônibus</option>
+          <option value="apoio">Apoio / serviço</option>
+        </select>
+      </label>
+      <label>
+        Título
+        <input name="titulo" maxlength="90" required>
+      </label>
+      <label>
+        Detalhes
+        <textarea name="detalhes" rows="3" maxlength="500" required></textarea>
+      </label>
+      <p
+        class="mapa2-alerta-status"
+        id="mapa2-alerta-status"
+        role="status"
+      ></p>
+      <div class="mapa2-dialogo-acoes">
+        <button type="button" id="mapa2-alerta-cancelar">Cancelar</button>
+        <button type="submit">Escolher local no mapa</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog
+    class="mapa2-dialogo"
+    id="mapa2-contato-dialogo"
+    aria-labelledby="mapa2-contato-titulo"
+  >
+    <h2 id="mapa2-contato-titulo">Contato de emergência</h2>
+    <form class="mapa2-habitual-acoes" id="mapa2-contato-form" novalidate>
+      <label for="mapa2-email-usuario">Seu e-mail</label>
+      <input
+        type="email"
+        id="mapa2-email-usuario"
+        placeholder="voce@exemplo.com"
+        autocomplete="email"
+        maxlength="254"
+        aria-describedby="mapa2-contato-ajuda"
+      >
+      <small id="mapa2-contato-ajuda">
+        O contato pode responder ao aviso por este endereço.
+      </small>
+      <label for="mapa2-email-emergencia">E-mail do contato de emergência</label>
+      <input
+        type="email"
+        id="mapa2-email-emergencia"
+        placeholder="contato@exemplo.com"
+        autocomplete="off"
+        maxlength="254"
+      >
+
+      <details class="mapa2-contato-previa">
+        <summary>Ver mensagem de teste</summary>
+        <p>
+          <strong>[TESTE] Saída da rota habitual</strong>
+        </p>
+        <p>
+          Conexão Segura: este é um teste do aviso automático de saída da rota habitual.
+          Nenhuma emergência real.
+        </p>
+      </details>
+      <p id="mapa2-contato-status" role="status"></p>
+      <div class="mapa2-dialogo-acoes">
+        <button type="submit" id="mapa2-salvar-contato">Salvar contato</button>
+        <button type="button" id="mapa2-fechar-contato">Fechar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog class="mapa2-dialogo" id="mapa2-dialogo">
+    <h2></h2>
+    <p></p>
+    <form method="dialog">
+      <button>Fechar</button>
+    </form>
+  </dialog>
+  <dialog
+    class="mapa2-dialogo"
+    id="mapa2-noticia-dialogo"
+    aria-labelledby="mapa2-noticia-titulo"
+  >
+    <h2 id="mapa2-noticia-titulo">Adicionar notícia</h2>
+    <p>
+      A notícia aparecerá no ponto escolhido e ficará salva neste navegador.
+    </p>
+    <form class="mapa2-noticia-form">
+      <label>
+        Texto da notícia
+        <textarea name="texto" rows="4" maxlength="800" required></textarea>
+      </label>
+      <label>
+        Foto
+        <input name="foto" type="file" accept="image/*" required>
+      </label>
+      <p class="mapa2-noticia-status" role="status"></p>
+      <div class="mapa2-dialogo-acoes">
+        <button type="button" data-cancelar-noticia>Cancelar</button>
+        <button class="mapa2-noticia-salvar" type="submit">Salvar notícia</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog
+    class="mapa2-dialogo"
+    id="mapa2-confirmar-rota"
+    aria-labelledby="mapa2-confirmar-titulo"
+  >
+    <h2 id="mapa2-confirmar-titulo">Confira os endereços</h2>
+    <p></p>
+    <form method="dialog">
+      <button value="corrigir" autofocus>Corrigir</button>
+      <button value="confirmar">Traçar rota</button>
+    </form>
+  </dialog>
+  <dialog
+    class="mapa2-dialogo"
+    id="mapa2-privacidade"
+    aria-labelledby="mapa2-privacidade-titulo"
+  >
+    <h2 id="mapa2-privacidade-titulo">Privacidade no mapa</h2>
+    <p>
+      Você pode permitir cookies de preferências ou usar apenas o armazenamento necessário.
+      O mapa não usa cookies de publicidade.
+    </p>
+    <fieldset>
+      <legend>Cookies de preferências</legend>
+      <label>
+        <input type="radio" name="cookies-mapa" value="necessarios" checked>
+        Apenas necessários
+      </label>
+      <label>
+        <input type="radio" name="cookies-mapa" value="permitidos">
+        Permitir preferências
+      </label>
+    </fieldset>
+    <p>
+      Com a sua permissão, o navegador informa sua posição para centralizar o mapa.
+      A página não salva suas coordenadas.
+    </p>
+    <form method="dialog" class="mapa2-dialogo-acoes">
+      <button value="sem-localizacao">Continuar sem localização</button>
+      <button value="localizar">Permitir localização</button>
+    </form>
+  </dialog>
+</body>
+</html>

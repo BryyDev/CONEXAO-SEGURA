@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Ferramentas | Conexão Segura</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../css/ferramentas.css?v=4">
+    <link rel="stylesheet" href="../css/cabecalho-interno.css">
+
+</head>
+
+<body>
+  <header class="header">
+    <!-- Link do logo: leva para a página inicial -->
+    <a href="../index.html" class="logo"><img src="../assets/index/logo.svg" width="124" height="67" alt="Conexão Segura"></a>
+    <!-- Abre o menu de navegação; aria-label descreve o menu para leitores de tela -->
+    <nav class="nav" aria-label="Principal">
+      <!-- Link para a página inicial -->
+      <a href="../index.html">Início</a>
+      <!-- Rola a página até a seção com id="ferramentas" -->
+      <a href="./ferramentas.html" aria-current="page">Ferramentas</a>
+      <!-- Link da página atual; aria-current avisa que é a página onde o usuário está -->
+      <a href="./noticias.html">Notícias</a>
+      <!-- Rola até a seção do mapa (id="mapa") -->
+      <a href="./noticias.html#mapa">Mapa</a>
+      <!-- Leva para a página "Sobre nós" -->
+      <a href="./SobreNós.html">Sobre</a>
+      <!-- Rola até o rodapé (id="contato") -->
+      <a href="../index.html#contato">Contato</a>
+    <!-- Fecha o menu -->
+    </nav>
+    <div class="botoesHeader"> <!-- Reúne os acessos à conta. -->
+        <a class="icone-conta" href="minha-conta.html" aria-label="Minha conta">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none"
+                 stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
+                <circle cx="12" cy="8" r="3.25" />
+                <path d="M5 21v-1.5a7 7 0 0 1 14 0V21" />
+            </svg>
+        </a>
+        <a class="entrar" href="login.html">Entrar</a>
+    </div>
+  <!-- Fecha o cabeçalho -->
+    <details class="menu-mobile">
+      <summary aria-label="Menu de navegação">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <path d="M4 6h16M4 12h16M4 18h16"/>
+        </svg>
+      </summary>
+      <nav class="nav" aria-label="Principal">
+        <a href="../index.html">Início</a>
+        <a href="./ferramentas.html" aria-current="page">Ferramentas</a>
+        <a href="./noticias.html">Notícias</a>
+        <a href="./noticias.html#mapa">Mapa</a>
+        <a href="./SobreNós.html">Sobre</a>
+        <a href="../index.html#contato">Contato</a>
+      </nav>
+    </details>
+  </header>
+
+    <main>
+        <div class="wrap">
+            <h1 class="hub">Ferramentas para <span>chegar bem</span></h1>
+            <p style="margin:0 0 36px;font-size:14px">Planeje trajetos, acompanhe os alertas da comunidade e compartilhe
+                seu caminho, tudo em um só lugar.</p>
+            <div class="grid3" id="tools"></div>
+            <h2 class="how">Como usar o Conexão Segura</h2>
+            <div class="grid3">
+                <div class="step"><span class="num">1</span>
+                    <div><b>Planeje</b>
+                        <p>Escolha partida e destino na página Início ou direto no Mapa.</p>
+                    </div>
+                </div>
+                <div class="step"><span class="num">2</span>
+                    <div><b>Compare</b>
+                        <p>Veja o nível de segurança e os alertas de cada rota.</p>
+                    </div>
+                </div>
+                <div class="step"><span class="num">3</span>
+                    <div><b>Siga com apoio</b>
+                        <p>Compartilhe o trajeto ou reporte uma ocorrência pelo caminho.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <svg class="wave" id="wave" viewBox="0 0 1440 110" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0 40C220 -5 420 30 720 70 1020 30 1230 -10 1440 12V110H0Z" fill="#183a6b" opacity=".6" />
+        <path d="M0 70C300 25 520 50 720 85 940 50 1180 20 1440 55V110H0Z" fill="#0b2347" />
+    </svg>
+    <footer id="termos">
+        <div class="cols">
+            <div>
+                <h5>Conexão Segura</h5>
+                <p style="max-width:340px">Informação e ferramentas para escolher caminhos mais seguros no seu dia a
+                    dia.</p>
+            </div>
+            <div>
+                <h4>Explorar</h4><a href="../index.html">Início</a><a href="./ferramentas.html"
+                    class="on">Ferramentas</a><a href="./noticias.html#mapa">Mapa</a><a href="./noticias.html">Notícias</a>
+            </div>
+            <div>
+                <h4>O projeto</h4><a href="./sobrenos.html">Sobre o Conexão Segura</a><a href="./ferramentas.html">Perguntas
+                    frequentes</a><a href="./termos.html">Termos de Uso</a>
+            </div>
+            <div>
+                <h4>Contato</h4>
+                <p>Tem uma dúvida ou sugestão?<br>Fale com a nossa equipe.</p><a href="../index.html#contato"
+                    style="margin-top:12px;font-weight:600;opacity:1">Fale conosco</a>
+            </div>
+        </div>
+        <div class="bot">
+            <div>© 2026 Conexão Segura. Todos os direitos reservados.</div><span><a href="#privacidade">Política de
+                    Privacidade</a><a href="./termos.html">Termos de Uso</a></span>
+        </div>
+    </footer>
+
+    <script src="../js/common.js"></script>
+    <script src="../js/ferramentas.js"></script>
+</body>
+
+</html>

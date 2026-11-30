@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <!-- Permite exibir corretamente acentos e caracteres especiais. -->
+    <meta charset="UTF-8">
+
+    <!-- Ajusta a largura da página ao dispositivo. -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <link rel="icon" href="../assets/Favicon.png?v=2" type="image/png"> <!-- Define o favicon PNG da aba e usa uma versão para atualizar o cache do navegador. -->
+
+    <!-- Caminho relativo à localização deste HTML. -->
+    <link rel="stylesheet" href="../css/login.css">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap"
+        rel="stylesheet">
+
+    
+
+    <title>Login | Conexão Segura</title>
+</head>
+
+<body>
+    <!-- Conteúdo principal da página. -->
+    <main class="container" aria-label="Acesso à conta">
+        <!-- Abre Notícias no fluxo local do protótipo. -->
+        <form action="noticias.html">
+            <!-- Caixa principal do formulário. -->
+            <a href="../index.html" aria-label="Ir para a página inicial">
+                <img class="imgDiv" src="../assets/create-account-screen/logo.svg" alt="Conexão Segura">
+            </a>
+            <div class="pai-de-todos">
+                <!-- Agrupa os campos do formulário. -->
+                <div class="inputs">
+                    <div class="nome">
+                        <label for="nome" class="labell">Nome</label>
+                        <!-- Cada campo tem sua própria referência para posicionar o ícone. -->
+                        <div class="input">
+                            <!-- O caminho parte de pages; alt vazio indica um ícone decorativo. -->
+                            <img src="../assets/create-account-screen/Name.svg" alt="">
+                            <input type="text" id="nome" placeholder="Insira seu nome" autocomplete="name">
+                        </div>
+                    </div>
+                    <div class="input-email">
+                        <label for="email"  class="labell">Email</label>
+                        <div class="input email">
+                            <img src="../assets/create-account-screen/Email.svg" alt="">
+                            <input type="email" id="email" placeholder="Insira seu Email" autocomplete="email" required>
+                        </div>
+                    </div>
+                    <div class="input-senha">
+                        <label for="password"  class="labell">Senha</label>
+                        <div class="input senha">
+                            <img src="../assets/create-account-screen/Lock.svg" alt="">
+                            <input type="password" id="password" placeholder="Insira sua senha" autocomplete="current-password" required>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="lembrar-senha">
+                <label class="labell">
+                    <input type="checkbox" id="lembrar">
+                    Lembrar de mim
+                </label>
+                <a href="forgot.password.html">Esqueci minha senha</a>
+            </div>
+            <button class="entrar" type="submit"> Entrar</button>
+            <button class="entrar-google" type="button">
+                <img src="../assets/login-screen/Img-google.png" alt="">
+                Entrar com Google
+
+            </button>
+            <a class="criar-conta" href="createAccount.html">Criar conta</a>
+        </form>
+        
+    </main>
+    <script src="../js/login.js"></script>
+</body>
+
+</html>
