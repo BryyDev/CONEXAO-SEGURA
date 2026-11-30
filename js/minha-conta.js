@@ -32,7 +32,7 @@ atualizarSaudacao(nomeSalvo) // Mostra o mesmo nome no cabeçalho.
 nomeCompleto.addEventListener("input", function () { // Roda sempre que a pessoa digita ou apaga algo no nome.
     const nomeDigitado = nomeCompleto.value.trim() // Lê o nome e tira os espaços das pontas.
     atualizarSaudacao(nomeDigitado) // Atualiza o cabeçalho na hora.
-    salvarNome(nomeDigitado) // Guarda o nome atualizado no navegador.
+    if (!usuarioConta) salvarNome(nomeDigitado) // Guarda o nome atualizado no navegador.
 }) // Encerra a função e o evento do campo de nome.
 
 /* Data de nascimento. */
@@ -102,7 +102,7 @@ email.value = emailSalvo // Devolve o valor salvo ao mesmo controle do formulár
 
 email.addEventListener("input", function () { // Executa sempre que a pessoa digita ou apaga algo neste campo.
     const emailDigitado = email.value.trim() // Lê o valor do campo e remove espaços do começo e do final.
-    salvarEmail(emailDigitado) // Passa o valor lido para a função que salva no navegador.
+    if (!usuarioConta) salvarEmail(emailDigitado) // Passa o valor lido para a função que salva no navegador.
 }) // Encerra a função e o evento deste controle.
 
 /* Telefone. */
@@ -275,63 +275,6 @@ mesmoNumeroWhatsapp.addEventListener("change", function () { // Executa quando a
     salvarMesmoNumeroWhatsapp(opcaoMarcada) // Guarda o estado atual da opção no navegador.
 }) // Encerra a função e o evento desta opção.
 
-/* Região de interesse 1. */
-const regiao1 = document.querySelector("#regiao-1") // Pega a caixa de seleção que controla esta opção.
-
-function salvarRegiao1(marcado) { // Recebe true para a opção marcada ou false para a opção desmarcada.
-    localStorage.setItem("conexao-segura:regiao-1", marcado) // Guarda o estado da opção; o navegador transforma o valor em texto.
-} // Encerra a função que salva o estado desta opção.
-
-function carregarRegiao1() { // Busca o estado que foi salvo para esta opção.
-    return localStorage.getItem("conexao-segura:regiao-1") === "true" // Devolve true se a opção foi salva ligada; sem valor salvo, mantém a opção desligada.
-} // Encerra a função que carrega o estado desta opção.
-
-const regiao1Salvo = carregarRegiao1() // Busca o estado desta opção quando a página abre.
-regiao1.checked = regiao1Salvo // Marca ou desmarca a caixa usando o estado que foi carregado.
-
-regiao1.addEventListener("change", function () { // Executa quando a pessoa marca ou desmarca esta opção.
-    const opcaoMarcada = regiao1.checked // Lê true ou false pela propriedade checked, em vez de usar value.
-    salvarRegiao1(opcaoMarcada) // Guarda o estado atual da opção no navegador.
-}) // Encerra a função e o evento desta opção.
-
-/* Região de interesse 2. */
-const regiao2 = document.querySelector("#regiao-2") // Pega a caixa de seleção que controla esta opção.
-
-function salvarRegiao2(marcado) { // Recebe true para a opção marcada ou false para a opção desmarcada.
-    localStorage.setItem("conexao-segura:regiao-2", marcado) // Guarda o estado da opção; o navegador transforma o valor em texto.
-} // Encerra a função que salva o estado desta opção.
-
-function carregarRegiao2() { // Busca o estado que foi salvo para esta opção.
-    return localStorage.getItem("conexao-segura:regiao-2") === "true" // Devolve true se a opção foi salva ligada; sem valor salvo, mantém a opção desligada.
-} // Encerra a função que carrega o estado desta opção.
-
-const regiao2Salvo = carregarRegiao2() // Busca o estado desta opção quando a página abre.
-regiao2.checked = regiao2Salvo // Marca ou desmarca a caixa usando o estado que foi carregado.
-
-regiao2.addEventListener("change", function () { // Executa quando a pessoa marca ou desmarca esta opção.
-    const opcaoMarcada = regiao2.checked // Lê true ou false pela propriedade checked, em vez de usar value.
-    salvarRegiao2(opcaoMarcada) // Guarda o estado atual da opção no navegador.
-}) // Encerra a função e o evento desta opção.
-
-/* Região de interesse 3. */
-const regiao3 = document.querySelector("#regiao-3") // Pega a caixa de seleção que controla esta opção.
-
-function salvarRegiao3(marcado) { // Recebe true para a opção marcada ou false para a opção desmarcada.
-    localStorage.setItem("conexao-segura:regiao-3", marcado) // Guarda o estado da opção; o navegador transforma o valor em texto.
-} // Encerra a função que salva o estado desta opção.
-
-function carregarRegiao3() { // Busca o estado que foi salvo para esta opção.
-    return localStorage.getItem("conexao-segura:regiao-3") === "true" // Devolve true se a opção foi salva ligada; sem valor salvo, mantém a opção desligada.
-} // Encerra a função que carrega o estado desta opção.
-
-const regiao3Salvo = carregarRegiao3() // Busca o estado desta opção quando a página abre.
-regiao3.checked = regiao3Salvo // Marca ou desmarca a caixa usando o estado que foi carregado.
-
-regiao3.addEventListener("change", function () { // Executa quando a pessoa marca ou desmarca esta opção.
-    const opcaoMarcada = regiao3.checked // Lê true ou false pela propriedade checked, em vez de usar value.
-    salvarRegiao3(opcaoMarcada) // Guarda o estado atual da opção no navegador.
-}) // Encerra a função e o evento desta opção.
-
 /* Receber alertas da minha região. */
 const alertasRegiao = document.querySelector("#alertas-regiao") // Pega a caixa de seleção que controla esta opção.
 
@@ -400,14 +343,65 @@ notificacoesComunidade.addEventListener("change", function () { // Executa quand
 /* Botão Salvar alterações: reúne as mesmas funções que já salvam cada campo. */
 const botaoSalvar = document.querySelector(".botao-salvar") // Pega o botão principal do formulário.
 
-botaoSalvar.addEventListener("click", function () { // Executa quando a pessoa clica em Salvar alterações.
+
+const statusConta = document.querySelector("#status-conta"); // Seleciona a mensagem de status do formulário.
+let clienteConta; // Guarda o cliente que faz os pedidos ao Supabase.
+let usuarioConta; // Guarda os dados mais recentes da conta autenticada.
+
+botaoSalvar.addEventListener("click", async () => { // Executa quando a pessoa clica em Salvar alterações.
+    if (!nomeCompleto.reportValidity() || !email.reportValidity() || !nomeCompleto.value.trim()) { // Valida os campos e rejeita um nome composto apenas por espaços.
+        statusConta.textContent = "Preencha o nome e o e-mail para salvar."; // Explica quais campos precisam ser preenchidos.
+        return; // Interrompe o envio enquanto os campos estiverem inválidos.
+    } // Encerra a validação.
+
+    botaoSalvar.disabled = true; // Impede cliques repetidos durante o envio.
+    statusConta.textContent = "Salvando…"; // Informa que o salvamento está em andamento.
+    let mensagem = "Alterações salvas neste navegador."; // Define a mensagem padrão para quem está sem sessão.
+    let contaAtualizada = false; // Marca se houve uma atualização aceita pelo Supabase.
+
+    try { // Trata falhas do Supabase e do armazenamento local.
+        if (usuarioConta) { // Verifica se existe uma conta autenticada.
+            const nome = nomeCompleto.value.trim(); // Lê o nome e remove espaços das pontas.
+            const endereco = email.value.trim(); // Lê o e-mail e remove espaços das pontas.
+            const alteracoes = {}; // Cria o objeto que receberá os campos alterados.
+            if (nome !== usuarioConta.user_metadata?.nome) alteracoes.data = { nome }; // Inclui o nome nos metadados se o campo mudou.
+            const mudouEmail = endereco.toLowerCase() !== usuarioConta.email?.toLowerCase(); // Compara os endereços sem diferenciar maiúsculas de minúsculas.
+            if (mudouEmail) alteracoes.email = endereco; // Inclui o e-mail se o endereço mudou.
+
+            if (Object.keys(alteracoes).length) { // Chama o Supabase somente se houver campos para atualizar.
+                // Atualiza apenas a conta da sessão autenticada.
+                const { data, error } = await clienteConta.auth.updateUser(alteracoes); // Espera a resposta da atualização da conta.
+                if (error || !data?.user) { // Verifica se houve erro ou se veio uma resposta sem usuário.
+                    statusConta.textContent = "Não foi possível atualizar a conta. Confira os dados e tente novamente."; // Mostra que a atualização da conta falhou.
+                    return; // Encerra a tentativa com erro.
+                } // Encerra o tratamento da resposta com erro.
+                usuarioConta = data.user; // Atualiza a referência com os dados devolvidos pelo Supabase.
+                contaAtualizada = true; // Registra que a alteração na conta foi aceita.
+            } // Encerra o envio de alterações ao Supabase.
+            mensagem = mudouEmail && endereco.toLowerCase() !== usuarioConta.email?.toLowerCase() // Confere se o novo endereço ainda aguarda confirmação.
+                ? "Alterações salvas. Confira seu e-mail para confirmar o novo endereço." // Orienta a pessoa a confirmar a alteração por e-mail.
+                : "Alterações salvas com sucesso."; // Confirma o salvamento quando não há troca pendente.
+        } // Encerra o fluxo da conta autenticada.
+
+        salvarCamposLocais(); // Grava as demais informações no navegador.
+        statusConta.textContent = mensagem; // Mostra o resultado na tela.
+    } catch { // Trata uma exceção durante o salvamento.
+        statusConta.textContent = contaAtualizada // Escolhe o aviso conforme o que já foi salvo.
+            ? "Conta atualizada. As demais preferências não puderam ser gravadas neste navegador." // Informa que a conta foi atualizada, mas a gravação local falhou.
+            : "Não foi possível salvar as alterações. Tente novamente."; // Informa que a tentativa falhou antes de atualizar a conta.
+    } finally { // Executa tanto no sucesso quanto na falha.
+        botaoSalvar.disabled = false; // Reativa o botão Salvar alterações.
+    } // Encerra a liberação do botão.
+}); // Encerra o evento de clique.
+
+function salvarCamposLocais() {
     const nomeDigitado = nomeCompleto.value.trim() // Lê o nome atual, retirando os espaços das pontas.
     const cidadeDigitada = cidade.value.trim() // Lê a cidade atual, retirando os espaços das pontas.
-    salvarNome(nomeDigitado) // Guarda o nome com a função que você já começou.
+    if (!usuarioConta) salvarNome(nomeDigitado) // Guarda o nome com a função que você já começou.
     salvarDataNascimento(dataNascimento.value) // Guarda a data de nascimento que está no controle agora.
     salvarGenero(genero.value) // Guarda o gênero que está no controle agora.
     salvarDocumento(documento.value.trim()) // Guarda o documento que está no controle agora.
-    salvarEmail(email.value.trim()) // Guarda o e-mail que está no controle agora.
+    if (!usuarioConta) salvarEmail(email.value.trim()) // Guarda o e-mail que está no controle agora.
     salvarTelefone(telefone.value.trim()) // Guarda o telefone que está no controle agora.
     salvarWhatsapp(whatsapp.value.trim()) // Guarda o número do WhatsApp que está no controle agora.
     salvarCidade(cidadeDigitada) // Guarda a cidade que está no controle agora.
@@ -416,94 +410,353 @@ botaoSalvar.addEventListener("click", function () { // Executa quando a pessoa c
     salvarTelefoneApoio(telefoneApoio.value.trim()) // Guarda o telefone de apoio que está no controle agora.
     salvarRelacaoApoio(relacaoApoio.value) // Guarda a relação com o contato de apoio que está no controle agora.
     salvarMesmoNumeroWhatsapp(mesmoNumeroWhatsapp.checked) // Guarda o estado da opção usar o mesmo número do telefone no whatsapp.
-    salvarRegiao1(regiao1.checked) // Guarda o estado da opção região de interesse 1.
-    salvarRegiao2(regiao2.checked) // Guarda o estado da opção região de interesse 2.
-    salvarRegiao3(regiao3.checked) // Guarda o estado da opção região de interesse 3.
     salvarAlertasRegiao(alertasRegiao.checked) // Guarda o estado da opção receber alertas da minha região.
     salvarCompartilharLocalizacao(compartilharLocalizacao.checked) // Guarda o estado da opção compartilhar localização durante trajetos.
     salvarNotificacoesComunidade(notificacoesComunidade.checked) // Guarda o estado da opção receber notificações da comunidade.
     atualizarSaudacao(nomeDigitado) // Mantém a saudação de acordo com o nome que acabou de ser salvo.
     atualizarCidade(cidadeDigitada) // Mantém o cabeçalho de acordo com a cidade salva, sem modificar UF.
-    alert("Alterações salvas neste navegador.") // Confirma o salvamento local sem afirmar que os dados foram enviados a um servidor.
-}) // Encerra a função e o evento do botão de salvar.
+}
 
 
-/* Foto do perfil com prévia e salvamento no navegador. */
-const botaoFoto = document.querySelector(".botao-foto") // Pega o botão da câmera.
-const arquivoFoto = document.querySelector("#arquivo-foto") // Pega o seletor de arquivos.
-const fotoPerfil = document.querySelector("#foto-perfil") // Pega a imagem do avatar.
-const iniciaisAvatar = document.querySelector(".iniciais-avatar") // Pega a inicial exibida sem foto.
-const ajusteFoto = document.querySelector("#ajuste-foto") // Pega a janela de prévia.
-const previaFoto = document.querySelector("#previa-foto") // Pega a imagem da janela de prévia.
-const aplicarFoto = document.querySelector("#aplicar-foto") // Pega o botão que confirma a foto.
-const chaveFoto = "conexao-segura:foto-perfil" // Define o nome da chave no localStorage.
+/* Foto da conta e editor de recorte. */
+const botaoFoto = document.querySelector(".botao-foto");
+const arquivoFoto = document.querySelector("#arquivo-foto");
+const fotoPerfil = document.querySelector("#foto-perfil");
+const iniciaisAvatar = document.querySelector(".iniciais-avatar");
+const ajusteFoto = document.querySelector("#ajuste-foto");
+const previaFoto = document.querySelector("#previa-foto");
+const aplicarFoto = document.querySelector("#aplicar-foto");
+const erroFoto = document.querySelector("#erro-foto");
+const zoomFoto = document.querySelector("#zoom-foto");
+const posicaoX = document.querySelector("#x-foto");
+const posicaoY = document.querySelector("#y-foto");
+const chaveFotoLocal = "conexao-segura:foto-perfil";
+let chaveFoto = chaveFotoLocal;
+let imagemEmEdicao;
 
-function mostrarFoto(endereco) { // Recebe a imagem pronta para exibição.
-    fotoPerfil.src = endereco // Coloca a imagem dentro do avatar.
-    fotoPerfil.hidden = false // Mostra o avatar com a foto.
-    iniciaisAvatar.hidden = true // Esconde a inicial.
-} // Encerra a atualização do avatar.
+function mostrarFoto(endereco) {
+    fotoPerfil.hidden = true; // Mantém a inicial até a foto carregar.
+    iniciaisAvatar.hidden = false;
+    fotoPerfil.src = endereco;
+}
 
-function carregarFotoSalva() { // Restaura a imagem quando a página abre.
-    try { // Tenta ler o armazenamento do navegador.
-        const fotoSalva = localStorage.getItem(chaveFoto) // Busca a imagem pela chave.
-        if (fotoSalva) mostrarFoto(fotoSalva) // Exibe a imagem quando houver uma foto salva.
-    } catch { // Trata o caso em que o armazenamento está indisponível.
-        console.warn("Não foi possível ler a foto de perfil salva.") // Registra o problema sem fechar a página.
-    } // Encerra a leitura protegida.
-} // Encerra a restauração da foto.
+fotoPerfil.addEventListener("load", () => {
+    fotoPerfil.hidden = false;
+    iniciaisAvatar.hidden = true;
+});
 
-carregarFotoSalva() // Carrega a foto salva assim que o script roda.
+async function carregarFotoDaConta() { // Carrega os dados e a foto da sessão existente.
+    botaoFoto.disabled = botaoSalvar.disabled = true; // Pausa as ações até identificar a conta.
+    try { // Protege o carregamento caso a sessão ou o armazenamento falhe.
+        clienteConta = window.supabase?.createClient( // Cria o cliente se a biblioteca estiver disponível.
+            "https://mtbxxnunuwbmkzfzwnjy.supabase.co", // Indica a URL do projeto Supabase.
+            "sb_publishable_3wUv8rwr5d_V3Ios-5i_IA_NbR5fBJp", // Usa a chave publicável do projeto.
+            { auth: { flowType: "pkce", detectSessionInUrl: false } }, // Configura PKCE e deixa o retorno do login para a página de entrada.
+        ); // Encerra a criação do cliente.
+        const resposta = await clienteConta?.auth.getUser(); // Usa a sessão existente do login.
+        const usuario = resposta?.data?.user; // Extrai o usuário da resposta quando ele existe.
+        if (usuario) { // Preenche os campos se a pessoa estiver autenticada.
+            usuarioConta = usuario; // Guarda a conta para comparar os valores no salvamento.
+            const perfil = usuario.user_metadata; // Lê os metadados do perfil.
+            nomeCompleto.value = perfil?.nome || perfil?.full_name || perfil?.name || ""; // Procura o nome salvo e, como alternativa, o nome do Google.
+            email.value = usuario.email || ""; // Preenche o e-mail da conta.
+            atualizarSaudacao(nomeCompleto.value); // Mostra o mesmo nome na saudação.
+        } // Encerra o preenchimento dos dados da conta.
+        // Cada conta guarda sua própria foto neste navegador.
+        if (usuario) chaveFoto = chaveFotoLocal + ":" + usuario.id; // Usa o ID da conta para identificar sua foto local.
+        const fotoLocal = localStorage.getItem(chaveFoto); // Procura uma foto personalizada no navegador.
+        if (fotoLocal) { // Verifica se já há uma foto personalizada.
+            mostrarFoto(fotoLocal); // Exibe o recorte salvo.
+            return; // Encerra o carregamento porque a foto local tem prioridade.
+        } // Encerra a verificação da foto local.
 
-async function prepararFoto(arquivo) { // Lê e reduz o tamanho da imagem escolhida.
-    const enderecoTemporario = URL.createObjectURL(arquivo) // Cria um endereço temporário para ler o arquivo.
-    try { // Garante que o endereço temporário será liberado.
-        const imagem = new Image() // Cria uma imagem fora da página.
-        imagem.src = enderecoTemporario // Carrega o arquivo escolhido nessa imagem.
-        await imagem.decode() // Espera o navegador decodificar a imagem ou indicar um erro.
-        const lado = Math.min(imagem.naturalWidth, imagem.naturalHeight) // Define o lado do recorte quadrado.
-        const x = (imagem.naturalWidth - lado) / 2 // Calcula o início do recorte na horizontal.
-        const y = (imagem.naturalHeight - lado) / 2 // Calcula o início do recorte na vertical.
-        const tela = document.createElement("canvas") // Cria a superfície onde a imagem será redimensionada.
-        tela.width = tela.height = Math.min(384, lado) // Limita a foto a 384 px por lado.
-        tela.getContext("2d").drawImage(imagem, x, y, lado, lado, 0, 0, tela.width, tela.height) // Copia o recorte central.
-        return tela.toDataURL("image/webp", 0.85) // Converte a foto em texto comprimido, pronto para salvar.
-    } finally { // Executa mesmo quando a leitura falha.
-        URL.revokeObjectURL(enderecoTemporario) // Libera o endereço temporário e a memória associada a ele.
-    } // Encerra a limpeza.
-} // Encerra a preparação da imagem.
+        const perfil = usuario?.user_metadata; // Lê os metadados do usuário, se estiver disponível.
+        const fotoGoogle = perfil?.avatar_url || perfil?.picture; // Procura a URL da foto nos campos usados pelo Google.
+        if (fotoGoogle) { // Continua se há uma URL de foto.
+            const url = new URL(fotoGoogle); // Interpreta o endereço para validar o protocolo e o domínio.
+            if (url.protocol === "https:" && url.hostname.endsWith(".googleusercontent.com")) { // Aceita fotos HTTPS hospedadas pelo Google.
+                fotoPerfil.referrerPolicy = "no-referrer"; // Evita informar de qual página veio o pedido da foto.
+                mostrarFoto(url.href); // Exibe a foto do Google.
+            } // Encerra a validação da URL.
+        } // Encerra a verificação da foto do Google.
+    } catch { // Trata falhas ao carregar a conta ou a foto.
+        // A inicial permanece visível se a sessão ou o armazenamento falhar.
+    } finally { // Libera as ações mesmo quando o carregamento falha.
+        botaoFoto.disabled = botaoSalvar.disabled = false; // Reativa os botões de foto e de salvamento.
+    } // Encerra a liberação dos botões.
+} // Encerra o carregamento da conta.
 
-botaoFoto.addEventListener("click", function () { // Escuta o clique no botão da câmera.
-    arquivoFoto.click() // Abre o seletor de arquivos do navegador.
-}) // Encerra o evento do botão.
+function desenharRecorte() {
+    if (!imagemEmEdicao) return;
+    const largura = imagemEmEdicao.naturalWidth;
+    const altura = imagemEmEdicao.naturalHeight;
+    const lado = Math.min(largura, altura) / Number(zoomFoto.value);
+    // A posição escolhe quanto do espaço disponível fica antes do recorte.
+    const x = (largura - lado) * Number(posicaoX.value) / 100;
+    const y = (altura - lado) * Number(posicaoY.value) / 100;
+    const contexto = previaFoto.getContext("2d");
+    contexto.clearRect(0, 0, previaFoto.width, previaFoto.height);
+    contexto.drawImage(imagemEmEdicao, x, y, lado, lado, 0, 0, previaFoto.width, previaFoto.height);
+}
 
-arquivoFoto.addEventListener("change", async function () { // Executa após a escolha de um arquivo.
-    const fotoEscolhida = arquivoFoto.files[0] // Pega o primeiro arquivo selecionado.
-    if (!fotoEscolhida) return // Mantém a foto atual se a escolha foi cancelada.
-    arquivoFoto.value = "" // Permite escolher o mesmo arquivo novamente.
-    botaoFoto.disabled = true // Evita abrir outro seletor enquanto a imagem está sendo preparada.
-    try { // Trata possíveis erros ao abrir a imagem.
-        previaFoto.src = await prepararFoto(fotoEscolhida) // Preenche a prévia com a imagem reduzida.
-        ajusteFoto.showModal() // Abre a janela e espera a confirmação do usuário.
-    } catch { // Trata arquivos que o navegador não consegue abrir como imagem.
-        alert("Não foi possível abrir essa imagem. Escolha outra foto.") // Mantém a foto anterior e informa o erro.
-    } finally { // Executa quando a preparação termina.
-        botaoFoto.disabled = false // Libera o botão para uma nova escolha.
-    } // Encerra a leitura do arquivo.
-}) // Encerra o evento do seletor de arquivos.
+for (const controle of [zoomFoto, posicaoX, posicaoY]) {
+    controle.addEventListener("input", desenharRecorte);
+}
 
-aplicarFoto.addEventListener("click", function () { // Executa quando o usuário confirma a prévia.
-    const novaFoto = previaFoto.src // Pega a imagem convertida em texto.
-    try { // Tenta salvar antes de atualizar o perfil.
-        localStorage.setItem(chaveFoto, novaFoto) // Guarda a foto para as próximas visitas.
-    } catch { // Trata bloqueio do localStorage ou falta de espaço.
-        alert("Não foi possível salvar a foto neste navegador.") // Informa que a foto não foi salva.
-        return // Mantém o avatar anterior se o salvamento falhar.
-    } // Encerra a tentativa de salvamento.
-    mostrarFoto(novaFoto) // Atualiza o avatar imediatamente depois de salvar.
-    ajusteFoto.close() // Fecha a janela de prévia.
-}) // Encerra o evento do botão Aplicar.
+botaoFoto.addEventListener("click", () => arquivoFoto.click());
 
-ajusteFoto.addEventListener("close", function () { // Executa ao aplicar, cancelar ou pressionar Esc.
-    previaFoto.removeAttribute("src") // Limpa a prévia sem alterar a foto que já foi salva.
-}) // Encerra o evento de fechamento.
+arquivoFoto.addEventListener("change", async () => {
+    const arquivo = arquivoFoto.files[0];
+    if (!arquivo) return;
+    arquivoFoto.value = ""; // Permite escolher o mesmo arquivo novamente.
+    botaoFoto.disabled = true;
+    const endereco = URL.createObjectURL(arquivo);
+    try {
+        const imagem = new Image();
+        imagem.src = endereco;
+        await imagem.decode();
+        imagemEmEdicao = imagem;
+        zoomFoto.value = "1";
+        posicaoX.value = posicaoY.value = "50";
+        erroFoto.textContent = "";
+        desenharRecorte();
+        ajusteFoto.showModal();
+    } catch {
+        alert("Não foi possível abrir essa imagem. Escolha outra foto.");
+    } finally {
+        URL.revokeObjectURL(endereco);
+        botaoFoto.disabled = false;
+    }
+});
+
+aplicarFoto.addEventListener("click", () => {
+    if (!imagemEmEdicao) return;
+    try {
+        // Salva só o recorte de 384 px. A foto original não é enviada ao servidor.
+        const foto = previaFoto.toDataURL("image/webp", 0.85);
+        localStorage.setItem(chaveFoto, foto);
+        mostrarFoto(foto);
+        ajusteFoto.close();
+    } catch {
+        erroFoto.textContent = "Não foi possível salvar a foto neste navegador.";
+    }
+});
+
+ajusteFoto.addEventListener("close", () => {
+    imagemEmEdicao = null;
+    botaoFoto.focus();
+});
+
+carregarFotoDaConta();
+
+
+/* Privacidade e segurança da conta. */
+const formularioSenha = document.querySelector("#form-senha-conta"); // Seleciona o formulário de senha.
+const sairOutrasSessoes = document.querySelector("#sair-outras-sessoes"); // Seleciona a ação que preserva a sessão atual.
+const testarLocalizacao = document.querySelector("#testar-localizacao-conta"); // Seleciona o teste de geolocalização.
+const statusLocalizacao = testarLocalizacao.closest("dialog").querySelector("[data-status-seguranca]"); // Localiza o aviso no diálogo.
+
+async function consultarLocalizacao() { // Lê a preferência do navegador sem pedir coordenadas.
+    const mensagens = { granted: "Localização permitida.", denied: "Localização bloqueada.", prompt: "Localização ainda não autorizada." }; // Traduz os estados da API.
+    try { // Nem todo navegador permite consultar essa opção.
+        const permissao = await navigator.permissions.query({ name: "geolocation" }); // Consulta a permissão deste site.
+        statusLocalizacao.textContent = mensagens[permissao.state]; // Mostra o estado atual.
+    } catch { // Permite usar o teste direto quando a consulta não está disponível.
+        statusLocalizacao.textContent = "Use o botão de teste para verificar o acesso neste navegador."; // Orienta a próxima ação.
+    } // Encerra a consulta.
+} // Encerra a verificação de permissão.
+
+for (const botao of document.querySelectorAll("[data-seguranca]")) { // Configura os três botões da seção.
+    botao.addEventListener("click", () => { // Abre o diálogo correspondente.
+        const tipo = botao.dataset.seguranca; // Lê qual ação foi selecionada.
+        const dialogo = document.getElementById("seguranca-" + tipo); // Localiza a janela dessa ação.
+        const status = dialogo.querySelector("[data-status-seguranca]"); // Localiza a mensagem daquela janela.
+        if (tipo === "senha") { // Prepara o formulário antes de abrir.
+            formularioSenha.reset(); // Descarta senhas de uma tentativa anterior.
+            formularioSenha.querySelector("[type=submit]").disabled = !usuarioConta; // Exige sessão para trocar a senha.
+            status.textContent = usuarioConta ? "" : "Entre na sua conta para alterar a senha."; // Explica como liberar a ação.
+        } // Encerra o preparo da senha.
+        if (tipo === "sessoes") { // Informa se há uma sessão neste navegador.
+            sairOutrasSessoes.disabled = !usuarioConta; // Só permite revogar sessões quando autenticado.
+            status.textContent = usuarioConta ? "Sessão ativa neste navegador." : "Nenhuma sessão autenticada neste navegador."; // Mostra o estado conhecido.
+        } // Encerra o preparo das sessões.
+        if (tipo === "localizacao") consultarLocalizacao(); // Atualiza o estado sem disparar um pedido de permissão.
+        dialogo.showModal(); // Mostra a janela com foco e suporte à tecla Esc.
+    }); // Encerra a abertura.
+} // Encerra a configuração dos botões.
+
+for (const botao of document.querySelectorAll("[data-fechar-seguranca]")) { // Seleciona os botões Fechar.
+    botao.addEventListener("click", () => botao.closest("dialog").close()); // Fecha a janela do botão clicado.
+} // Encerra a configuração dos botões Fechar.
+
+formularioSenha.closest("dialog").addEventListener("close", () => formularioSenha.reset()); // Limpa as senhas ao fechar.
+
+formularioSenha.addEventListener("submit", async (evento) => { // Intercepta o envio da nova senha.
+    evento.preventDefault(); // Evita recarregar a página.
+    const status = formularioSenha.closest("dialog").querySelector("[data-status-seguranca]"); // Localiza o feedback.
+    const botao = formularioSenha.querySelector("[type=submit]"); // Localiza o botão que envia.
+    if (!usuarioConta || !clienteConta || botao.disabled) return; // Exige sessão e evita envios duplicados.
+    const senha = document.getElementById("nova-senha-conta").value; // Lê a senha como foi digitada.
+    const confirmacao = document.getElementById("confirmar-senha-conta").value; // Lê a confirmação.
+    if (senha !== confirmacao) { // Verifica se as senhas coincidem.
+        status.textContent = "As senhas precisam ser iguais."; // Mantém os campos disponíveis para correção.
+        return; // Encerra sem enviar a senha.
+    } // Encerra a comparação.
+    botao.disabled = true; // Evita um segundo envio enquanto o primeiro está em andamento.
+    status.textContent = "Salvando a senha…"; // Mostra que o pedido está em andamento.
+    try { // Trata a resposta do Supabase e falhas de conexão.
+        const { error } = await clienteConta.auth.updateUser({ password: senha }); // Pede a alteração na conta autenticada.
+        if (error) { // O Supabase pode exigir um novo login ou aplicar regras de senha.
+            status.textContent = error.code === "reauthentication_needed"
+                ? "Entre novamente e tente alterar a senha."
+                : "Não foi possível alterar a senha. Confira os dados e tente novamente.";
+            return; // Mantém o formulário aberto para nova tentativa.
+        } // Encerra o tratamento do erro.
+        formularioSenha.reset(); // Limpa a senha da tela depois que o Supabase aceita.
+        status.textContent = "Senha atualizada."; // Confirma o resultado.
+    } catch { // Trata falha de comunicação.
+        status.textContent = "Não foi possível conectar. Tente novamente."; // Explica que a alteração não pôde ser confirmada.
+    } finally { // Libera o botão em qualquer resultado.
+        botao.disabled = false; // Permite uma nova tentativa.
+    } // Encerra o envio.
+}); // Encerra a configuração do formulário.
+
+sairOutrasSessoes.addEventListener("click", async () => { // Revoga somente as outras sessões.
+    if (!usuarioConta || !clienteConta) return; // Exige uma conta autenticada.
+    const status = sairOutrasSessoes.closest("dialog").querySelector("[data-status-seguranca]"); // Localiza o feedback.
+    sairOutrasSessoes.disabled = true; // Evita pedidos repetidos.
+    status.textContent = "Encerrando outras sessões…"; // Mostra o andamento.
+    try { // Trata a resposta do Supabase.
+        const { error } = await clienteConta.auth.signOut({ scope: "others" }); // Mantém a sessão deste navegador.
+        if (error) throw error; // Usa o aviso de falha se o Supabase rejeitar o pedido.
+        status.textContent = "Outras sessões revogadas. Você continua conectado aqui."; // Confirma o resultado.
+    } catch { // Trata falha ao revogar as outras sessões.
+        status.textContent = "Não foi possível encerrar as outras sessões. Tente novamente."; // Orienta uma nova tentativa.
+    } finally { // Reativa o controle em qualquer resultado.
+        sairOutrasSessoes.disabled = false; // Libera o botão.
+    } // Encerra a revogação.
+}); // Encerra a configuração de sessões.
+
+testarLocalizacao.addEventListener("click", () => { // Solicita acesso somente após o clique.
+    if (!navigator.geolocation) { // Verifica se o navegador oferece geolocalização.
+        statusLocalizacao.textContent = "Localização indisponível neste navegador ou endereço."; // Mostra por que o teste não pode iniciar.
+        return; // Encerra sem pedir permissão.
+    } // Encerra a verificação de disponibilidade.
+    testarLocalizacao.disabled = true; // Impede testes simultâneos.
+    statusLocalizacao.textContent = "Verificando a localização…"; // Mostra que o navegador está tentando acessar.
+    navigator.geolocation.getCurrentPosition( // O navegador decide se precisa mostrar um pedido de permissão.
+        () => { // Confirma que o acesso funcionou sem ler nem guardar as coordenadas.
+            statusLocalizacao.textContent = "Localização permitida e funcionando."; // Exibe o resultado.
+            testarLocalizacao.disabled = false; // Libera o botão após sucesso.
+        }, // Encerra o callback de sucesso.
+        erro => { // Recebe a falha do navegador.
+            statusLocalizacao.textContent = erro.code === 1 ? "Acesso à localização bloqueado pelo navegador." : "Não foi possível obter a localização agora."; // Distingue bloqueio de falha de sinal.
+            testarLocalizacao.disabled = false; // Libera o botão após falha.
+        }, // Encerra o callback de erro.
+        { timeout: 10000 }, // Limita o tempo de espera.
+    ); // Encerra o pedido de localização.
+}); // Encerra a configuração do teste.
+
+
+/* Sugestões de localização e preenchimento pelo local atual. */
+const usarLocalizacaoConta = document.querySelector("#usar-localizacao-conta"); // Pega o botão de localização.
+const statusLocalizacaoConta = document.querySelector("#status-localizacao-conta"); // Pega o aviso da seção.
+const tiposCidadeConta = ["municipality", "locality"]; // Prioriza municípios e aceita localidades.
+const tiposBairroConta = ["neighbourhood", "municipal_district"]; // Limita a busca de bairro aos tipos relacionados.
+let revisaoLocalizacaoConta = 0; // Impede que uma resposta atrasada sobrescreva a edição manual.
+
+async function geocodificarLocalizacaoConta(consulta, tipos, sinal, buscaReversa = false) { // Usa a mesma API do mapa.
+    const caminho = buscaReversa ? consulta : encodeURIComponent(consulta); // Preserva a vírgula de longitude e latitude.
+    const url = new URL("https://api.maptiler.com/geocoding/" + caminho + ".json"); // Monta a URL do serviço.
+    url.search = new URLSearchParams({ key: "1210fmf60PURWzVOx1Ow", language: "pt", types: tipos.join(","), limit: "6" }); // Define idioma, tipos e limite.
+    if (!buscaReversa) url.searchParams.set("country", "br"); // Restringe sugestões de texto ao Brasil.
+    const resposta = await fetch(url, { signal: sinal }); // Espera os locais encontrados.
+    if (!resposta.ok) throw new Error("Busca indisponível"); // Trata respostas HTTP de erro.
+    return (await resposta.json()).features ?? []; // Devolve a lista de resultados.
+} // Encerra a consulta.
+
+for (const [campo, tipos] of [[cidade, tiposCidadeConta], [bairro, tiposBairroConta]]) { // Configura os dois campos.
+    let temporizador; // Espera uma pausa curta na digitação.
+    let pedido; // Permite cancelar a pesquisa anterior.
+    const lista = campo.list; // Pega a lista de sugestões do campo.
+    campo.addEventListener("input", () => { // Atualiza as opções conforme a pessoa digita.
+        revisaoLocalizacaoConta++; // Marca que houve uma edição manual.
+        clearTimeout(temporizador); // Descarta uma consulta agendada.
+        pedido?.abort(); // Cancela uma consulta anterior ainda em andamento.
+        lista.replaceChildren(); // Remove resultados da busca anterior.
+        const texto = campo.value.trim(); // Lê o texto digitado.
+        if (texto.length < 2) return; // Começa a sugerir a partir de duas letras.
+        const consulta = campo === bairro && cidade.value.trim() ? texto + ", " + cidade.value.trim() : texto; // Usa a cidade para contextualizar o bairro.
+        temporizador = setTimeout(async () => { // Aguarda 250 ms após a última tecla.
+            const controlador = new AbortController(); // Controla apenas esta consulta.
+            pedido = controlador; // Permite cancelá-la ao digitar de novo.
+            try { // Trata falhas sem impedir digitação manual.
+                const resultados = await geocodificarLocalizacaoConta(consulta, tipos, controlador.signal); // Busca sugestões.
+                if (controlador.signal.aborted || campo.value.trim() !== texto) return; // Ignora uma resposta que já perdeu a validade.
+                for (const local of resultados) { // Monta as opções do navegador.
+                    if (local.text) lista.append(new Option(local.place_name || local.text, local.text)); // Guarda o nome curto e mostra o contexto.
+                } // Encerra a montagem.
+            } catch { // A pessoa ainda pode digitar o nome manualmente.
+            } // Encerra a consulta.
+        }, 250); // Aguarda uma pausa curta.
+    }); // Encerra a reação à digitação.
+} // Encerra a configuração dos campos.
+
+function nomeDoLugarConta(resultados, tipos) { // Escolhe o nome do tipo de local desejado.
+    const locais = resultados.flatMap(local => [local, ...(local.context ?? [])]); // Reúne resultados e informações da região.
+    for (const tipo of tipos) { // Respeita a prioridade de município ou bairro.
+        const local = locais.find(item => item.text && item.id?.startsWith(tipo + ".")); // Encontra o primeiro nome daquele tipo.
+        if (local) return local.text; // Devolve o nome encontrado.
+    } // Encerra a procura.
+    return ""; // Permite deixar o campo atual quando o serviço não reconhece o local.
+} // Encerra a extração do nome.
+
+usarLocalizacaoConta.addEventListener("click", async () => { // Solicita a posição depois do clique.
+    if (!navigator.geolocation) { // Verifica se há geolocalização disponível.
+        statusLocalizacaoConta.textContent = "Localização indisponível. Preencha a cidade e o bairro manualmente."; // Orienta a alternativa.
+        return; // Encerra o pedido.
+    } // Encerra a verificação.
+
+    const revisao = revisaoLocalizacaoConta; // Guarda a versão dos campos antes do pedido.
+    usarLocalizacaoConta.disabled = true; // Impede cliques repetidos.
+    statusLocalizacaoConta.textContent = "Buscando sua localização…"; // Mostra o andamento.
+    try { // Trata bloqueios e erros de rede.
+        const posicao = await new Promise((resolver, rejeitar) => { // Espera o navegador devolver a posição.
+            navigator.geolocation.getCurrentPosition(resolver, rejeitar, { enableHighAccuracy: true, timeout: 10000 }); // Pede a melhor leitura disponível.
+        }); // Encerra o pedido ao navegador.
+        const { longitude, latitude } = posicao.coords; // Lê as coordenadas retornadas.
+        const resultados = await geocodificarLocalizacaoConta(longitude + "," + latitude, [...tiposCidadeConta, ...tiposBairroConta], undefined, true); // Converte coordenadas em nomes.
+        if (revisao !== revisaoLocalizacaoConta) { // Preserva o que a pessoa digitou enquanto esperava.
+            statusLocalizacaoConta.textContent = "Mantivemos os valores que você editou."; // Explica por que o preenchimento foi ignorado.
+            return; // Sai sem alterar os campos.
+        } // Encerra a comparação.
+        const nomeCidade = nomeDoLugarConta(resultados, tiposCidadeConta); // Extrai a cidade.
+        const nomeBairro = nomeDoLugarConta(resultados, tiposBairroConta); // Extrai o bairro quando disponível.
+        if (nomeCidade) { // Atualiza a cidade apenas quando há resultado.
+            cidade.value = nomeCidade; // Preenche o campo editável.
+            atualizarCidade(nomeCidade); // Atualiza a cidade no cabeçalho.
+        } // Encerra o preenchimento da cidade.
+        if (nomeBairro) bairro.value = nomeBairro; // Preenche o bairro sem apagar um valor caso a busca falhe.
+        cidade.list.replaceChildren(); // Limpa sugestões antigas de cidade.
+        bairro.list.replaceChildren(); // Limpa sugestões antigas de bairro.
+        statusLocalizacaoConta.textContent = nomeCidade && nomeBairro
+            ? "Confira a cidade e o bairro e clique em Salvar alterações." // Pede a revisão antes de gravar.
+            : "Confira os campos. Complete manualmente o que não foi identificado."; // Indica quando o resultado foi parcial.
+    } catch (erro) { // Diferencia acesso bloqueado de falhas de sinal ou serviço.
+        statusLocalizacaoConta.textContent = erro.code === 1
+            ? "Permissão bloqueada. Você pode digitar a cidade e o bairro." // Ajuda quem recusou o acesso.
+            : "Não foi possível identificar sua região. Tente novamente ou digite os dados."; // Para outros erros.
+    } finally { // Libera o controle em qualquer resultado.
+        usarLocalizacaoConta.disabled = false; // Permite uma nova tentativa.
+    } // Encerra o pedido.
+}); // Encerra a configuração do botão.
+
+
+/* Retorno à página anterior. */
+document.querySelector("#voltar-da-conta").addEventListener("click", (evento) => { // Escuta o clique no link Voltar.
+    if (evento.ctrlKey || evento.metaKey || evento.shiftKey || evento.altKey) return; // Preserva os atalhos normais do navegador.
+    const podeVoltar = window.navigation?.canGoBack ?? (window.history.length > 1 && Boolean(document.referrer)); // Confere se existe uma página anterior.
+    if (!podeVoltar) return; // Deixa o link abrir Notícias se a página foi aberta diretamente.
+    evento.preventDefault(); // Impede que o link abra Notícias quando há uma página anterior.
+    window.history.back(); // Volta preservando o histórico do navegador.
+}); // Encerra a ação de voltar.

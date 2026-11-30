@@ -34,12 +34,19 @@
                     </button> <!-- Encerra o botão de alteração de foto. -->
                 </div> <!-- Encerra a composição do avatar. -->
 
-<dialog id="ajuste-foto"> <!-- Janela que fica fechada até o JavaScript abrir. -->
-    <h2>Ajustar foto de perfil</h2>
-    <img id="previa-foto" alt="Prévia da foto escolhida" width="240">
-    <form method="dialog"> <!-- Fecha a janela ao clicar em Cancelar. -->
-        <button id="aplicar-foto" type="button">Aplicar</button>
+<dialog id="ajuste-foto" aria-labelledby="titulo-ajuste-foto" aria-describedby="instrucao-ajuste-foto">
+    <h2 id="titulo-ajuste-foto">Ajustar foto de perfil</h2>
+    <p id="instrucao-ajuste-foto">Use os controles para centralizar o rosto no círculo.</p>
+    <canvas id="previa-foto" width="384" height="384" role="img" aria-label="Prévia do recorte"></canvas>
+    <div class="controles-foto">
+        <label>Zoom <input id="zoom-foto" type="range" min="1" max="3" step=".01" value="1"></label>
+        <label>Posição horizontal <input id="x-foto" type="range" min="0" max="100" value="50"></label>
+        <label>Posição vertical <input id="y-foto" type="range" min="0" max="100" value="50"></label>
+    </div>
+    <p id="erro-foto" role="status"></p>
+    <form method="dialog" class="acoes-ajuste-foto">
         <button type="submit">Cancelar</button>
+        <button id="aplicar-foto" type="button">Salvar foto</button>
     </form>
 </dialog>
 
@@ -160,35 +167,22 @@
                                 <img class="icone" src="../assets/configuracoes_de_usuario/icones/svg/cidade.svg" width="24" height="24" alt="" aria-hidden="true"> <!-- Apresenta o ícone decorativo correspondente ao campo. -->
                                 <span>Cidade <span class="obrigatorio" aria-hidden="true">*</span></span> <!-- Exibe o nome do campo e o asterisco visual de preenchimento obrigatório. -->
                             </label> <!-- Encerra o rótulo do campo. -->
-                            <input class="controle" id="cidade" name="cidade" type="text" placeholder="Sua cidade" autocomplete="address-level2" maxlength="80" required> <!-- Mantém a entrada nativa, com identificação própria e preenchimento acessível. -->
+                            <input class="controle" id="cidade" name="cidade" type="text" placeholder="Sua cidade" autocomplete="address-level2" maxlength="80" required list="sugestoes-cidade">
+                            <datalist id="sugestoes-cidade"></datalist> <!-- Mantém a entrada nativa, com identificação própria e preenchimento acessível. -->
                         </div> <!-- Encerra a organização do campo. -->
                         <div class="campo"> <!-- Organiza o campo bairro. -->
                             <label class="rotulo-campo" for="bairro"> <!-- Associa o rótulo ao controle para ampliar a área de clique e facilitar a leitura. -->
                                 <img class="icone" src="../assets/configuracoes_de_usuario/icones/svg/bairro.svg" width="24" height="24" alt="" aria-hidden="true"> <!-- Apresenta o ícone decorativo correspondente ao campo. -->
                                 <span>Bairro <span class="obrigatorio" aria-hidden="true">*</span></span> <!-- Exibe o nome do campo e o asterisco visual de preenchimento obrigatório. -->
                             </label> <!-- Encerra o rótulo do campo. -->
-                            <input class="controle" id="bairro" name="bairro" type="text" placeholder="Seu bairro" autocomplete="address-level3" maxlength="80" required> <!-- Mantém a entrada nativa, com identificação própria e preenchimento acessível. -->
+                            <input class="controle" id="bairro" name="bairro" type="text" placeholder="Seu bairro" autocomplete="address-level3" maxlength="80" required list="sugestoes-bairro">
+                            <datalist id="sugestoes-bairro"></datalist> <!-- Mantém a entrada nativa, com identificação própria e preenchimento acessível. -->
                         </div> <!-- Encerra a organização do campo. -->
-                        <div class="campo campo-regioes"> <!-- Agrupa as regiões de interesse em um conjunto de escolhas independentes. -->
-                            <div class="rotulo-campo" id="rotulo-regioes"> <!-- Identifica o conjunto de regiões sem associar um rótulo a vários campos. -->
-                                <img class="icone" src="../assets/configuracoes_de_usuario/icones/svg/localizacao.svg" width="24" height="24" alt="" aria-hidden="true"> <!-- Apresenta o marcador decorativo das regiões de interesse. -->
-                                <span>Região de interesse <span class="opcional">(opcional)</span></span> <!-- Informa que a seleção de regiões não é obrigatória. -->
-                            </div> <!-- Encerra a identificação do conjunto de regiões. -->
-                            <fieldset class="regioes" aria-labelledby="rotulo-regioes"> <!-- Permite alterar as regiões com caixas de seleção nativas, sem JavaScript. -->
-                                <label class="regiao"> <!-- Torna toda a etiqueta uma área de seleção da região. -->
-                                    <input id="regiao-1" type="checkbox" name="regioes" value="regiao-1"> <!-- Reserva uma opção genérica de região para a integração posterior. -->
-                                    <span>Região 1<span class="remover-regiao" aria-hidden="true">×</span></span> <!-- Exibe a etiqueta e o símbolo decorativo de remoção da seleção. -->
-                                </label> <!-- Encerra a etiqueta da região. -->
-                                <label class="regiao"> <!-- Torna toda a etiqueta uma área de seleção da região. -->
-                                    <input id="regiao-2" type="checkbox" name="regioes" value="regiao-2"> <!-- Reserva uma segunda opção genérica de região. -->
-                                    <span>Região 2<span class="remover-regiao" aria-hidden="true">×</span></span> <!-- Exibe a etiqueta e o símbolo decorativo de remoção da seleção. -->
-                                </label> <!-- Encerra a etiqueta da região. -->
-                                <label class="regiao"> <!-- Torna toda a etiqueta uma área de seleção da região. -->
-                                    <input id="regiao-3" type="checkbox" name="regioes" value="regiao-3"> <!-- Reserva uma terceira opção genérica de região. -->
-                                    <span>Região 3<span class="remover-regiao" aria-hidden="true">×</span></span> <!-- Exibe a etiqueta e o símbolo decorativo de remoção da seleção. -->
-                                </label> <!-- Encerra a etiqueta da região. -->
-                            </fieldset> <!-- Encerra o grupo de regiões de interesse. -->
-                        </div> <!-- Encerra o campo de regiões. -->
+                        <div class="acoes-localizacao">
+                            <button id="usar-localizacao-conta" type="button" aria-describedby="aviso-localizacao-conta">Usar minha localização</button>
+                            <small id="aviso-localizacao-conta">Usa o MapTiler para identificar sua cidade e seu bairro.</small>
+                            <p id="status-localizacao-conta" role="status"></p>
+                        </div>
                     </div> <!-- Encerra o conjunto de controles da seção. -->
                 </section> <!-- Encerra a seção do formulário. -->
                 <section class="secao secao-apoio" id="rede-apoio" aria-labelledby="titulo-rede-apoio"> <!-- Inicia a seção rede de apoio. -->
@@ -273,17 +267,17 @@
                         </div> <!-- Encerra os textos do cabeçalho da seção. -->
                     </div> <!-- Encerra a apresentação da seção. -->
                     <div class="campos-secao"> <!-- Alinha os rótulos e controles nas duas colunas do formulário. -->
-                        <button class="acao-seguranca" type="button"> <!-- Reserva uma ação de segurança para integração posterior, sem executar alterações. -->
+                        <button class="acao-seguranca" type="button" data-seguranca="senha" aria-haspopup="dialog" aria-controls="seguranca-senha"> <!-- Abre a janela desta ação. -->
                             <img class="icone" src="../assets/configuracoes_de_usuario/icones/svg/cadeado.svg" width="24" height="24" alt="" aria-hidden="true"> <!-- Apresenta o ícone original da ação de segurança. -->
                             <span>Alterar senha</span> <!-- Identifica a ação de segurança disponível no design. -->
                             <img class="icone seta-acao" src="../assets/configuracoes_de_usuario/icones/svg/seta-direita.svg" width="24" height="24" alt="" aria-hidden="true"> <!-- Acrescenta a seta decorativa de acesso aos detalhes. -->
                         </button> <!-- Encerra a ação de segurança. -->
-                        <button class="acao-seguranca" type="button"> <!-- Reserva uma ação de segurança para integração posterior, sem executar alterações. -->
+                        <button class="acao-seguranca" type="button" data-seguranca="sessoes" aria-haspopup="dialog" aria-controls="seguranca-sessoes"> <!-- Abre a janela desta ação. -->
                             <img class="icone" src="../assets/configuracoes_de_usuario/icones/svg/sessoes.svg" width="24" height="24" alt="" aria-hidden="true"> <!-- Apresenta o ícone original da ação de segurança. -->
                             <span>Sessões ativas</span> <!-- Identifica a ação de segurança disponível no design. -->
                             <img class="icone seta-acao" src="../assets/configuracoes_de_usuario/icones/svg/seta-direita.svg" width="24" height="24" alt="" aria-hidden="true"> <!-- Acrescenta a seta decorativa de acesso aos detalhes. -->
                         </button> <!-- Encerra a ação de segurança. -->
-                        <button class="acao-seguranca" type="button"> <!-- Reserva uma ação de segurança para integração posterior, sem executar alterações. -->
+                        <button class="acao-seguranca" type="button" data-seguranca="localizacao" aria-haspopup="dialog" aria-controls="seguranca-localizacao"> <!-- Abre a janela desta ação. -->
                             <img class="icone" src="../assets/configuracoes_de_usuario/icones/svg/localizacao.svg" width="24" height="24" alt="" aria-hidden="true"> <!-- Apresenta o ícone original da ação de segurança. -->
                             <span>Permissões de localização</span> <!-- Identifica a ação de segurança disponível no design. -->
                             <img class="icone seta-acao" src="../assets/configuracoes_de_usuario/icones/svg/seta-direita.svg" width="24" height="24" alt="" aria-hidden="true"> <!-- Acrescenta a seta decorativa de acesso aos detalhes. -->
@@ -291,16 +285,57 @@
                     </div> <!-- Encerra o conjunto de controles da seção. -->
                 </section> <!-- Encerra a seção do formulário. -->
                 <div class="acoes-formulario"> <!-- Destaca a ação principal com a largura e a posição do Figma. -->
+                    <p id="status-conta" role="status"></p>
                     <button class="botao-salvar" type="button"> <!-- Guarda os valores atuais no navegador usando as funções de cada campo. -->
                         <img class="icone" src="../assets/configuracoes_de_usuario/icones/svg/salvar.svg" width="24" height="24" alt="" aria-hidden="true"> <!-- Apresenta o símbolo decorativo de confirmação. -->
                         <span>Salvar alterações</span> <!-- Identifica a ação principal do formulário. -->
                     </button> <!-- Encerra o botão de salvar alterações. -->
+                    <a class="botao-voltar-conta" id="voltar-da-conta" href="noticias.html">Voltar</a> <!-- Usa Notícias como destino ao abrir Minha conta diretamente. -->
                 </div> <!-- Encerra a área de ações do formulário. -->
             </form> <!-- Encerra o formulário com seus controles nativos. -->
-        </main> <!-- Encerra o conteúdo principal. -->
+        </main>
+
+    <dialog class="dialog-seguranca" id="seguranca-senha" aria-labelledby="titulo-seguranca-senha">
+        <h2 id="titulo-seguranca-senha">Alterar senha</h2>
+        <p>Se você entrou com Google, pode definir uma senha para sua conta no Conexão Segura.</p>
+        <form id="form-senha-conta">
+            <label for="nova-senha-conta">Nova senha</label>
+            <input id="nova-senha-conta" type="password" autocomplete="new-password" minlength="8" required>
+            <label for="confirmar-senha-conta">Confirme a nova senha</label>
+            <input id="confirmar-senha-conta" type="password" autocomplete="new-password" minlength="8" required>
+            <div class="acoes-ajuste-foto">
+                <button type="button" data-fechar-seguranca>Fechar</button>
+                <button type="submit">Salvar senha</button>
+            </div>
+        </form>
+        <p role="status" data-status-seguranca></p>
+    </dialog>
+
+    <dialog class="dialog-seguranca" id="seguranca-sessoes" aria-labelledby="titulo-seguranca-sessoes">
+        <h2 id="titulo-seguranca-sessoes">Sessões ativas</h2>
+        <p role="status" data-status-seguranca></p>
+        <p>Para encerrar o acesso nos outros aparelhos, mantenha esta sessão e saia das demais.</p>
+        <div class="acoes-ajuste-foto">
+            <button type="button" data-fechar-seguranca>Fechar</button>
+            <button type="button" id="sair-outras-sessoes">Sair dos outros aparelhos</button>
+        </div>
+    </dialog>
+
+    <dialog class="dialog-seguranca" id="seguranca-localizacao" aria-labelledby="titulo-seguranca-localizacao">
+        <h2 id="titulo-seguranca-localizacao">Permissões de localização</h2>
+        <p role="status" data-status-seguranca></p>
+        <p>Para alterar ou revogar a permissão, abra as informações deste site ao lado do endereço e procure por Localização.</p>
+        <div class="acoes-ajuste-foto">
+            <button type="button" data-fechar-seguranca>Fechar</button>
+            <button type="button" id="testar-localizacao-conta">Testar localização</button>
+        </div>
+    </dialog>
+
+ <!-- Encerra o conteúdo principal. -->
         <div class="ondas-rodape" aria-hidden="true"></div> <!-- Reproduz as ondas decorativas finais do quadro do Figma. -->
     </div> <!-- Encerra a composição da página Minha conta. -->
 
-    <script src="../js/minha-conta.js"></script> <!-- Carrega o código que salva os campos e atualiza o nome e a cidade. -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.89.0/dist/umd/supabase.js"></script>
+    <script src="../js/minha-conta.js?v=6"></script> <!-- Carrega o código que salva os campos e atualiza o nome e a cidade. -->
 </body> <!-- Encerra o conteúdo visível da página. -->
 </html> <!-- Encerra o documento HTML. -->

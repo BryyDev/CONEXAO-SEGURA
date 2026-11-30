@@ -747,3 +747,96 @@ button, a, input, select { /* Seleciona os elementos que podem receber foco pelo
         } /* Encerra as ondas decorativas no celular. */
     } /* Encerra a composição compacta da página Minha conta. */
 } /* Encerra a adaptação para tablets pequenos e celulares. */
+
+
+/* Centraliza a janela nativa e adapta o editor a telas pequenas. */
+:is(#ajuste-foto, .dialog-seguranca) {
+    position: fixed;
+    inset: 0;
+    margin: auto;
+    width: min(26rem, calc(100% - 2rem));
+    max-height: calc(100dvh - 2rem);
+    overflow: auto;
+    padding: clamp(1rem, 4vw, 1.5rem);
+    border: 1px solid #c7d9ff;
+    border-radius: 1.25rem;
+    background: #fff;
+    color: #0a1942;
+    box-shadow: 0 20px 70px #06122e50;
+}
+
+:is(#ajuste-foto, .dialog-seguranca)::backdrop { background: #06122ebb; }
+:is(#ajuste-foto, .dialog-seguranca) h2 { font-size: 1.25rem; }
+#instrucao-ajuste-foto { margin-top: .35rem; font-size: .875rem; }
+
+#previa-foto {
+    display: block;
+    width: min(100%, 12rem, 32dvh);
+    height: auto;
+    margin: 1rem auto;
+    border-radius: 50%;
+    background: #edf3ff;
+    box-shadow: 0 0 0 3px #d8e5ff;
+}
+
+.controles-foto { display: grid; gap: .6rem; }
+.controles-foto label { display: grid; gap: .25rem; font-size: .875rem; }
+.controles-foto input { width: 100%; accent-color: #0756ef; }
+
+.acoes-ajuste-foto {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: .5rem;
+    margin-top: 1rem;
+}
+
+.acoes-ajuste-foto button {
+    padding: .65rem .9rem;
+    border: 0;
+    border-radius: .65rem;
+    background: #edf3ff;
+    color: #0a1942;
+    font: inherit;
+    cursor: pointer;
+}
+
+.acoes-ajuste-foto button:hover { filter: brightness(.92); }
+#aplicar-foto { background: #0756ef; color: #fff; }
+#erro-foto:not(:empty) { margin-top: .75rem; color: #a3202b; }
+.dialog-seguranca p { margin-top: .65rem; line-height: 1.45; }
+.dialog-seguranca [role="status"]:empty { display: none; }
+#form-senha-conta { display: grid; gap: .5rem; margin-top: .75rem; }
+#form-senha-conta input { width: 100%; min-height: 2.5rem; padding: .5rem; border: 1px solid #a9c1ed; border-radius: .5rem; }
+.dialog-seguranca button:is([type="submit"], #sair-outras-sessoes, #testar-localizacao-conta) { color: #fff; background: #0756ef; }
+.dialog-seguranca button:disabled { opacity: .6; cursor: default; }
+
+
+/* A ação fica abaixo dos campos de cidade e bairro. */
+.acoes-localizacao { display: grid; justify-items: start; gap: .4rem; }
+#usar-localizacao-conta { padding: .6rem .9rem; border: 1px solid #a9c1ed; border-radius: .65rem; background: #edf3ff; color: #0a1942; font: inherit; cursor: pointer; }
+#usar-localizacao-conta:hover { background: #dce9ff; }
+#usar-localizacao-conta:disabled { opacity: .65; cursor: wait; }
+#aviso-localizacao-conta, #status-localizacao-conta { font-size: .875rem; }
+#status-localizacao-conta:empty { display: none; }
+
+
+/* Ação secundária abaixo de Salvar alterações. */
+.acoes-formulario .botao-voltar-conta {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    min-height: 2.75rem;
+    margin-top: .75rem;
+    padding: .5rem 1rem;
+    border: 1px solid #a9c1ed;
+    border-radius: .65rem;
+    background: #fff;
+    color: #0a1942;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.acoes-formulario .botao-voltar-conta:is(:hover, :focus-visible) {
+    background: #edf3ff;
+}
