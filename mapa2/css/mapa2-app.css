@@ -842,6 +842,24 @@ body {
         color: #103b70;
         font-weight: 700;
       }
+      .mapa2-simulacao {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: stretch;
+        gap: 6px;
+      }
+      .mapa2-simulacao label {
+        min-height: 40px;
+        gap: 5px;
+        padding-inline: 8px;
+        font-size: 11px;
+        white-space: nowrap;
+      }
+      .mapa2-simulacao select {
+        width: auto;
+        min-width: 58px;
+        font-weight: 700;
+      }
       .mapa2-iniciar-rota:disabled {
         background: #e4edfa;
         color: #3d5475;

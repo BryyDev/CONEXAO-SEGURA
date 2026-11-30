@@ -33,6 +33,8 @@
   const salvarHabitual = document.getElementById('mapa2-salvar-habitual');
   const carregarHabitual = document.getElementById('mapa2-carregar-habitual');
   const simularHabitual = document.getElementById('mapa2-simular-habitual');
+  const controlesSimulacao = document.getElementById('mapa2-controles-simulacao');
+  const velocidadeSimulacao = document.getElementById('mapa2-velocidade-simulacao');
   const estadoHabitual = document.getElementById('mapa2-habitual-status');
   const avisoDesvio = document.getElementById('mapa2-aviso-desvio');
   const mensagemDesvio = document.getElementById('mapa2-desvio-mensagem');
@@ -1359,7 +1361,7 @@
   function atualizarAcoesHabituais() {
     salvarHabitual.disabled = !trajetoAtual || usandoHabitual || Boolean(simulacao);
     carregarHabitual.disabled = !rotaHabitual || Boolean(simulacao);
-    simularHabitual.hidden = Boolean(simulacao) || (!trajetoAtual && !rotaHabitual);
+    controlesSimulacao.hidden = !trajetoAtual && !rotaHabitual;
     simularHabitual.textContent = simulacao ? 'Encerrar simulação' : 'Simular trajeto';
   }
   atualizarAcoesHabituais();
@@ -1570,10 +1572,11 @@
       bearing: mapa.getBearing(),
     };
     const inicio = performance.now();
-    const duracao = Math.max(12000, Math.min(60000, 12000 + percurso.distanciaTotal * 2));
+    const duracao = Math.max(30000, Math.min(180000, 30000 + percurso.distanciaTotal * 4));
     simulacao = { posicaoAnterior, cameraAnterior, ultimaMensagem: inicio - 1000, timer: setInterval(() => {
       const instante = performance.now();
-      const progresso = Math.min(1, (instante - inicio) / duracao);
+      const fatorVelocidade = Number(velocidadeSimulacao.value) || 1;
+      const progresso = Math.min(1, ((instante - inicio) * fatorVelocidade) / duracao);
       atualizarNavegacao(
         pontoNaRotaSimulada(percurso, progresso),
         instante,

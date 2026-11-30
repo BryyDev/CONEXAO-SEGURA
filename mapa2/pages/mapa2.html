@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Mapa 2 | Conexão Segura</title>
-  <link rel="icon" href="../assets/Favicon.png" type="image/png">
+  <link rel="icon" href="../../assets/Favicon.png" type="image/png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link
@@ -12,26 +12,26 @@
     href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap"
   >
   <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@3.6.2/dist/maplibre-gl.css">
-  <link rel="stylesheet" href="../mapa2/css/mapa2-app.css">
+  <link rel="stylesheet" href="../css/mapa2-app.css">
 
   <!-- Carregue o MapLibre e os módulos antes do controlador principal, que usa suas funções globais. -->
   <script src="https://unpkg.com/maplibre-gl@3.6.2/dist/maplibre-gl.js" defer></script>
-  <script src="../mapa2/js/mapa2.js" defer></script>
-  <script src="../mapa2/js/mapa2-iluminacao.js" defer></script>
+  <script src="../js/mapa2.js" defer></script>
+  <script src="../js/mapa2-iluminacao.js" defer></script>
 
   <!-- Ocorrências usam um instantâneo agregado da SSP; atualize os pontos de alagamento com o script Node, pois o WFS bloqueia fetch no navegador. -->
-  <script src="../mapa2/js/mapa2-ocorrencias-dados.js" defer></script>
-  <script src="../mapa2/js/mapa2-ocorrencias.js" defer></script>
-  <script src="../mapa2/js/mapa2-alagamentos-dados.js" defer></script>
-  <script src="../mapa2/js/mapa2-alagamentos.js" defer></script>
-  <script src="../mapa2/js/mapa2-noticias-locais.js" defer></script>
-  <script src="../mapa2/js/mapa2-noticias-api.js" defer></script>
-  <script src="../mapa2/js/mapa2-alertas-locais.js" defer></script>
-  <script src="../mapa2/js/mapa2-clima.js" defer></script>
-  <script src="../mapa2/js/mapa2-zonas.js" defer></script>
+  <script src="../js/mapa2-ocorrencias-dados.js" defer></script>
+  <script src="../js/mapa2-ocorrencias.js" defer></script>
+  <script src="../js/mapa2-alagamentos-dados.js" defer></script>
+  <script src="../js/mapa2-alagamentos.js" defer></script>
+  <script src="../js/mapa2-noticias-locais.js" defer></script>
+  <script src="../js/mapa2-noticias-api.js" defer></script>
+  <script src="../js/mapa2-alertas-locais.js" defer></script>
+  <script src="../js/mapa2-clima.js" defer></script>
+  <script src="../js/mapa2-zonas.js" defer></script>
 
   <!-- O controlador deve ser o último script para encontrar os módulos anteriores já carregados. -->
-  <script src="../mapa2/js/mapa2-app.js" defer></script>
+  <script src="../js/mapa2-app.js" defer></script>
 
   <!-- EmailJS usa chave pública; os modelos devem manter To Email e Reply To fixos. -->
   <meta
@@ -66,15 +66,15 @@
       </svg>
     </button>
     <button type="button" data-acao="rotas">
-      <img src="../assets/configuracoes_de_usuario/icones/svg/compartilhar-localizacao.svg" alt="">
+      <img src="../../assets/configuracoes_de_usuario/icones/svg/compartilhar-localizacao.svg" alt="">
       <span>Rotas</span>
     </button>
     <button type="button" data-acao="alertas">
-      <img src="../assets/mapTrue/bell.svg" alt="">
+      <img src="../../assets/mapTrue/bell.svg" alt="">
       <span>Alertas</span>
     </button>
     <button type="button" data-acao="noticias">
-      <img src="../assets/configuracoes_de_usuario/icones/svg/documento.svg" alt="">
+      <img src="../../assets/configuracoes_de_usuario/icones/svg/documento.svg" alt="">
       <span>Notícias</span>
     </button>
     <button
@@ -84,14 +84,14 @@
       aria-label="Contato de emergência"
       title="Contato de emergência"
     >
-      <img src="../assets/configuracoes_de_usuario/icones/svg/telefone.svg" alt="">
+      <img src="../../assets/configuracoes_de_usuario/icones/svg/telefone.svg" alt="">
       <span>Contato</span>
     </button>
   </nav>
   <header class="mapa2-topo">
     <form class="mapa2-app-busca" id="mapa2-app-busca">
       <button type="submit" aria-label="Buscar no mapa">
-        <img src="../assets/mapTrue/search.svg" alt="">
+        <img src="../../assets/mapTrue/search.svg" alt="">
       </button>
       <input
         type="search"
@@ -106,17 +106,17 @@
     </form>
     <div class="mapa2-topo-acoes">
       <button class="mapa2-regiao-botao" type="button" data-acao="regiao">
-        <img src="../assets/mapTrue/pin.svg" alt="">
+        <img src="../../assets/mapTrue/pin.svg" alt="">
         <span id="mapa2-regiao-atual">Nenhuma região</span>
-        <img src="../assets/configuracoes_de_usuario/icones/svg/seta-baixo.svg" alt="">
+        <img src="../../assets/configuracoes_de_usuario/icones/svg/seta-baixo.svg" alt="">
       </button>
       <button type="button" data-acao="alertas" aria-label="Notificações">
-        <img src="../assets/mapTrue/bell.svg" alt="">
+        <img src="../../assets/mapTrue/bell.svg" alt="">
       </button>
-      <a class="mapa2-conta" href="../pages/minha-conta.html" aria-label="Minha conta">
+      <a class="mapa2-conta" href="pages/minha-conta.html" aria-label="Minha conta">
         <span>US</span>
         <span>Olá, Usuário</span>
-        <img src="../assets/configuracoes_de_usuario/icones/svg/seta-baixo.svg" alt="">
+        <img src="../../assets/configuracoes_de_usuario/icones/svg/seta-baixo.svg" alt="">
       </a>
     </div>
   </header>
@@ -127,21 +127,21 @@
     id="mapa2-lateral"
     aria-label="Navegação e informações do mapa"
   >
-    <a class="mapa2-marca" href="../index.html" aria-label="Conexão Segura, início">
-      <img src="../assets/mapTrue/Logo.png" width="110" height="60" alt="Conexão Segura">
+    <a class="mapa2-marca" href="../../index.html" aria-label="Conexão Segura, início">
+      <img src="../../assets/mapTrue/Logo.png" width="110" height="60" alt="Conexão Segura">
     </a>
     <nav class="mapa2-menu" aria-label="Mapa e ferramentas">
       <a href="#mapa2-canvas" aria-current="page">
-        <img src="../assets/configuracoes_de_usuario/icones/svg/localizacao.svg" alt="">
+        <img src="../../assets/configuracoes_de_usuario/icones/svg/localizacao.svg" alt="">
         Mapa
       </a>
       <button type="button" data-acao="alertas">
-        <img src="../assets/mapTrue/bell.svg" alt="">
+        <img src="../../assets/mapTrue/bell.svg" alt="">
         Alertas
         <span class="mapa2-contador">3</span>
       </button>
       <button type="button" data-acao="rotas">
-        <img src="../assets/configuracoes_de_usuario/icones/svg/compartilhar-localizacao.svg" alt="">
+        <img src="../../assets/configuracoes_de_usuario/icones/svg/compartilhar-localizacao.svg" alt="">
         Planejar rota
       </button>
       <button
@@ -150,15 +150,15 @@
         aria-expanded="false"
         aria-controls="mapa2-transporte-painel"
       >
-        <img src="../assets/noticias-mapa/Bus.png" alt="">
+        <img src="../../assets/noticias-mapa/Bus.png" alt="">
         Transporte público
       </button>
       <button type="button" data-acao="regiao">
-        <img src="../assets/configuracoes_de_usuario/icones/svg/regiao.svg" alt="">
+        <img src="../../assets/configuracoes_de_usuario/icones/svg/regiao.svg" alt="">
         Regiões
       </button>
       <button type="button" data-acao="noticias">
-        <img src="../assets/configuracoes_de_usuario/icones/svg/documento.svg" alt="">
+        <img src="../../assets/configuracoes_de_usuario/icones/svg/documento.svg" alt="">
         Notícias
       </button>
     </nav>
@@ -202,23 +202,23 @@
       <h2 id="mapa2-atalhos-titulo">Ações rápidas</h2>
       <div>
         <button type="button" data-acao="criar-alerta">
-          <img src="../assets/mapTrue/bell.svg" alt="">
+          <img src="../../assets/mapTrue/bell.svg" alt="">
           Criar alerta
         </button>
         <button type="button" data-acao="reportar">
-          <img src="../assets/configuracoes_de_usuario/icones/svg/documento.svg" alt="">
+          <img src="../../assets/configuracoes_de_usuario/icones/svg/documento.svg" alt="">
           Adicionar notícia
         </button>
         <button type="button" data-acao="compartilhar">
-          <img src="../assets/configuracoes_de_usuario/icones/svg/compartilhar-localizacao.svg" alt="">
+          <img src="../../assets/configuracoes_de_usuario/icones/svg/compartilhar-localizacao.svg" alt="">
           Compartilhar
         </button>
         <button type="button" data-acao="apoio">
-          <img src="../assets/configuracoes_de_usuario/icones/svg/contato-apoio.svg" alt="">
+          <img src="../../assets/configuracoes_de_usuario/icones/svg/contato-apoio.svg" alt="">
           Apoio
         </button>
         <button type="button" data-acao="emergencia">
-          <img src="../assets/configuracoes_de_usuario/icones/svg/telefone.svg" alt="">
+          <img src="../../assets/configuracoes_de_usuario/icones/svg/telefone.svg" alt="">
           Emergência
         </button>
       </div>
@@ -231,9 +231,9 @@
     >
       <div class="mapa2-alertas-topo">
         <h2 id="mapa2-alertas-titulo">Perto de você</h2>
-        <a href="../pages/noticias.html">
+        <a href="pages/noticias.html">
           Ver todas
-          <img src="../assets/configuracoes_de_usuario/icones/svg/seta-direita.svg" alt="">
+          <img src="../../assets/configuracoes_de_usuario/icones/svg/seta-direita.svg" alt="">
         </a>
       </div>
       <div class="mapa2-abas" role="tablist" aria-label="Conteúdo próximo">
@@ -266,28 +266,28 @@
         aria-labelledby="mapa2-aba-alertas"
       >
         <button type="button" data-ponto="0">
-          <img src="../assets/index/noticia-pracas.png" alt="">
+          <img src="../../assets/index/noticia-pracas.png" alt="">
           <span>
             <small>Iluminação</small>
             <strong>Poste apagado em trecho de grande circulação</strong>
           </span>
         </button>
         <button type="button" data-ponto="1">
-          <img src="../assets/index/noticia-onibus.png" alt="">
+          <img src="../../assets/index/noticia-onibus.png" alt="">
           <span>
             <small>Obras</small>
             <strong>Obra interdita faixa e muda o trajeto dos ônibus</strong>
           </span>
         </button>
         <button type="button" data-ponto="2">
-          <img src="../assets/noticias-mapa/mapa.png" alt="">
+          <img src="../../assets/noticias-mapa/mapa.png" alt="">
           <span>
             <small>Alagamento</small>
             <strong>Alagamento em via principal</strong>
           </span>
         </button>
         <button type="button" data-ponto="3">
-          <img src="../assets/index/noticia-escolas.png" alt="">
+          <img src="../../assets/index/noticia-escolas.png" alt="">
           <span>
             <small>Apoio</small>
             <strong>Posto de saúde amplia horário de atendimento</strong>
@@ -314,8 +314,8 @@
         <div class="mapa2-lista mapa2-noticias-locais-feed" id="mapa2-noticias-locais-feed"></div>
       </div>
     </section>
-    <a class="mapa2-ajuda" href="../index.html#contato">
-      <img src="../assets/configuracoes_de_usuario/icones/svg/contato-apoio.svg" alt="">
+    <a class="mapa2-ajuda" href="../../index.html#contato">
+      <img src="../../assets/configuracoes_de_usuario/icones/svg/contato-apoio.svg" alt="">
       Central de ajuda
     </a>
     <button class="mapa2-preferencias" type="button" data-acao="privacidade">
@@ -339,12 +339,12 @@
         aria-expanded="true"
         aria-controls="mapa2-rota-campos"
       >
-        <span>Planejar rota</span><img src="../assets/configuracoes_de_usuario/icones/svg/seta-baixo.svg" alt="">
+        <span>Planejar rota</span><img src="../../assets/configuracoes_de_usuario/icones/svg/seta-baixo.svg" alt="">
       </button>
       <div class="mapa2-rota-campos" id="mapa2-rota-campos">
         <div class="mapa2-partida">
           <label>
-            <img src="../assets/configuracoes_de_usuario/icones/svg/localizacao.svg" alt="">
+            <img src="../../assets/configuracoes_de_usuario/icones/svg/localizacao.svg" alt="">
             <input
               name="partida"
               placeholder="Ponto de partida"
@@ -361,12 +361,12 @@
             aria-describedby="mapa2-localizacao-status"
             title="Usar minha localização"
           >
-            <img src="../assets/configuracoes_de_usuario/icones/svg/localizacao.svg" alt="">
+            <img src="../../assets/configuracoes_de_usuario/icones/svg/localizacao.svg" alt="">
           </button>
         </div>
         <p class="mapa2-status" id="mapa2-localizacao-status" role="status"></p>
         <label>
-          <img src="../assets/configuracoes_de_usuario/icones/svg/localizacao.svg" alt="">
+          <img src="../../assets/configuracoes_de_usuario/icones/svg/localizacao.svg" alt="">
           <input
             name="destino"
             placeholder="Para onde você vai?"
@@ -384,7 +384,7 @@
         </div>
         <div class="mapa2-rota-opcoes">
           <label>
-            <img src="../assets/configuracoes_de_usuario/icones/svg/escudo.svg" alt="">
+            <img src="../../assets/configuracoes_de_usuario/icones/svg/escudo.svg" alt="">
             <select name="preferencia" aria-label="Opção de rota">
               <option value="zonas">Menor risco estimado (histórico)</option>
               <option value="iluminacao">Mais iluminada</option>
@@ -397,7 +397,7 @@
           <legend>Meio de transporte</legend>
           <label>
             <input type="radio" name="transporte" value="foot" checked>
-            <img src="../assets/noticias-mapa/Near Me.png" alt="">
+            <img src="../../assets/noticias-mapa/Near Me.png" alt="">
             <span>A pé</span>
           </label>
           <label>
@@ -434,7 +434,7 @@
           </label>
           <label>
             <input type="radio" name="transporte" value="publico">
-            <img src="../assets/noticias-mapa/Bus.png" alt="">
+            <img src="../../assets/noticias-mapa/Bus.png" alt="">
             <span>Transp. público</span>
           </label>
         </fieldset>
@@ -455,7 +455,7 @@
         </fieldset>
         <button class="mapa2-tracar" type="submit">
           Traçar rota
-          <img src="../assets/configuracoes_de_usuario/icones/svg/seta-direita.svg" alt="">
+          <img src="../../assets/configuracoes_de_usuario/icones/svg/seta-direita.svg" alt="">
         </button>
         <p class="mapa2-status" id="mapa2-avaliacao-rota" role="status"></p>
         <section
@@ -498,20 +498,31 @@
       >
         Iniciar rota
       </button>
-      <button class="mapa2-simular-rota" type="button" id="mapa2-simular-habitual" hidden>Simular trajeto</button>
+      <div class="mapa2-simulacao" id="mapa2-controles-simulacao" hidden>
+        <button class="mapa2-simular-rota" type="button" id="mapa2-simular-habitual">Simular trajeto</button>
+        <label for="mapa2-velocidade-simulacao">
+          Velocidade
+          <select id="mapa2-velocidade-simulacao" aria-label="Velocidade da simulação">
+            <option value="0.5">0.5x</option>
+            <option value="1" selected>1x</option>
+            <option value="1.5">1.5x</option>
+            <option value="2">2x</option>
+          </select>
+        </label>
+      </div>
     </form>
     <!-- Controles sobrepostos ao mapa: camadas, zoom, localização e região. -->
     <div class="mapa2-camadas" aria-label="Camadas do mapa">
       <button type="button" data-acao="camada-alertas" aria-pressed="true">
-        <img src="../assets/mapTrue/bell.svg" alt="">
+        <img src="../../assets/mapTrue/bell.svg" alt="">
         Alertas
       </button>
       <button type="button" data-acao="camada-transito" aria-pressed="true">
-        <img src="../assets/noticias-mapa/Bus.png" alt="">
+        <img src="../../assets/noticias-mapa/Bus.png" alt="">
         Trânsito
       </button>
       <button type="button" data-acao="camada-rotas" aria-pressed="true">
-        <img src="../assets/configuracoes_de_usuario/icones/svg/compartilhar-localizacao.svg" alt="">
+        <img src="../../assets/configuracoes_de_usuario/icones/svg/compartilhar-localizacao.svg" alt="">
         Rotas
       </button>
       <button type="button" data-acao="camada-clima" aria-pressed="true">
@@ -527,13 +538,13 @@
         aria-expanded="false"
         aria-controls="mapa2-temas"
       >
-        <img src="../assets/configuracoes_de_usuario/icones/svg/preferencias.svg" alt="">
+        <img src="../../assets/configuracoes_de_usuario/icones/svg/preferencias.svg" alt="">
         Camadas
       </button>
     </div>
     <div class="mapa2-controles" aria-label="Controles do mapa">
       <button type="button" data-acao="localizar" aria-label="Minha localização">
-        <img src="../assets/configuracoes_de_usuario/icones/svg/localizacao.svg" alt="">
+        <img src="../../assets/configuracoes_de_usuario/icones/svg/localizacao.svg" alt="">
       </button>
       <div>
         <button
@@ -559,7 +570,7 @@
       </div>
     </div>
     <div class="mapa2-local">
-      <img src="../assets/configuracoes_de_usuario/icones/svg/cidade.svg" alt="">
+      <img src="../../assets/configuracoes_de_usuario/icones/svg/cidade.svg" alt="">
       <span>
         <strong id="mapa2-local-regiao">Nenhuma região</strong>
         <small>Região do mapa</small>
