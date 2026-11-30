@@ -12,7 +12,7 @@
     href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap"
   >
   <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@3.6.2/dist/maplibre-gl.css">
-  <link rel="stylesheet" href="../css/mapa2-app.css">
+  <link rel="stylesheet" href="../css/mapa2-app.css?v=9">
 
   <!-- Carregue o MapLibre e os módulos antes do controlador principal, que usa suas funções globais. -->
   <script src="https://unpkg.com/maplibre-gl@3.6.2/dist/maplibre-gl.js" defer></script>
@@ -21,7 +21,7 @@
 
   <!-- Ocorrências usam um instantâneo agregado da SSP; atualize os pontos de alagamento com o script Node, pois o WFS bloqueia fetch no navegador. -->
   <script src="../js/mapa2-ocorrencias-dados.js" defer></script>
-  <script src="../js/mapa2-ocorrencias.js" defer></script>
+  <script src="../js/mapa2-ocorrencias.js?v=2" defer></script>
   <script src="../js/mapa2-alagamentos-dados.js" defer></script>
   <script src="../js/mapa2-alagamentos.js" defer></script>
   <script src="../js/mapa2-noticias-locais.js" defer></script>
@@ -31,7 +31,8 @@
   <script src="../js/mapa2-zonas.js" defer></script>
 
   <!-- O controlador deve ser o último script para encontrar os módulos anteriores já carregados. -->
-  <script src="../js/mapa2-app.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.89.0/dist/umd/supabase.js" defer></script>
+  <script src="../js/mapa2-app.js?v=3" defer></script>
 
   <!-- EmailJS usa chave pública; os modelos devem manter To Email e Reply To fixos. -->
   <meta
@@ -113,9 +114,9 @@
       <button type="button" data-acao="alertas" aria-label="Notificações">
         <img src="../../assets/mapTrue/bell.svg" alt="">
       </button>
-      <a class="mapa2-conta" href="pages/minha-conta.html" aria-label="Minha conta">
-        <span>US</span>
-        <span>Olá, Usuário</span>
+      <a class="mapa2-conta" href="../../pages/minha-conta.html" aria-label="Minha conta">
+        <span class="mapa2-avatar" aria-hidden="true">US</span>
+        <span class="mapa2-nome-conta">Olá, Usuário</span>
         <img src="../../assets/configuracoes_de_usuario/icones/svg/seta-baixo.svg" alt="">
       </a>
     </div>
@@ -513,25 +514,9 @@
     </form>
     <!-- Controles sobrepostos ao mapa: camadas, zoom, localização e região. -->
     <div class="mapa2-camadas" aria-label="Camadas do mapa">
-      <button type="button" data-acao="camada-alertas" aria-pressed="true">
-        <img src="../../assets/mapTrue/bell.svg" alt="">
-        Alertas
-      </button>
-      <button type="button" data-acao="camada-transito" aria-pressed="true">
-        <img src="../../assets/noticias-mapa/Bus.png" alt="">
-        Trânsito
-      </button>
-      <button type="button" data-acao="camada-rotas" aria-pressed="true">
-        <img src="../../assets/configuracoes_de_usuario/icones/svg/compartilhar-localizacao.svg" alt="">
-        Rotas
-      </button>
-      <button type="button" data-acao="camada-clima" aria-pressed="true">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
-          <circle cx="12" cy="12" r="4"></circle>
-          <path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"></path>
-        </svg>
-        Clima
-      </button>
+      <!-- Os modos ficam à vista, e os filtros abrem em Camadas. -->
+      <button type="button" data-acao="modo-2d" aria-pressed="false" title="Mapa sem relevo">2D</button>
+      <button type="button" data-acao="modo-3d" aria-pressed="true" title="Mapa com relevo">3D</button>
       <button
         type="button"
         data-acao="camadas"
@@ -577,18 +562,8 @@
       </span>
     </div>
     <div class="mapa2-temas" id="mapa2-temas" hidden>
-      <section class="mapa2-modo-visual" aria-labelledby="mapa2-modo-visual-titulo">
-        <h2 id="mapa2-modo-visual-titulo">Visualização</h2>
-        <div role="radiogroup" aria-label="Modo do mapa">
-          <button type="button" role="radio" data-acao="modo-2d" aria-checked="false">
-            2D
-          </button>
-          <button type="button" role="radio" data-acao="modo-3d" aria-checked="true">
-            3D
-          </button>
-        </div>
-      </section>
       <section class="mapa2-camadas-opcoes" aria-label="Camadas visíveis">
+        <label><input type="checkbox" data-camada="rotas" checked> Trajeto no mapa</label>
         <label>
           <input type="checkbox" data-camada="alertas" checked>
           Alertas e apoio
@@ -598,20 +573,16 @@
           Trânsito reportado
         </label>
         <label>
-          <input type="checkbox" data-camada="zonas" checked>
-          Zonas históricas do Estado de São Paulo
-        </label>
-        <label>
           <input type="checkbox" data-camada="noticias" checked>
           Notícias locais no mapa
         </label>
         <label>
-          <input type="checkbox" data-camada="clima" checked>
+          <input type="checkbox" data-camada="clima">
           Clima na área visível
         </label>
         <p>Relatos de trânsito são comunitários; não há feed de congestionamento em tempo real.</p>
       </section>
-      <details class="mapa2-ocorrencias" id="mapa2-ocorrencias" open>
+      <details class="mapa2-ocorrencias" id="mapa2-ocorrencias">
         <summary>Ocorrências de celular</summary>
         <div class="mapa2-ocorrencias-opcoes">
           <p id="mapa2-ocorrencias-fonte"></p>
@@ -647,7 +618,7 @@
           </p>
         </div>
       </details>
-      <details class="mapa2-ocorrencias mapa2-alagamentos" id="mapa2-alagamentos" open>
+      <details class="mapa2-ocorrencias mapa2-alagamentos" id="mapa2-alagamentos">
         <summary>Enchentes e alagamentos</summary>
         <div class="mapa2-ocorrencias-opcoes">
           <label>

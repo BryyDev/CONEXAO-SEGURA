@@ -1,3 +1,39 @@
+/* Perfil da sessão autenticada no topo do mapa. */
+(async function carregarContaNoMapa() { // Consulta a conta sem bloquear os controles do mapa.
+  const botao = document.querySelector('.mapa2-conta'); // Encontra o link Minha conta.
+  if (!botao || !window.supabase) return; // Mantém a apresentação padrão quando o cliente está indisponível.
+  try { // Protege o mapa contra falhas de sessão ou imagem.
+    const cliente = window.supabase.createClient( // Reutiliza o projeto e a sessão do login.
+      'https://mtbxxnunuwbmkzfzwnjy.supabase.co', // URL do projeto Supabase.
+      'sb_publishable_3wUv8rwr5d_V3Ios-5i_IA_NbR5fBJp', // Chave publicável do projeto.
+      { auth: { flowType: 'pkce', detectSessionInUrl: false } }, // O login já trata o retorno do Google.
+    ); // Encerra a configuração.
+    const { data, error } = await cliente.auth.getUser(); // Consulta o usuário autenticado.
+    if (error || !data?.user) return; // Sem sessão, mantém o avatar padrão.
+    const usuario = data.user; // Pega o usuário confirmado.
+    const perfil = usuario.user_metadata ?? {}; // Lê os dados do perfil.
+    const nome = [perfil.nome, perfil.full_name, perfil.name].find(valor => typeof valor === 'string' && valor.trim()); // Prioriza o nome editado.
+    const avatar = botao.querySelector('.mapa2-avatar'); // Encontra a moldura do avatar.
+    if (nome) { // Atualiza o nome quando ele está disponível.
+      const partes = nome.trim().split(/\s+/); // Separa o nome em palavras.
+      botao.querySelector('.mapa2-nome-conta').textContent = 'Olá, ' + partes[0]; // Mostra o primeiro nome no topo.
+      avatar.textContent = partes.slice(0, 2).map(parte => Array.from(parte)[0]).join('').toUpperCase(); // Usa as iniciais como alternativa à foto.
+    } // Encerra a atualização do nome.
+    const personalizada = localStorage.getItem('conexao-segura:foto-perfil:' + usuario.id); // Busca a foto que foi salva neste aparelho.
+    const fotoGoogle = perfil.avatar_url || perfil.picture; // Lê o endereço da foto do Google.
+    const url = fotoGoogle ? new URL(fotoGoogle) : null; // Interpreta o endereço para validar a origem.
+    const endereco = /^data:image\/(?:webp|png|jpeg);base64,/.test(personalizada ?? '') ? personalizada // Usa o recorte válido do editor.
+      : url?.protocol === 'https:' && url.hostname.endsWith('.googleusercontent.com') ? url.href : ''; // Aceita a foto HTTPS do Google.
+    if (!endereco) return; // Sem foto, preserva as iniciais.
+    const foto = document.createElement('img'); // Cria a imagem fora do avatar.
+    foto.alt = ''; // O próprio link já anuncia Minha conta.
+    foto.referrerPolicy = 'no-referrer'; // Não envia a URL do mapa ao servidor da foto.
+    foto.addEventListener('load', () => avatar.replaceChildren(foto), { once: true }); // Só exibe a foto depois de carregar.
+    foto.src = endereco; // Inicia o carregamento.
+  } catch { // Uma falha mantém o avatar disponível com as iniciais.
+  } // Encerra o carregamento protegido.
+})(); // Executa ao abrir o mapa.
+
 (() => {
   // Controlador da página: conecta os controles do HTML aos módulos do mapa.
   // Os módulos de mapa, camadas e dados devem carregar antes deste arquivo.
@@ -594,17 +630,12 @@
   // Cria o mapa 3D e os pins demonstrativos; as camadas históricas são adicionadas após o carregamento do estilo.
   try {
     mapa = criarMapa('mapa2-canvas', centro, 16, { tema: 'streets-v2-dark', inclinacao: 60, rotacao: -20 });
-    mapa.on('pitch', () => {
-      const modo = mapa.getPitch() >= 15 ? 'modo-3d' : 'modo-2d';
-      document.querySelectorAll('[data-acao="modo-2d"], [data-acao="modo-3d"]').forEach(opcao => {
-        opcao.setAttribute('aria-checked', String(opcao.dataset.acao === modo));
-      });
-    });
     mapa.on('rotatestart', evento => {
       if (evento.originalEvent) seguirDirecao = false;
     });
     mapa.on('load', () => {
       pronto = true;
+      aplicarRelevo(); // Aplica uma seleção feita antes do carregamento.
       if (status.dataset.erroMapa) {
         delete status.dataset.erroMapa;
         avisar('');
@@ -612,7 +643,7 @@
       mapa.addControl(new maplibregl.ScaleControl({ unit: 'metric' }), 'bottom-right');
       if (ultimaPosicao) desenharPrecisao(ultimaPosicao);
       // Fontes e camadas só podem ser adicionadas depois que o estilo do mapa carrega.
-      iniciarCamadaOcorrencias(mapa);
+      atualizarRelevoOcorrencias = iniciarCamadaOcorrencias(mapa, () => modoVisual3d);
       iniciarCamadaAlagamentos(mapa);
     });
     mapa.on('error', () => {
@@ -686,9 +717,7 @@
       mapa.addLayer({ id: 'trajeto-borda', type: 'line', source: 'trajeto', paint: { 'line-color': '#fff', 'line-width': 9 }, layout: { 'line-join': 'round', 'line-cap': 'round' } });
       mapa.addLayer({ id: 'trajeto-linha', type: 'line', source: 'trajeto', paint: { 'line-color': '#04ca8e', 'line-width': 5 }, layout: { 'line-join': 'round', 'line-cap': 'round' } });
     }
-    const controle = document.querySelector('[data-acao="camada-rotas"]');
-    controle.setAttribute('aria-pressed', 'true');
-    for (const id of ['trajeto-borda', 'trajeto-linha']) mapa.setLayoutProperty(id, 'visibility', 'visible');
+    definirCamada('rotas', true); // Mostra o novo trajeto e marca a opção em Camadas.
     const limites = new maplibregl.LngLatBounds();
     const linhas = geometria.type === 'MultiLineString' ? geometria.coordinates : [geometria.coordinates];
     linhas.flat().forEach(coordenada => limites.extend(coordenada));
@@ -1288,13 +1317,29 @@
     }
   }
 
+  let atualizarRelevoOcorrencias; // Atualiza os volumes temáticos depois que a camada estiver pronta.
+  let modoVisual3d = true; // O mapa começa com os prédios em volume.
+
+  function aplicarRelevo() { // Aplica o modo ao estilo quando suas camadas estão disponíveis.
+    for (const camada of mapa.getStyle()?.layers ?? []) {
+      // Preserva as camadas de dados e muda somente os volumes do mapa-base.
+      if (camada.type === 'fill-extrusion' && !camada.id.startsWith('mapa2-')) {
+        mapa.setLayoutProperty(camada.id, 'visibility', modoVisual3d ? 'visible' : 'none');
+      }
+    }
+  }
+
   function alternarCamada(botao, acao) {
     if (!mapa) return;
     if (acao === 'modo-2d' || acao === 'modo-3d') {
-      const modo3d = acao === 'modo-3d';
-      mapa.easeTo({ pitch: modo3d ? 60 : 0 });
+      const comRelevo = acao === 'modo-3d'; // Seleciona o estilo 2D ou 3D.
+      const inclinar = modoVisual3d === comRelevo ? mapa.getPitch() < 15 : comRelevo; // Repete o botão para alternar o ângulo.
+      modoVisual3d = comRelevo;
+      aplicarRelevo();
+      atualizarRelevoOcorrencias?.();
+      mapa.easeTo({ pitch: inclinar ? 60 : 0 });
       document.querySelectorAll('[data-acao="modo-2d"], [data-acao="modo-3d"]').forEach(opcao => {
-        opcao.setAttribute('aria-checked', String(opcao.dataset.acao === acao));
+        opcao.setAttribute('aria-pressed', String(opcao.dataset.acao === acao)); // O destaque acompanha o relevo.
       });
       return;
     }
@@ -1691,7 +1736,7 @@
       marcadorUsuario.setRotation(0);
       if (!posicionouCamera) {
         posicionouCamera = true;
-        mapa.easeTo({ center: ponto, zoom: 16, pitch: 0, duration: 650 });
+        mapa.easeTo({ center: ponto, zoom: 16, duration: 650 });
       }
       avisar(`Rota iniciada · localização aproximada (±${Math.round(coords.accuracy)} m). A seta aparece com uma leitura mais precisa.`);
       return;
@@ -1904,7 +1949,7 @@
           [coords.longitude + raioLng, Math.min(85, coords.latitude + raioLat)],
         ], { padding: 60, maxZoom: 17 });
       } else {
-        mapa.flyTo({ center: ponto, zoom: 18, pitch: 0 });
+        mapa.flyTo({ center: ponto, zoom: 18 });
       }
       informar(mensagem);
     }
@@ -1997,13 +2042,16 @@
   }
 
   function mostrarCamposRota(abertos) {
+    if (abertos) {
+      document.getElementById('mapa2-temas').hidden = true; // Abre só um painel por vez.
+      document.querySelector('[data-acao="camadas"]').setAttribute('aria-expanded', 'false');
+    }
     camposRota.hidden = !abertos;
     rotaToggle.setAttribute('aria-expanded', String(abertos));
   }
 
-  const compacto = window.matchMedia('(max-width: 56rem)').matches;
-  mostrarSidebar(!compacto);
-  mostrarCamposRota(!compacto);
+  mostrarSidebar(false); // Deixa o mapa livre até a pessoa abrir o menu.
+  mostrarCamposRota(false); // Abre o mapa com o planejador recolhido.
   menuToggle.addEventListener('click', () => mostrarSidebar(sidebar.hidden));
   rotaToggle.addEventListener('click', () => mostrarCamposRota(camposRota.hidden));
   sidebar.addEventListener('keydown', evento => {
@@ -2322,6 +2370,7 @@
       const aberto = botao.getAttribute('aria-expanded') !== 'true';
       botao.setAttribute('aria-expanded', String(aberto));
       painel.hidden = !aberto;
+      if (aberto && !camposRota.hidden) mostrarCamposRota(false); // Evita sobrepor os controles.
     },
     alertas() {
       selecionarAba('alertas');

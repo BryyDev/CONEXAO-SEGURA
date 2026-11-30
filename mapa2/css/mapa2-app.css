@@ -165,12 +165,27 @@ body {
         color: #fff;
         white-space: nowrap;
       }
-      .mapa2-conta span:first-child {
+      .mapa2-conta .mapa2-avatar {
+        position: relative;
+        display: grid;
+        flex: 0 0 36px;
+        width: 36px;
+        height: 36px;
+        padding: 0;
+        place-items: center;
+        overflow: hidden;
         border-radius: 50%;
-        padding: 9px;
         background: #092646;
       }
-      .mapa2-conta img {
+      .mapa2-conta .mapa2-avatar > img {
+        position: absolute;
+        inset: 0;
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: cover; /* Preenche o círculo sem distorcer a foto. */
+      }
+      .mapa2-conta > img {
         filter: brightness(0) invert(1);
       }
     }
@@ -1648,12 +1663,13 @@ body {
           overflow: auto;
         }
         .mapa2-rota:has(.mapa2-rota-toggle[aria-expanded="false"]) {
+          width: min(152px, calc(100% - 20px)); /* Largura do planejador recolhido. */
           max-width: calc(100% - 20px);
         }
         .mapa2-camadas {
-          inset: calc(62px + env(safe-area-inset-top)) 10px auto;
-          width: auto;
-          max-width: none;
+          inset: calc(62px + env(safe-area-inset-top)) auto auto 10px; /* Ancora só pela esquerda. */
+          width: max-content; /* Usa a largura dos botões e do espaçamento interno. */
+          max-width: calc(100% - 20px);
           flex-wrap: nowrap;
           overflow-x: auto;
           overscroll-behavior-x: contain;
@@ -1701,7 +1717,7 @@ body {
     /* Simplifica o cabeçalho em celulares estreitos. */
     @media (max-width: 26rem) {
       .mapa2-topo {
-        .mapa2-conta img {
+        .mapa2-conta > img {
           display: none;
         }
         .mapa2-topo-acoes {
@@ -1811,4 +1827,76 @@ body {
       }
     }
   }
+}
+
+
+/* Reserva largura para cada botão e mantém a barra à frente dos painéis. */
+.mapa2-app .mapa2-area .mapa2-camadas {
+  z-index: 3;
+  display: grid;
+  grid-template-columns: 44px 44px max-content;
+  width: max-content;
+  max-width: calc(100% - 20px);
+  overflow: visible;
+}
+.mapa2-app .mapa2-area .mapa2-temas:not([hidden]) {
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #fff;
+}
+.mapa2-app .mapa2-area .mapa2-camadas button:is([data-acao="modo-2d"], [data-acao="modo-3d"]) {
+  min-width: 44px;
+  min-height: 40px;
+  background: #edf3ff;
+  color: #0e3361;
+  font-size: 14px;
+  font-weight: 700;
+}
+.mapa2-app .mapa2-area .mapa2-camadas button[aria-pressed="true"] {
+  background: #dce9ff;
+  color: #0e3361;
+  box-shadow: inset 0 0 0 1px #a9c1ed;
+}
+@media (max-width: 760px) {
+  .mapa2-app .mapa2-area .mapa2-local {
+    display: none;
+  }
+}
+
+/* O painel inteiro fecha junto com suas seções de ocorrências e alagamentos. */
+.mapa2-app .mapa2-area #mapa2-temas[hidden] { display: none; }
+
+
+/* Planejador recolhido no celular: mantém o atalho e preserva os avisos. */
+@media (max-width: 56rem) {
+  .mapa2-app .mapa2-area .mapa2-rota:has(.mapa2-rota-toggle[aria-expanded="false"]) {
+    padding: 0 8px;
+    gap: 0;
+  }
+
+  .mapa2-app .mapa2-area .mapa2-rota:has(.mapa2-rota-toggle[aria-expanded="false"]) .mapa2-rota-toggle {
+    justify-content: flex-start;
+    gap: 8px;
+    min-height: 44px;
+    font-size: 13px;
+  }
+
+  .mapa2-app .mapa2-area .mapa2-rota:has(.mapa2-rota-toggle[aria-expanded="false"]) .mapa2-rota-habitual {
+    display: none;
+  }
+
+  .mapa2-app .mapa2-area .mapa2-rota:has(.mapa2-rota-toggle[aria-expanded="false"]) .mapa2-status:not(:empty) {
+    padding: 0 0 6px;
+    font-size: 11px;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+  }
+}
+
+
+body.mapa2-app .mapa2-nome-conta {
+  max-width: 18ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }

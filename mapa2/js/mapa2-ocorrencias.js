@@ -2,7 +2,7 @@
 // A página consome células H3 locais e agregações estaduais da base versionada.
 // Não há um feed geográfico público confirmado com o mesmo formato agregado;
 // por isso os dados são mantidos como instantâneo, sem inventar coordenadas.
-function iniciarCamadaOcorrencias(mapa) {
+function iniciarCamadaOcorrencias(mapa, usaRelevo = () => true) {
   const painel = document.getElementById('mapa2-ocorrencias');
   const fonteTexto = document.getElementById('mapa2-ocorrencias-fonte');
   const status = document.getElementById('mapa2-ocorrencias-status');
@@ -68,7 +68,7 @@ function iniciarCamadaOcorrencias(mapa) {
   }, antes);
 
   function atualizarModo() {
-    const mostrar3d = painel.open && mapa.getPitch() >= 15;
+    const mostrar3d = painel.open && usaRelevo();
     mapa.setLayoutProperty(camada2d, 'visibility', painel.open && !mostrar3d ? 'visible' : 'none');
     mapa.setLayoutProperty(borda, 'visibility', painel.open && !mostrar3d ? 'visible' : 'none');
     mapa.setLayoutProperty(camada3d, 'visibility', mostrar3d ? 'visible' : 'none');
@@ -117,13 +117,6 @@ function iniciarCamadaOcorrencias(mapa) {
     mapa.on('mouseenter', id, () => { mapa.getCanvas().style.cursor = 'pointer'; });
     mapa.on('mouseleave', id, () => { mapa.getCanvas().style.cursor = ''; });
   }
-  let em3d = mapa.getPitch() >= 15;
-  mapa.on('pitch', () => {
-    const proximo = mapa.getPitch() >= 15;
-    if (proximo === em3d) return;
-    em3d = proximo;
-    atualizarModo();
-  });
   mapa.on('zoom', () => {
     const ampla = mapa.getZoom() < 11;
     if (ampla === estadual) return;
@@ -137,4 +130,5 @@ function iniciarCamadaOcorrencias(mapa) {
   });
   filtros.forEach(filtro => filtro.addEventListener('change', atualizarDados));
   atualizarDados();
+  return atualizarModo; // A mudança de modo é independente do ângulo da câmera.
 }
