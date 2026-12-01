@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="shortcut icon" href="../assets/Favicon.png" type="image/x-icon">
-  <link rel="stylesheet" href="../css/noticias.css?v=10">
+  <link rel="stylesheet" href="../css/noticias.css?v=15">
   <!-- MAPA: estilos padrão da biblioteca MapLibre + o CSS do mapa deste site -->
   <link href="https://unpkg.com/maplibre-gl@3.6.2/dist/maplibre-gl.css" rel="stylesheet">
   <link rel="stylesheet" href="../css/mapa.css?v=1">
@@ -82,46 +82,19 @@
 
     <!-- DESTAQUE (hero): notícia grande à esquerda + 3 cards pequenos à direita. data-cat = categoria usada pelos filtros. -->
     <!-- Abre a seção de destaque -->
-    <section class="hero">
-      <!-- Notícia principal (grande) -->
-      <article class="hero-main">
-        <!-- Etiqueta com ícone no canto da notícia (o ícone vem do CSS) -->
-        <div class="hero-tag"><span class="hero-tag-icon"></span></div>
-        <!-- Título principal da página (h1: só deve existir um por página) -->
-        <h1>NOVA ÁREA DE LAZER É INAUGURADA NO CENTRO DE DIADEMA</h1>
-      <!-- Fecha a notícia principal -->
-      </article>
-
-      <!-- Coluna da direita com 3 cards pequenos -->
-      <div class="hero-side">
-        <!-- Card 1: categoria "clima" (usada pelo filtro) -->
-        <a href="#" class="side-card" data-cat="clima">
-          <!-- Imagem do card; alt vazio porque é decorativa -->
-          <img src="../assets/noticias-mapa/Noticia.png" alt="">
-          <!-- Etiqueta da categoria + texto da manchete -->
-          <div><span class="tag">CHUVA</span><p>Chuva forte causa alagamento no Centro</p></div>
-        <!-- Fecha o card 1 -->
-        </a>
-        <!-- Card 2: categoria "mobilidade" -->
-        <a href="#" class="side-card" data-cat="mobilidade">
-          <!-- Imagem decorativa -->
-          <img src="../assets/noticias-mapa/Noticia.png" alt="">
-          <!-- Etiqueta + manchete -->
-          <div><span class="tag">TRÂNSITO</span><p>OBRA INTERDITA FAIXA E MUDA TRAJETO DE ÔNIBUS</p></div>
-        <!-- Fecha o card 2 -->
-        </a>
-        <!-- Card 3: categoria "seguranca" -->
-        <a href="#" class="side-card" data-cat="seguranca">
-          <!-- Imagem decorativa -->
-          <img src="../assets/noticias-mapa/Noticia.png" alt="">
-          <!-- Etiqueta + manchete -->
-          <div><span class="tag">SEGURANÇA</span><p>DICAS PARA VOLTAR PARA CASA COM SEGURANÇA À NOITE</p></div>
-        <!-- Fecha o card 3 -->
-        </a>
-      <!-- Fecha a coluna da direita -->
-      </div>
-    <!-- Fecha a seção de destaque -->
-    </section>
+    <div class="filters" role="group" aria-label="Região das manchetes"> <!-- Agrupa os filtros de abrangência das manchetes. -->
+      <button type="button" class="chip active" data-feed-regiao="brasil" aria-pressed="true">Brasil</button> <!-- Seleciona as notícias nacionais e inicia como opção ativa. -->
+      <button type="button" class="chip" data-feed-regiao="local" aria-pressed="false">Minha região</button> <!-- Filtra pelas menções à cidade salva em Minha conta. -->
+    </div> <!-- Encerra o grupo de filtros de abrangência. -->
+    <p id="status-noticias-reais" role="status">Buscando notícias de hoje…</p> <!-- Mostra o andamento da consulta e anuncia atualizações ao leitor de tela. -->
+    <section class="hero" id="manchetes-hoje" aria-label="Últimas notícias" aria-describedby="status-noticias-reais"> <!-- Organiza o destaque e os cards e associa a seção à mensagem de status. -->
+      <article class="hero-main" style="display: none"> <!-- Reserva o destaque e o mantém oculto até chegar a primeira matéria. -->
+        <img class="hero-foto" alt="" hidden> <!-- Recebe a capa quando a fonte oferece uma imagem. -->
+        <div class="hero-tag"></div> <!-- Recebe o nome da fonte e o horário de publicação. -->
+        <h1><a style="color: inherit"></a></h1> <!-- Recebe o título e o endereço da matéria original. -->
+      </article> <!-- Encerra o destaque. -->
+      <div class="hero-side"></div> <!-- Recebe até três cards laterais criados pelo JavaScript. -->
+    </section> <!-- Encerra a seção de manchetes. -->
 
     <!-- CHEGUE BEM: 4 atalhos. O id="ferramentas" é o destino do link "Ferramentas" do menu. -->
     <!-- Seção com id para o link do menu rolar até aqui -->
@@ -142,176 +115,58 @@
       </div>
     <!-- Fecha a seção -->
     </section>
-    <!-- ÚLTIMAS NOTÍCIAS: grade de cards (esquerda) + "Mais lidas" (direita). O JS usa o id="ultimas" para contar quantos cards ficaram visíveis. -->
-    <!-- Abre a seção de últimas notícias -->
-    <section class="section">
-      <!-- Título da seção -->
-      <h2>ÚLTIMAS NOTÍCIAS</h2>
-      <!-- Layout em duas colunas; o id é usado pelo JavaScript -->
-      <div class="news-layout" id="ultimas">
-        <!-- Grade com os cards de notícia -->
-        <div class="news-grid">
-          <!-- Card 1: mobilidade. Tem imagem, etiqueta e manchete -->
-          <a href="#" class="news-card" data-cat="mobilidade"><img src="../assets/noticias-mapa/Frame 15.png" alt=""><div><span class="tag">MOBILIDADE</span><p>OBRA INTERDITA FAIXA E MUDA O TRAJETO DOS ÔNIBUS</p></div></a>
-          <!-- Card 2: segurança -->
-          <a href="#" class="news-card" data-cat="seguranca"><img src="../assets/noticias-mapa/Frame 15 (1).png" alt=""><div><span class="tag">SEGURANÇA</span><p>DICAS PARA VOLTAR PARA CASA COM SEGURANÇA À NOITE</p></div></a>
-          <!-- Card 3: a etiqueta mostra "SAÚDE", mas a categoria do filtro é "apoio" -->
-          <a href="#" class="news-card" data-cat="apoio"><img src="../assets/noticias-mapa/Frame 15 (2).png" alt=""><div><span class="tag">SAÚDE</span><p>POSTO DE SAÚDE AMPLIA HORÁRIO DE ATENDIMENTO</p></div></a>
-          <!-- Card 4: clima -->
-          <a href="#" class="news-card" data-cat="clima"><img src="../assets/noticias-mapa/Frame 15 (3).png" alt=""><div><span class="tag">CLIMA</span><p>PREVISÃO DE CHUVA FORTE PARA O FIM DE SEMANA</p></div></a>
-          <!-- Card 5: etiqueta "EMPREGO", categoria "apoio" -->
-          <a href="#" class="news-card" data-cat="apoio"><img src="../assets/noticias-mapa/Frame 15 (4).png" alt=""><div><span class="tag">EMPREGO</span><p>CURSOS GRATUITOS ABREM INSCRIÇÕES EM SP</p></div></a>
-          <!-- Card 6: etiqueta "CULTURA", categoria "apoio" -->
-          <a href="#" class="news-card" data-cat="apoio"><img src="../assets/noticias-mapa/Frame 15 (5).png" alt=""><div><span class="tag">CULTURA</span><p>SARAU REÚNE ARTISTA DA QUEBRADA NO SÁBADO</p></div></a>
-        <!-- Fecha a grade de cards -->
-        </div>
-        <!-- Mensagem que o JS mostra quando nenhum card combina com o filtro -->
-        <!-- Começa escondida (hidden); o JS remove o atributo quando precisa -->
-        <p id="empty" class="empty" hidden>Nenhuma notícia nesta categoria por enquanto.</p>
+    <section class="section comunidade-feed" aria-labelledby="titulo-comunidade"> <!-- Reúne as duas visualizações da comunidade. -->
+      <h2 id="titulo-comunidade">Comunidade</h2> <!-- Identifica a entrada das publicações e comentários. -->
+      <div class="comunidade-opcoes" role="group" aria-label="Visualização da comunidade"> <!-- Agrupa os controles de navegação do feed. -->
+        <button type="button" data-comunidade="publicacoes" aria-pressed="true" aria-controls="comunidade-lista">Últimas notícias</button> <!-- Abre a lista de publicações do mapa. -->
+        <button type="button" data-comunidade="comentarios" aria-pressed="false" aria-controls="comunidade-lista">Voz da comunidade</button> <!-- Troca a lista por comentários recentes. -->
+      </div> <!-- Encerra os controles de navegação. -->
+      <button type="button" id="comunidade-adicionar">Adicionar notícia</button> <!-- Abre o formulário de publicação. -->
+      <div id="comunidade-lista"></div> <!-- Recebe uma visualização por vez. -->
+      <p id="comunidade-vazio" role="status"></p> <!-- Explica quando ainda não há conteúdo. -->
+    </section> <!-- Encerra a entrada da comunidade. -->
+    <dialog id="comunidade-criar" aria-labelledby="comunidade-criar-titulo"> <!-- Abre a criação de um post no feed. -->
+      <h2 id="comunidade-criar-titulo">Adicionar notícia</h2> <!-- Identifica a finalidade da janela. -->
+      <form id="comunidade-publicar"> <!-- Envia os dados da nova publicação. -->
+        <label for="comunidade-publicacao-texto">O que aconteceu?</label> <!-- Identifica a descrição. -->
+        <textarea id="comunidade-publicacao-texto" maxlength="800" rows="4" required></textarea> <!-- Recebe o texto da notícia. -->
+        <label for="comunidade-publicacao-foto">Foto (opcional)</label> <!-- Identifica o arquivo de imagem. -->
+        <input id="comunidade-publicacao-foto" type="file" accept="image/jpeg,image/png,image/webp"> <!-- Aceita uma foto em formato web. -->
+        <p>Seu nome e o conteúdo ficam visíveis para as pessoas conectadas.</p> <!-- Explica quem pode ver a publicação. -->
+        <div class="comunidade-criar-acoes"> <!-- Agrupa o envio e o cancelamento. -->
+          <button id="comunidade-cancelar" type="button">Cancelar</button> <!-- Fecha o formulário sem publicar. -->
+          <button type="submit">Publicar</button> <!-- Envia a notícia à comunidade. -->
+        </div> <!-- Encerra os botões. -->
+        <p id="comunidade-criar-status" role="status"></p> <!-- Informa o andamento do envio. -->
+      </form> <!-- Encerra o formulário. -->
+    </dialog> <!-- Encerra a criação de notícia. -->
 
-        <!-- Lista das noticias mais lindas não esquecer de (trocar o "#" pelo link de cada notícia do portal verdadeiro de noticias) -->
-        <!-- Barra lateral (conteúdo complementar) com as mais lidas -->
-        <aside class="most-read">
-          <!-- Título da barra lateral -->
-          <h3>MAIS LIDAS</h3>
-          <!-- Lista numerada (ol = ordered list) -->
-          <ol>
-            <!-- Item 1: número em destaque + link da notícia -->
-            <li><span class="num">1</span><a href="#">OBRA INTERDITA FAIXA E MUDA O TRAJETO DOS ÔNIBUS</a></li>
-            <!-- Item 2 -->
-            <li><span class="num">2</span><a href="#">POSTO DE SAÚDE AMPLIA HORÁRIO DE ATENDIMENTO</a></li>
-            <!-- Item 3 -->
-            <li><span class="num">3</span><a href="#">PREVISÃO DE CHUVA FORTE PARA O FIM DE SEMANA</a></li>
-            <!-- Item 4 -->
-            <li><span class="num">4</span><a href="#">CURSOS GRATUITOS ABREM INSCRIÇÕES EM SP</a></li>
-            <!-- Item 5 -->
-            <li><span class="num">5</span><a href="#">SARAU REÚNE ARTISTAS DA QUEBRADA NO SÁBADO</a></li>
-          <!-- Fecha a lista -->
-          </ol>
-        <!-- Fecha a barra lateral -->
-        </aside>
-      <!-- Fecha o layout de duas colunas -->
-      </div>
-    <!-- Fecha a seção de últimas notícias -->
-    </section>
+    <dialog id="comunidade-post" aria-labelledby="comunidade-post-titulo"> <!-- Abre somente a publicação selecionada. -->
+      <header class="comunidade-post-topo"> <!-- Mantém a identificação e o fechamento no topo. -->
+        <div class="comunidade-post-identidade"> <!-- Agrupa o título e o autor da publicação. -->
+          <h2 id="comunidade-post-titulo">Publicação da comunidade</h2> <!-- Identifica a janela para leitores de tela. -->
+          <p id="comunidade-post-autor"></p> <!-- Recebe o autor ou a identificação de demonstração. -->
+        </div> <!-- Encerra a identificação do post. -->
+        <form method="dialog"><button type="submit">Fechar</button></form> <!-- Fecha os detalhes e volta ao feed. -->
+      </header> <!-- Encerra o cabeçalho da janela. -->
+      <figure class="comunidade-post-midia"> <!-- Reserva a coluna da foto em telas largas. -->
+        <img id="comunidade-post-foto" alt="" hidden> <!-- Recebe a foto enviada na publicação. -->
+      </figure> <!-- Encerra a área da foto. -->
+      <section class="comunidade-post-corpo" aria-labelledby="comunidade-titulo-conversa"> <!-- Agrupa a publicação e a conversa. -->
+        <div class="comunidade-post-conversa"> <!-- Permite rolar a conversa separadamente no desktop. -->
+          <p id="comunidade-post-texto"></p> <!-- Recebe o texto completo da publicação. -->
+          <h3 id="comunidade-titulo-conversa">Comentários</h3> <!-- Identifica a conversa do post aberto. -->
+          <div id="comunidade-post-comentarios"></div> <!-- Recebe apenas os comentários deste post. -->
+        </div> <!-- Encerra a área rolável da conversa. -->
+        <form id="comunidade-comentar"> <!-- Mantém o campo de comentário abaixo da conversa. -->
+          <label for="comunidade-comentario">Seu comentário</label> <!-- Identifica o campo de texto. -->
+          <textarea id="comunidade-comentario" maxlength="280" rows="2" required></textarea> <!-- Limita o comentário a 280 caracteres. -->
+          <button type="submit">Comentar</button> <!-- Publica o texto na conversa atual. -->
+          <p id="comunidade-post-status" role="status"></p> <!-- Exibe a confirmação ou o motivo da falha. -->
+        </form> <!-- Encerra o formulário de comentários. -->
+      </section> <!-- Encerra a coluna da conversa. -->
+    </dialog> <!-- Encerra os detalhes da publicação. -->
 
-    <!-- VOZ DA COMUNIDADE: relatos de moradores (esquerda) + post com curtir/comentar (direita). Os relatos também têm data-cat, então respondem aos filtros. -->
-    <!-- Abre a seção da comunidade -->
-    <section class="section">
-      <!-- Título da seção -->
-      <h2>VOZ DA COMUNIDADE</h2>
-      <!-- Layout em duas colunas (mesma classe da seção anterior) -->
-      <div class="news-layout">
-        <!-- Grade com os relatos dos moradores -->
-        <div class="voz-grid">
-          <!-- Relato 1. Cada relato tem: avatar, nome, bairro (badge), texto e etiqueta -->
-          <article class="voz" data-cat="seguranca"><div class="who"><span class="avatar sm"></span><strong>Mariana S.</strong><span class="badge">Vila Nogueira</span></div><p>A rua da escola está sem iluminação há duas semanas. Alguém sabe a quem recorrer?</p><span class="tag small">SEGURANÇA</span></article>
-          <!-- Relato 2: mobilidade -->
-          <article class="voz" data-cat="mobilidade"><div class="who"><span class="avatar sm"></span><strong>Luccas M.</strong><span class="badge">Centro</span></div><p>O ponto de ônibus da avenida ficou mais seguro depois da troca das lâmpadas.</p><span class="tag small">MOBILIDADE</span></article>
-          <!-- Relato 3: clima -->
-          <article class="voz" data-cat="clima"><div class="who"><span class="avatar sm"></span><strong>Dona Cida</strong><span class="badge">Eldorado</span></div><p>Toda vez que chove forte a esquina da padaria alaga. Já são três vezes neste mês.</p><span class="tag small">CLIMA</span></article>
-          <!-- Relato 4: apoio -->
-          <article class="voz" data-cat="apoio"><div class="who"><span class="avatar sm"></span><strong>Rafael P.</strong><span class="badge">Piraporinha</span></div><p>O posto de saúde do bairro agora abre até mais tarde. Ajudou muito quem trabalha o dia todo.</p><span class="tag small">APOIO</span></article>
-          <!-- Relato 5: segurança -->
-          <article class="voz" data-cat="seguranca"><div class="who"><span class="avatar sm"></span><strong>Joana T.</strong><span class="badge">Taboão</span></div><p>Combinamos de voltar em grupo da faculdade à noite. Quem quiser se juntar, é só chamar.</p><span class="tag small">SEGURANÇA</span></article>
-          <!-- Relato 6: mobilidade -->
-          <article class="voz" data-cat="mobilidade"><div class="who"><span class="avatar sm"></span><strong>Carlos A.</strong><span class="badge">Serraria</span></div><p>A linha 4 mudou de trajeto por causa da obra. Atenção ao novo ponto na avenida principal.</p><span class="tag small">MOBILIDADE</span></article>
-        <!-- Fecha a grade de relatos -->
-        </div>
-
-        <!-- Post estilo rede social (coluna da direita); o id é usado pelo JS -->
-        <article class="post" id="post">
-          <!-- Topo do post: avatar, nome da página e há quanto tempo foi publicado -->
-          <div class="post-head">
-            <!-- Círculo do avatar (imagem vem do CSS) -->
-            <span class="avatar"></span>
-            <!-- Nome em negrito e horário em letra pequena -->
-            <div><strong>CONEXÃO SEGURA</strong><small>publicado há 10 minutos</small></div>
-          <!-- Fecha o topo do post -->
-          </div>
-          <!-- Imagem principal do post -->
-          <img class="post-img" src="../assets/noticias-mapa/campo noticia feed 7.png" alt="">
-          <!-- Corpo do post: título e texto -->
-          <div class="post-body">
-            <!-- Título do post -->
-            <h4>MORADORES RELATAM NOVO AUMENTO DE ASSALTOS NA REGIÃO!</h4>
-            <!-- Texto do post -->
-            <p>Segundo relatos, os casos têm acontecido principalmente à noite, em pontos de ônibus e ruas com pouca iluminação. A comunidade pede mais patrulhamento na área.</p>
-          <!-- Fecha o corpo do post -->
-          </div>
-          <!-- Barra de ações do post; cada botão tem um id para o JS "ouvir" o clique -->
-          <div class="post-actions">
-            <!-- Curtir: aria-pressed muda entre true/false quando clicado -->
-            <button type="button" id="btn-like" aria-pressed="false"><img src="../assets/noticias-mapa/Heart.png" alt=""><span>curtir</span></button>
-            <!-- Comentar: leva o foco para o campo de comentário -->
-            <button type="button" id="btn-comment"><img src="../assets/noticias-mapa/Speech Bubble.png" alt=""><span>comentar</span></button>
-            <!-- Compartilhar: o JS copia o link ("Link copiado") -->
-            <button type="button" id="btn-share"><img src="../assets/noticias-mapa/Forward Arrow.png" alt=""><span>compartilhar</span></button>
-            <!-- Salvar: liga/desliga como o curtir -->
-            <button type="button" id="btn-save" aria-pressed="false"><img src="../assets/noticias-mapa/Bookmark.png" alt=""><span>salvar</span></button>
-          <!-- Fecha a barra de ações -->
-          </div>
-          <!-- COMENTÁRIOS: o JS coloca o comentário novo antes do formulário. Ele não é salvo: some ao recarregar a página. -->
-          <!-- Abre a área de comentários -->
-          <div class="comments">
-            <!-- Título da área -->
-            <h5>COMENTÁRIOS</h5>
-            <!-- Comentário 1 -->
-            <div class="comment">
-              <!-- Avatar pequeno -->
-              <span class="avatar sm"></span>
-              <!-- Conteúdo do comentário -->
-              <div>
-                <!-- Nome do autor e horário -->
-                <strong>Mariana S. <small>há 12 min</small></strong>
-                <!-- Texto do comentário -->
-                <p>Alguém tem informação sobre essa notícia?</p>
-                <!-- Botão de curtir o comentário, com ícone de joinha e contador (span) -->
-                <small class="reply"><button type="button" class="c-like" aria-pressed="false"><img src="../assets/noticias-mapa/Thumbs Up.png" alt="">Responder I curtir <span>5</span></button></small>
-              <!-- Fecha o conteúdo -->
-              </div>
-            <!-- Fecha o comentário 1 -->
-            </div>
-            <!-- Comentário 2 -->
-            <div class="comment">
-              <!-- Avatar pequeno -->
-              <span class="avatar sm"></span>
-              <!-- Conteúdo do comentário -->
-              <div>
-                <!-- Autor e horário -->
-                <strong>Luccas M. <small>há 12 min</small></strong>
-                <!-- Texto -->
-                <p>É importante ficar atento e denunciar. Juntos somos mais fortes!</p>
-                <!-- Botão de curtir com contador -->
-                <small class="reply"><button type="button" class="c-like" aria-pressed="false"><img src="../assets/noticias-mapa/Thumbs Up.png" alt="">Responder I curtir <span>5</span></button></small>
-              <!-- Fecha o conteúdo -->
-              </div>
-            <!-- Fecha o comentário 2 -->
-            </div>
-            <!-- Formulário para escrever um novo comentário -->
-            <form class="comment-form" id="comment-form">
-              <!-- Campo de texto: máximo de 280 caracteres; aria-label descreve o campo para leitores de tela -->
-              <input type="text" id="comment-input" maxlength="280" placeholder="Escreva seu comentário..." aria-label="Escreva seu comentário">
-              <!-- Botão de enviar (ícone de avião de papel) -->
-              <button type="submit" aria-label="Enviar"><img src="../assets/noticias-mapa/Telegram App.png" alt=""></button>
-            <!-- Fecha o formulário -->
-            </form>
-            <!-- Aviso que o JS mostra se tentarem enviar um comentário vazio -->
-            <!-- role="alert" faz o leitor de tela anunciar na hora; começa escondido -->
-            <small class="error" id="comment-error" role="alert" hidden>Escreva um comentário antes de enviar.</small>
-            <!-- Lembrete fixo de boas práticas -->
-            <small class="note">Respeite a comunidade e não compartilhe informações pessoais.</small>
-          <!-- Fecha a área de comentários -->
-          </div>
-        <!-- Fecha o post -->
-        </article>
-        <!-- Texto invisível lido por leitores de tela (acessibilidade): avisa "Comentário publicado", "Link copiado" -->
-        <!-- aria-live="polite" anuncia mudanças no texto sem interromper o usuário; sr-only esconde visualmente -->
-        <p id="status" class="sr-only" aria-live="polite"></p>
-      <!-- Fecha o layout de duas colunas -->
-      </div>
-    <!-- Fecha a seção da comunidade -->
-    </section>
     <!-- Seção do mapa; id="mapa" é o destino do link "Mapa" do menu -->
     <section class="section" id="mapa">
       <!-- Título da seção -->
@@ -510,7 +365,7 @@
 
   <!-- Carrega o JavaScript no fim do body (assim o HTML já existe quando o script roda). Ele cuida dos filtros, curtidas, comentários e barra ao vivo -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.89.0/dist/umd/supabase.js"></script>
-  <script src="../js/noticias.js?v=4"></script>
+  <script src="../js/noticias.js?v=15"></script>
   <!-- MAPA: primeiro a biblioteca MapLibre e depois o mapa.js (a biblioteca precisa vir ANTES) -->
   <script src="https://unpkg.com/maplibre-gl@3.6.2/dist/maplibre-gl.js"></script>
   <script src="../js/mapa.js?v=1"></script>

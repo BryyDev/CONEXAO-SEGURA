@@ -1411,3 +1411,120 @@ button {
     border-radius: inherit;
     object-fit: cover;
 }
+/* Capa do destaque e contraste para o título. */
+.hero-main { position: relative; isolation: isolate; }
+.hero-main .hero-foto { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; }
+.hero-main::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(transparent 25%, rgb(6 22 55 / 92%)); }
+.hero-main .hero-tag { display: flex; align-items: center; gap: .5rem; width: fit-content; max-width: 100%; height: auto; color: #102957; }
+.hero-main .hero-tag-icon { flex: none; }
+
+
+/* A comunidade exibe uma lista, e a conversa abre em uma janela própria. */
+.comunidade-opcoes { display: flex; flex-wrap: wrap; gap: .5rem; margin-block: 1rem; }
+.comunidade-opcoes button, #comunidade-post button { padding: .65rem .9rem; border: 1px solid #c4d4eb; border-radius: .65rem; background: #f1f6ff; color: #0e3361; font: inherit; cursor: pointer; }
+.comunidade-opcoes button[aria-pressed="true"], #comunidade-comentar button { background: #164c90; color: #fff; }
+#comunidade-lista { display: grid; gap: .6rem; }
+.comunidade-item { display: grid; gap: .35rem; width: 100%; padding: .85rem; border: 1px solid #c4d4eb; border-radius: .75rem; background: #fff; color: #0e3361; text-align: left; font: inherit; cursor: pointer; }
+.comunidade-item span { white-space: pre-wrap; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+.comunidade-item img { width: 96px; height: 64px; border-radius: .35rem; object-fit: cover; }
+.comunidade-item:hover, .comunidade-item:focus-visible { background: #f1f6ff; }
+.comunidade-feed > a { display: inline-block; margin-top: 1rem; color: #164c90; text-decoration: underline; }
+#comunidade-vazio:empty, #comunidade-post-status:empty { display: none; }
+/* Janela da publicação com mídia e conversa em colunas no desktop. */
+#comunidade-post {
+    position: fixed;
+    inset: 0;
+    margin: auto;
+    width: min(62rem, calc(100% - 2rem));
+    max-height: calc(100dvh - 2rem);
+    overflow: auto;
+    padding: 0;
+    border: 1px solid #c4d4eb;
+    border-radius: 1.25rem;
+    background: #fff;
+    color: #0e3361;
+    box-shadow: 0 24px 70px #07193266;
+}
+
+#comunidade-post[open] {
+    display: grid; /* Só exibe a grade enquanto a janela está aberta. */
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); /* Separa foto e conversa. */
+    grid-template-rows: auto minmax(0, 1fr);
+}
+
+#comunidade-post::backdrop { background: #071932b0; }
+
+.comunidade-post-topo {
+    grid-column: 1 / -1;
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .75rem;
+    padding: .85rem clamp(1rem, 3vw, 1.5rem);
+    border-bottom: 1px solid #dbe4f2;
+    background: #f1f6ff;
+}
+
+.comunidade-post-identidade h2 { margin: 0; font-size: 1.125rem; }
+#comunidade-post-autor { margin: .15rem 0 0; font-size: .875rem; }
+.comunidade-post-midia { min-height: 0; margin: 0; background: #0a2548; }
+.comunidade-post-midia:has(img[hidden]) { display: none; }
+#comunidade-post:has(.comunidade-post-midia img[hidden]) { width: min(36rem, calc(100% - 2rem)); }
+#comunidade-post:has(.comunidade-post-midia img[hidden]) .comunidade-post-corpo { grid-column: 1 / -1; }
+#comunidade-post-foto { display: block; width: 100%; height: 100%; max-height: min(68dvh, 40rem); object-fit: contain; }
+#comunidade-post-foto[hidden] { display: none; }
+
+.comunidade-post-corpo {
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) auto;
+    min-height: 0;
+    max-height: min(68dvh, 40rem);
+}
+
+.comunidade-post-conversa {
+    overflow: auto;
+    overscroll-behavior: contain;
+    padding: .85rem clamp(1rem, 3vw, 1.5rem);
+}
+
+#comunidade-post-texto, #comunidade-post-comentarios p { white-space: pre-wrap; overflow-wrap: anywhere; margin-block: .65rem; }
+#comunidade-post-comentarios p { border-block-start: 1px solid #dbe4f2; padding-top: .65rem; }
+
+#comunidade-comentar {
+    display: grid;
+    gap: .5rem;
+    padding: .85rem clamp(1rem, 3vw, 1.5rem);
+    border-top: 1px solid #dbe4f2;
+    background: #f8fbff;
+}
+
+#comunidade-comentar textarea { width: 100%; padding: .5rem; border: 1px solid #8daacc; border-radius: .5rem; font: inherit; resize: vertical; }
+#comunidade-comentar button { justify-self: start; background: #164c90; color: #fff; }
+
+@media (max-width: 45rem), (max-height: 28rem) {
+    #comunidade-post[open] { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; } /* Empilha a foto e a conversa. */
+    #comunidade-post-foto { height: auto; max-height: 38dvh; }
+    .comunidade-post-corpo { display: block; max-height: none; }
+    .comunidade-post-conversa { overflow: visible; } /* Usa uma única rolagem no celular. */
+}
+
+
+/* O editor mantém o estilo da conversa e cabe em telas pequenas. */
+#comunidade-adicionar, #comunidade-criar button { padding: .65rem .9rem; border: 1px solid #c4d4eb; border-radius: .65rem; background: #164c90; color: #fff; font: inherit; cursor: pointer; }
+#comunidade-adicionar { margin-bottom: 1rem; }
+#comunidade-criar { position: fixed; inset: 0; margin: auto; width: min(34rem, calc(100% - 1.25rem)); max-height: calc(100dvh - 1.25rem); padding: 1.25rem; border: 1px solid #c4d4eb; border-radius: 1rem; background: #fff; color: #0e3361; overflow: auto; }
+#comunidade-criar::backdrop { background: #071932b0; }
+#comunidade-publicar { display: grid; gap: .65rem; margin-top: 1rem; }
+#comunidade-publicar textarea { width: 100%; padding: .6rem; border: 1px solid #8daacc; border-radius: .55rem; font: inherit; }
+#comunidade-publicar input { max-width: 100%; }
+.comunidade-criar-acoes { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .5rem; }
+#comunidade-criar #comunidade-cancelar { color: #0e3361; background: #f1f6ff; }
+#comunidade-criar button:disabled { opacity: .6; cursor: wait; }
+
+/* Identificação dos autores na conversa e na Voz da comunidade. */
+.comunidade-autor { display: flex; align-items: center; gap: .55rem; margin-bottom: .25rem; }
+.comunidade-avatar { display: grid; place-items: center; flex: 0 0 2rem; width: 2rem; height: 2rem; overflow: hidden; border-radius: 50%; background: #e5efff; color: #123562; font-weight: 700; }
+.comunidade-autor .comunidade-avatar img { width: 100%; height: 100%; aspect-ratio: 1; object-fit: cover; border-radius: inherit; }

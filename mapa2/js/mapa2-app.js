@@ -1,3 +1,15 @@
+/* Retorno do mapa para o restante do site. */
+document.getElementById('mapa2-voltar')?.addEventListener('click', evento => { // Escuta o atalho após Contato.
+  if (evento.ctrlKey || evento.metaKey || evento.shiftKey || evento.altKey) return; // Preserva os atalhos de navegação.
+  if (!document.referrer || !(window.navigation?.canGoBack ?? window.history.length > 1)) return; // Usa o Início quando não há página anterior.
+  const anterior = new URL(document.referrer); // Lê de onde a pessoa veio.
+  const raizSite = new URL('.', evento.currentTarget.href); // Encontra a pasta raiz do site.
+  if (anterior.origin !== raizSite.origin || !anterior.pathname.startsWith(raizSite.pathname)) return; // Mantém o retorno dentro do site.
+  if (anterior.pathname === window.location.pathname || /\/mapa2\.html$/.test(anterior.pathname)) return; // Evita voltar para outra entrada do mesmo mapa.
+  evento.preventDefault(); // Troca o destino padrão pelo histórico do navegador.
+  window.history.back(); // Volta para a página anterior do site.
+}); // Encerra a configuração do atalho.
+
 /* Perfil da sessão autenticada no topo do mapa. */
 (async function carregarContaNoMapa() { // Consulta a conta sem bloquear os controles do mapa.
   const botao = document.querySelector('.mapa2-conta'); // Encontra o link Minha conta.

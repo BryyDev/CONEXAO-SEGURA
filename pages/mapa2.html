@@ -32,7 +32,7 @@
 
   <!-- O controlador deve ser o último script para encontrar os módulos anteriores já carregados. -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.89.0/dist/umd/supabase.js" defer></script>
-  <script src="../mapa2/js/mapa2-app.js?v=3" defer></script>
+  <script src="../mapa2/js/mapa2-app.js?v=4" defer></script>
 
   <!-- EmailJS usa chave pública; os modelos devem manter To Email e Reply To fixos. -->
   <meta
@@ -74,10 +74,10 @@
       <img src="../assets/mapTrue/bell.svg" alt="">
       <span>Alertas</span>
     </button>
-    <button type="button" data-acao="noticias">
+    <a href="noticias.html">
       <img src="../assets/configuracoes_de_usuario/icones/svg/documento.svg" alt="">
       <span>Notícias</span>
-    </button>
+    </a>
     <button
       class="mapa2-atalho-contato"
       type="button"
@@ -88,6 +88,13 @@
       <img src="../assets/configuracoes_de_usuario/icones/svg/telefone.svg" alt="">
       <span>Contato</span>
     </button>
+    <!-- Permite retornar ao site mesmo quando o mapa é aberto por um link direto. -->
+    <a id="mapa2-voltar" href="../index.html">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="m12 5-7 7 7 7M5 12h14"/>
+      </svg>
+      <span>Voltar</span>
+    </a>
   </nav>
   <header class="mapa2-topo">
     <form class="mapa2-app-busca" id="mapa2-app-busca">

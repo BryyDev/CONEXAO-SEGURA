@@ -34,6 +34,7 @@ async function buscarNoticiasEstado({ signal } = {}) {
     if (url.protocol !== 'https:') return [];
     return [{
       titulo: artigo.title,
+      imagem: typeof artigo.socialimage === "string" && /^https:\/\//i.test(artigo.socialimage) ? artigo.socialimage : "", // Usa a capa HTTPS da publicação.
       url: url.href,
       fonte: typeof artigo.domain === 'string' ? artigo.domain : url.hostname,
       data: typeof artigo.seendate === 'string' ? artigo.seendate : '',
