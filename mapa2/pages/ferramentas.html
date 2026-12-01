@@ -11,6 +11,8 @@
     <link rel="stylesheet" href="../css/ferramentas.css?v=4">
     <link rel="stylesheet" href="../css/cabecalho-interno.css">
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.89.0/dist/umd/supabase.js" defer></script> <!-- Carrega o cliente de autenticação. -->
+  <script src="../../js/header-conta.js" defer></script> <!-- Sincroniza a sessão deste cabeçalho. -->
 </head>
 
 <body>
@@ -41,7 +43,7 @@
                 <path d="M5 21v-1.5a7 7 0 0 1 14 0V21" />
             </svg>
         </a>
-        <a class="entrar" href="login.html">Entrar</a>
+        <a class="entrar" href="../../pages/login.html" data-conta-acao="../../pages/login.html">Entrar</a>
     </div>
   <!-- Fecha o cabeçalho -->
     <details class="menu-mobile">

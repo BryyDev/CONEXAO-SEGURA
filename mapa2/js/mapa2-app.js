@@ -10,42 +10,6 @@ document.getElementById('mapa2-voltar')?.addEventListener('click', evento => { /
   window.history.back(); // Volta para a página anterior do site.
 }); // Encerra a configuração do atalho.
 
-/* Perfil da sessão autenticada no topo do mapa. */
-(async function carregarContaNoMapa() { // Consulta a conta sem bloquear os controles do mapa.
-  const botao = document.querySelector('.mapa2-conta'); // Encontra o link Minha conta.
-  if (!botao || !window.supabase) return; // Mantém a apresentação padrão quando o cliente está indisponível.
-  try { // Protege o mapa contra falhas de sessão ou imagem.
-    const cliente = window.supabase.createClient( // Reutiliza o projeto e a sessão do login.
-      'https://mtbxxnunuwbmkzfzwnjy.supabase.co', // URL do projeto Supabase.
-      'sb_publishable_3wUv8rwr5d_V3Ios-5i_IA_NbR5fBJp', // Chave publicável do projeto.
-      { auth: { flowType: 'pkce', detectSessionInUrl: false } }, // O login já trata o retorno do Google.
-    ); // Encerra a configuração.
-    const { data, error } = await cliente.auth.getUser(); // Consulta o usuário autenticado.
-    if (error || !data?.user) return; // Sem sessão, mantém o avatar padrão.
-    const usuario = data.user; // Pega o usuário confirmado.
-    const perfil = usuario.user_metadata ?? {}; // Lê os dados do perfil.
-    const nome = [perfil.nome, perfil.full_name, perfil.name].find(valor => typeof valor === 'string' && valor.trim()); // Prioriza o nome editado.
-    const avatar = botao.querySelector('.mapa2-avatar'); // Encontra a moldura do avatar.
-    if (nome) { // Atualiza o nome quando ele está disponível.
-      const partes = nome.trim().split(/\s+/); // Separa o nome em palavras.
-      botao.querySelector('.mapa2-nome-conta').textContent = 'Olá, ' + partes[0]; // Mostra o primeiro nome no topo.
-      avatar.textContent = partes.slice(0, 2).map(parte => Array.from(parte)[0]).join('').toUpperCase(); // Usa as iniciais como alternativa à foto.
-    } // Encerra a atualização do nome.
-    const personalizada = localStorage.getItem('conexao-segura:foto-perfil:' + usuario.id); // Busca a foto que foi salva neste aparelho.
-    const fotoGoogle = perfil.avatar_url || perfil.picture; // Lê o endereço da foto do Google.
-    const url = fotoGoogle ? new URL(fotoGoogle) : null; // Interpreta o endereço para validar a origem.
-    const endereco = /^data:image\/(?:webp|png|jpeg);base64,/.test(personalizada ?? '') ? personalizada // Usa o recorte válido do editor.
-      : url?.protocol === 'https:' && url.hostname.endsWith('.googleusercontent.com') ? url.href : ''; // Aceita a foto HTTPS do Google.
-    if (!endereco) return; // Sem foto, preserva as iniciais.
-    const foto = document.createElement('img'); // Cria a imagem fora do avatar.
-    foto.alt = ''; // O próprio link já anuncia Minha conta.
-    foto.referrerPolicy = 'no-referrer'; // Não envia a URL do mapa ao servidor da foto.
-    foto.addEventListener('load', () => avatar.replaceChildren(foto), { once: true }); // Só exibe a foto depois de carregar.
-    foto.src = endereco; // Inicia o carregamento.
-  } catch { // Uma falha mantém o avatar disponível com as iniciais.
-  } // Encerra o carregamento protegido.
-})(); // Executa ao abrir o mapa.
-
 (() => {
   // Controlador da página: conecta os controles do HTML aos módulos do mapa.
   // Os módulos de mapa, camadas e dados devem carregar antes deste arquivo.

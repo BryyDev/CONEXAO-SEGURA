@@ -10,6 +10,8 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin> <!-- Prepara a conexão que entrega os arquivos da fonte. -->
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;900&display=swap" rel="stylesheet"> <!-- Carrega somente os pesos de Poppins usados nesta página. -->
     <title>Conexão Segura</title> <!-- Identifica o site na aba do navegador. -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.89.0/dist/umd/supabase.js" defer></script> <!-- Carrega o cliente de autenticação. -->
+  <script src="./js/header-conta.js" defer></script> <!-- Sincroniza a sessão deste cabeçalho. -->
 </head> <!-- Encerra as configurações da página. -->
 <body> <!-- Inicia o conteúdo visível. -->
     <a class="pular-conteudo" href="#conteudo">Pular para o conteúdo</a> <!-- Permite chegar ao conteúdo principal usando o teclado. -->
@@ -35,7 +37,7 @@
                     <path d="M5 21v-1.5a7 7 0 0 1 14 0V21" />
                 </svg>
             </a>
-            <a class="entrar" href="./pages/login.html">Entrar</a>
+            <a class="entrar" href="./pages/login.html" data-conta-acao="./pages/login.html">Entrar</a>
         </div> <!-- Encerra os acessos à conta. -->
         <details class="menu-mobile"> <!-- Usa um controle nativo que abre e fecha o menu sem JavaScript. -->
             <summary aria-label="Menu de navegação"><span class="icone-menu" aria-hidden="true"></span></summary> <!-- Disponibiliza um botão de menu que também funciona pelo teclado. -->

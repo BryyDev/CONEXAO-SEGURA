@@ -9,6 +9,8 @@
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap"> <!-- Carrega a fonte, o ícone da aba ou a folha de estilos indicada. -->
     <link rel="stylesheet" href="../css/SobreNós.css"> <!-- Carrega a fonte, o ícone da aba ou a folha de estilos indicada. -->
     <link rel="stylesheet" href="../css/cabecalho-interno.css"> <!-- Carrega a fonte, o ícone da aba ou a folha de estilos indicada. -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.89.0/dist/umd/supabase.js" defer></script> <!-- Carrega o cliente de autenticação. -->
+  <script src="../../js/header-conta.js" defer></script> <!-- Sincroniza a sessão deste cabeçalho. -->
 </head> <!-- Encerra o elemento head. -->
 <body id="inicio"> <!-- Inicia o conteúdo visível da página. -->
     <header class="header"> <!-- Exibe a marca, o menu principal e as ações da conta. -->
@@ -29,7 +31,7 @@
                 <path d="M5 21v-1.5a7 7 0 0 1 14 0V21" /> <!-- Desenha o contorno ou as linhas do ícone. -->
             </svg> <!-- Encerra o elemento svg. -->
         </a> <!-- Encerra o elemento a. -->
-        <a class="entrar" href="login.html">Entrar</a> <!-- Abre a seção ou página indicada pelo link. -->
+        <a class="entrar" href="../../pages/login.html" data-conta-acao="../../pages/login.html">Entrar</a> <!-- Abre a seção ou página indicada pelo link. -->
     </div> <!-- Fecha o agrupamento. -->
     <details class="menu-mobile"> <!-- Permite abrir e fechar o menu no celular. -->
       <summary aria-label="Menu de navegação"> <!-- Apresenta o controle do menu no celular. -->

@@ -32,7 +32,8 @@
 
   <!-- O controlador deve ser o último script para encontrar os módulos anteriores já carregados. -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.89.0/dist/umd/supabase.js" defer></script>
-  <script src="../mapa2/js/mapa2-app.js?v=4" defer></script>
+  <script src="../js/header-conta.js" defer></script> <!-- Sincroniza a sessão deste cabeçalho. -->
+  <script src="../mapa2/js/mapa2-app.js?v=5" defer></script>
 
   <!-- EmailJS usa chave pública; os modelos devem manter To Email e Reply To fixos. -->
   <meta
@@ -126,6 +127,7 @@
         <span class="mapa2-nome-conta">Olá, Usuário</span>
         <img src="../assets/configuracoes_de_usuario/icones/svg/seta-baixo.svg" alt="">
       </a>
+      <button type="button" data-conta-acao="../pages/login.html">Entrar</button> <!-- Alterna entre entrar e sair da conta. -->
     </div>
   </header>
 
