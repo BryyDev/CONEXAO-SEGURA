@@ -158,6 +158,83 @@ document.getElementById('mapa2-voltar')?.addEventListener('click', evento => { /
   let localizando = false;
   let ultimaPosicao;
   let proximaConsultaRota = 0;
+  const painelProximas = document.getElementById('mapa2-noticias-proximas'); // Usa a área que exibia os exemplos.
+  const raioNoticias = 5000; // Define a região como um círculo de 5 km.
+  let posicaoProximas; // Guarda a leitura mais recente do GPS.
+  let centroConsulta; // Guarda o ponto usado na busca anterior.
+  let ultimaConsulta = 0; // Permite atualizar notícias mesmo com a pessoa parada.
+  let buscandoProximas = false; // Evita consultas simultâneas.
+  let observadorProximas; // Mantém o acompanhamento enquanto o mapa está visível.
+  let intervaloProximas; // Agenda a atualização do conteúdo publicado.
+
+  function exibirProximas(itens, mensagem) { // Renderiza o resultado ou o estado vazio do painel.
+    painelProximas.replaceChildren(); // Remove o resultado anterior.
+    if (!itens?.length) { // Informa por que não há cards para mostrar.
+      const vazio = document.createElement('p'); // Cria um aviso simples.
+      vazio.className = 'mapa2-lista-vazia'; // Reusa o estilo do estado vazio.
+      vazio.textContent = mensagem; // Mostra o estado atual da busca.
+      painelProximas.append(vazio); // Inclui o aviso no painel.
+      return; // Encerra a renderização vazia.
+    }
+    for (const item of itens) { // Mostra as notícias na ordem de distância.
+      const botao = document.createElement('button'); // Permite abrir o ponto pelo teclado ou toque.
+      botao.type = 'button'; // Evita acionar formulários.
+      const foto = document.createElement('img'); // Reserva a miniatura do card.
+      foto.alt = ''; // O texto do card identifica a notícia.
+      foto.src = /^data:image\/(jpeg|png|webp);base64,/.test(item.foto || '') ? item.foto : new URL('../assets/index/noticia-pracas.png', urlConversaDoMapa).href; // Usa a foto ou uma miniatura do projeto.
+      const texto = document.createElement('span'); // Agrupa distância e texto.
+      const detalhe = document.createElement('small'); // Exibe a distância calculada.
+      detalhe.textContent = item.metros < 1000 ? Math.round(item.metros) + ' m' : (item.metros / 1000).toFixed(1).replace('.', ',') + ' km'; // Formata metros ou quilômetros.
+      const titulo = document.createElement('strong'); // Exibe o texto publicado.
+      titulo.textContent = item.texto; // Renderiza o conteúdo como texto seguro.
+      texto.append(detalhe, titulo); // Junta distância e notícia.
+      botao.append(foto, texto); // Monta o card completo.
+      botao.addEventListener('click', () => noticiasLocais.abrirProxima(item)); // Abre o ponto no mapa.
+      painelProximas.append(botao); // Inclui o card no painel.
+    }
+  }
+
+  async function atualizarProximas(forcar = false) { // Busca novamente quando necessário.
+    if (!posicaoProximas || !noticiasLocais || document.hidden || buscandoProximas) return; // Aguarda localização e evita sobreposição.
+    const coords = posicaoProximas; // Captura a posição desta consulta.
+    const ponto = [coords.longitude, coords.latitude]; // Mantém a ordem longitude e latitude.
+    if (!forcar && centroConsulta && distanciaEntrePontos(centroConsulta, ponto) < 75 && Date.now() - ultimaConsulta < 30000) return; // Atualiza após 75 m ou 30 s.
+    buscandoProximas = true; // Marca o início da leitura.
+    centroConsulta = ponto; // Registra o ponto usado para medir deslocamento.
+    ultimaConsulta = Date.now(); // Registra o horário desta leitura.
+    try { // Preserva a distinção entre falta de notícias e erro.
+      const itens = await noticiasLocais.buscarProximas(coords, raioNoticias, distanciaEntrePontos); // Ordena as publicações pelo raio.
+      exibirProximas(itens, itens === null ? 'Entre para ver notícias próximas.' : 'Nenhuma notícia encontrada em até 5 km.'); // Mostra o resultado ou a orientação.
+    } catch { exibirProximas([], 'Não foi possível carregar as notícias próximas.'); } // Informa a falha de consulta.
+    finally { buscandoProximas = false; } // Libera futuras atualizações.
+  }
+
+  function acompanharProximas() { // Acompanha o GPS depois de a pessoa permitir localização.
+    if (observadorProximas !== undefined || document.hidden) return; // Mantém um único observador deste painel.
+    observadorProximas = navigator.geolocation.watchPosition(({ coords }) => { // Recebe novas leituras ao se deslocar.
+      posicaoProximas = coords; // Atualiza a referência da busca.
+      void atualizarProximas(); // Busca novamente quando houver deslocamento suficiente.
+    }, () => {}); // Mantém a última leitura se o sinal oscilar.
+    intervaloProximas = setInterval(atualizarProximas, 30000); // Busca novas notícias mesmo sem deslocamento.
+  }
+
+  function pararProximas() { // Encerra a leitura ao sair ou ocultar a página.
+    if (observadorProximas === undefined) return; // Evita limpar um observador inexistente.
+    navigator.geolocation.clearWatch(observadorProximas); // Libera o acompanhamento do painel.
+    clearInterval(intervaloProximas); // Encerra a atualização periódica.
+    observadorProximas = undefined; // Permite voltar a acompanhar ao reabrir a aba.
+  }
+
+  function aoVoltarProximas() { // Retoma o acompanhamento quando a página volta a aparecer.
+    if (document.hidden) pararProximas(); // Pausa quando a página está oculta.
+    else if (posicaoProximas) acompanharProximas(); // Só retoma depois de uma localização autorizada.
+  }
+
+  document.addEventListener('visibilitychange', aoVoltarProximas); // Pausa ou retoma com a visibilidade.
+  window.addEventListener('pagehide', pararProximas); // Libera o GPS ao sair.
+  window.addEventListener('pageshow', aoVoltarProximas); // Retoma após voltar pelo histórico.
+  exibirProximas([], 'Permita a localização para ver notícias próximas.'); // Explica o que falta antes da primeira leitura.
+
 
   // Alertas e notícias: mantêm o conteúdo dos painéis sincronizado com o mapa.
   function avisar(texto) {
@@ -166,15 +243,13 @@ document.getElementById('mapa2-voltar')?.addEventListener('click', evento => { /
 
   function selecionarAba(tipo) {
     const noticias = tipo === 'noticias';
-    const quantidadeNoticias = noticiasLocais?.listar().length || 0;
-    const quantidadeAlertas = alertasLocais?.listar().length || 0;
     abaAlertas.setAttribute('aria-selected', String(!noticias));
     abaNoticias.setAttribute('aria-selected', String(noticias));
     feedAlertas.hidden = noticias;
     feedNoticias.hidden = !noticias;
     estadoFeed.textContent = noticias
-      ? 'Manchetes externas do estado e relatos locais salvos somente neste navegador.'
-      : `${feedAlertas.querySelectorAll('[data-ponto]').length} exemplos e ${quantidadeAlertas} relato${quantidadeAlertas === 1 ? '' : 's'} loca${quantidadeAlertas === 1 ? 'l' : 'is'}.`;
+      ? 'Manchetes de São Paulo e notícias da comunidade.'
+      : 'Notícias da comunidade em até 5 km e seus alertas locais.';
     if (noticias) {
       atualizarFeedNoticias();
       carregarNoticias();
@@ -217,7 +292,7 @@ document.getElementById('mapa2-voltar')?.addEventListener('click', evento => { /
     if (!locais.length) {
       const vazio = document.createElement('p');
       vazio.className = 'mapa2-lista-vazia';
-      vazio.textContent = 'Ainda não há notícias locais. Use “Adicionar notícia” para criar uma neste navegador.';
+      vazio.textContent = 'Ainda não há notícias no mapa. Use “Adicionar notícia” para publicar.';
       feedNoticiasLocais.append(vazio);
       return;
     }
@@ -231,7 +306,7 @@ document.getElementById('mapa2-voltar')?.addEventListener('click', evento => { /
       imagem.alt = '';
       const texto = document.createElement('span');
       const categoria = document.createElement('small');
-      categoria.textContent = 'Relato local';
+      categoria.textContent = noticia.id ? 'Notícia da comunidade' : 'Relato neste navegador';
       const resumo = document.createElement('strong');
       resumo.textContent = noticia.texto;
       texto.append(categoria, resumo);
@@ -1366,6 +1441,9 @@ document.getElementById('mapa2-voltar')?.addEventListener('click', evento => { /
 
   function atualizarPosicao(coords) {
     ultimaPosicao = coords;
+    posicaoProximas = coords; // Usa a localização já autorizada pelo mapa.
+    acompanharProximas(); // Continua acompanhando depois da primeira leitura.
+    void atualizarProximas(); // Atualiza a lista quando a posição mudar.
     const ponto = [coords.longitude, coords.latitude];
     if (!marcadorUsuario) {
       const marcador = document.createElement('span');
@@ -1765,7 +1843,7 @@ document.getElementById('mapa2-voltar')?.addEventListener('click', evento => { /
     mostrarCamposRota(true);
   }
 
-  noticiasLocais = mapa ? configurarNoticiasLocais(mapa, avisar) : null;
+  noticiasLocais = mapa ? configurarNoticiasLocais(mapa, avisar, () => definirCamada('noticias', true)) : null;
   climaMapa = mapa ? configurarClimaMapa(mapa) : null;
   if (document.querySelector('[data-camada="clima"]').checked) {
     definirCamada('clima', true);
@@ -1845,6 +1923,7 @@ document.getElementById('mapa2-voltar')?.addEventListener('click', evento => { /
     if (!feedAlertas.hidden) selecionarAba('alertas');
   });
   document.addEventListener('mapa:noticia-adicionada', () => {
+    void atualizarProximas(true); // Inclui novas publicações próximas ao atualizar o mapa.
     atualizarFeedNoticias();
     if (!feedNoticias.hidden) selecionarAba('noticias');
   });

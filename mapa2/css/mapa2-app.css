@@ -1322,7 +1322,8 @@ body {
         background: #007d59;
       }
       .mapa2-pin[data-tipo="noticia"] {
-        background: #0e3361;
+        background: #1268f6; /* Dá contraste ao ponto da notícia. */
+        box-shadow: 0 2px 7px rgb(8 26 48 / 45%); /* Destaca o ponto sobre o mapa. */
       }
       .mapa2-pin[hidden] {
         display: none;
@@ -1899,4 +1900,60 @@ body.mapa2-app .mapa2-nome-conta {
   max-width: 18ch;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+/* Atalho de publicação no trilho do mapa. */
+.mapa2-app .mapa2-trilho > .mapa2-adicionar-noticia {
+  width: 44px; /* Mantém uma área de toque confortável. */
+  min-height: 44px; /* Deixa a altura igual à largura. */
+  border-radius: 50%; /* Dá destaque ao botão de adicionar. */
+  background: #0d59cd; /* Usa o azul das ações principais. */
+  color: #fff; /* Mantém o símbolo legível. */
+}
+.mapa2-app .mapa2-trilho > .mapa2-adicionar-noticia:is(:hover, :focus-visible) {
+  background: #0748ab; /* Destaca o botão com mouse ou teclado. */
+}
+.mapa2-app .mapa2-trilho > .mapa2-adicionar-noticia:focus-visible {
+  outline: 2px solid #fff; /* Indica onde está o foco. */
+  outline-offset: 2px; /* Separa o contorno do botão. */
+}
+/* No desktop, o atalho fica abaixo de Contato. */
+@media (width > 56rem) {
+  .mapa2-app .mapa2-trilho > .mapa2-adicionar-noticia { order: 1; }
+  .mapa2-app .mapa2-trilho > #mapa2-voltar { order: 2; }
+}
+
+/* No celular, três atalhos de cada lado mantêm o + na quarta coluna. */
+@media (max-width: 56rem) {
+  body.mapa2-app .mapa2-trilho {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 0;
+    min-width: 0;
+  }
+  body.mapa2-app .mapa2-trilho > :is(button, a) {
+    width: 100%;
+    min-width: 0;
+    padding-inline: 0;
+    font-size: clamp(9px, 2.6vw, 11px);
+  }
+  body.mapa2-app .mapa2-trilho > .mapa2-adicionar-noticia {
+    justify-self: center;
+    width: min(44px, 100%);
+    border-radius: 10px;
+    background: transparent;
+  }
+  body.mapa2-app .mapa2-trilho > .mapa2-adicionar-noticia:is(:hover, :focus-visible) {
+    background: rgb(255 255 255 / 15%);
+  }
+  body.mapa2-app .mapa2-topo,
+  body.mapa2-app .mapa2-area {
+    min-width: 0;
+  }
+  body.mapa2-app .mapa2-topo .mapa2-topo-acoes {
+    gap: 4px;
+  }
+  body.mapa2-app .mapa2-topo .mapa2-topo-acoes > [data-conta-acao] {
+    padding-inline: 8px;
+  }
 }

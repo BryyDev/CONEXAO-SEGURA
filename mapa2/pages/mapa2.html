@@ -12,7 +12,7 @@
     href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap"
   >
   <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@3.6.2/dist/maplibre-gl.css">
-  <link rel="stylesheet" href="../css/mapa2-app.css?v=9">
+  <link rel="stylesheet" href="../css/mapa2-app.css?v=12">
 
   <!-- Carregue o MapLibre e os módulos antes do controlador principal, que usa suas funções globais. -->
   <script src="https://unpkg.com/maplibre-gl@3.6.2/dist/maplibre-gl.js" defer></script>
@@ -24,7 +24,7 @@
   <script src="../js/mapa2-ocorrencias.js?v=2" defer></script>
   <script src="../js/mapa2-alagamentos-dados.js" defer></script>
   <script src="../js/mapa2-alagamentos.js" defer></script>
-  <script src="../js/mapa2-noticias-locais.js" defer></script>
+  <script src="../js/mapa2-noticias-locais.js?v=5" defer></script>
   <script src="../js/mapa2-noticias-api.js" defer></script>
   <script src="../js/mapa2-alertas-locais.js" defer></script>
   <script src="../js/mapa2-clima.js" defer></script>
@@ -33,7 +33,7 @@
   <!-- O controlador deve ser o último script para encontrar os módulos anteriores já carregados. -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.89.0/dist/umd/supabase.js" defer></script>
   <script src="../../js/header-conta.js" defer></script> <!-- Sincroniza a sessão deste cabeçalho. -->
-  <script src="../js/mapa2-app.js?v=5" defer></script>
+  <script src="../js/mapa2-app.js?v=7" defer></script>
 
   <!-- EmailJS usa chave pública; os modelos devem manter To Email e Reply To fixos. -->
   <meta
@@ -75,6 +75,11 @@
       <img src="../../assets/mapTrue/bell.svg" alt="">
       <span>Alertas</span>
     </button>
+    <button type="button" class="mapa2-adicionar-noticia" data-acao="reportar" aria-label="Adicionar notícia" title="Adicionar notícia"> <!-- Abre o fluxo de marcar o ponto da notícia. -->
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"> <!-- Desenha o símbolo de adição. -->
+        <path d="M12 5v14M5 12h14" /> <!-- Forma o sinal de mais. -->
+      </svg> <!-- Encerra o ícone. -->
+    </button> <!-- Encerra o atalho de publicação. -->
     <a href="../../pages/noticias.html">
       <img src="../../assets/configuracoes_de_usuario/icones/svg/documento.svg" alt="">
       <span>Notícias</span>
@@ -275,34 +280,7 @@
         role="tabpanel"
         aria-labelledby="mapa2-aba-alertas"
       >
-        <button type="button" data-ponto="0">
-          <img src="../../assets/index/noticia-pracas.png" alt="">
-          <span>
-            <small>Iluminação</small>
-            <strong>Poste apagado em trecho de grande circulação</strong>
-          </span>
-        </button>
-        <button type="button" data-ponto="1">
-          <img src="../../assets/index/noticia-onibus.png" alt="">
-          <span>
-            <small>Obras</small>
-            <strong>Obra interdita faixa e muda o trajeto dos ônibus</strong>
-          </span>
-        </button>
-        <button type="button" data-ponto="2">
-          <img src="../../assets/noticias-mapa/mapa.png" alt="">
-          <span>
-            <small>Alagamento</small>
-            <strong>Alagamento em via principal</strong>
-          </span>
-        </button>
-        <button type="button" data-ponto="3">
-          <img src="../../assets/index/noticia-escolas.png" alt="">
-          <span>
-            <small>Apoio</small>
-            <strong>Posto de saúde amplia horário de atendimento</strong>
-          </span>
-        </button>
+        <div id="mapa2-noticias-proximas" class="mapa2-lista" aria-label="Notícias próximas"></div> <!-- Recebe até quatro notícias da região. -->
       </div>
       <div
         class="mapa2-lista mapa2-noticias-feed"
@@ -850,7 +828,7 @@
   >
     <h2 id="mapa2-noticia-titulo">Adicionar notícia</h2>
     <p>
-      A notícia aparecerá no ponto escolhido e ficará salva neste navegador.
+      A notícia e o ponto escolhido serão compartilhados com as contas logadas no Mapa e em Notícias.
     </p>
     <form class="mapa2-noticia-form">
       <label>
@@ -864,7 +842,7 @@
       <p class="mapa2-noticia-status" role="status"></p>
       <div class="mapa2-dialogo-acoes">
         <button type="button" data-cancelar-noticia>Cancelar</button>
-        <button class="mapa2-noticia-salvar" type="submit">Salvar notícia</button>
+        <button class="mapa2-noticia-salvar" type="submit">Publicar notícia</button>
       </div>
     </form>
   </dialog>

@@ -154,7 +154,8 @@
       </figure> <!-- Encerra a área da foto. -->
       <section class="comunidade-post-corpo" aria-labelledby="comunidade-titulo-conversa"> <!-- Agrupa a publicação e a conversa. -->
         <div class="comunidade-post-conversa"> <!-- Permite rolar a conversa separadamente no desktop. -->
-          <p id="comunidade-post-texto"></p> <!-- Recebe o texto completo da publicação. -->
+          <p id="comunidade-post-texto"></p>
+          <a id="comunidade-ver-no-mapa" hidden>Ver no mapa</a> <!-- Liga a publicação ao ponto marcado. --> <!-- Recebe o texto completo da publicação. -->
           <h3 id="comunidade-titulo-conversa">Comentários</h3> <!-- Identifica a conversa do post aberto. -->
           <div id="comunidade-post-comentarios"></div> <!-- Recebe apenas os comentários deste post. -->
         </div> <!-- Encerra a área rolável da conversa. -->
@@ -366,7 +367,7 @@
   <!-- Carrega o JavaScript no fim do body (assim o HTML já existe quando o script roda). Ele cuida dos filtros, curtidas, comentários e barra ao vivo -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.89.0/dist/umd/supabase.js"></script>
   <script src="../js/header-conta.js"></script> <!-- Sincroniza a sessão deste cabeçalho. -->
-  <script src="../js/noticias.js?v=16"></script>
+  <script src="../js/noticias.js?v=17"></script>
   <!-- MAPA: primeiro a biblioteca MapLibre e depois o mapa.js (a biblioteca precisa vir ANTES) -->
   <script src="https://unpkg.com/maplibre-gl@3.6.2/dist/maplibre-gl.js"></script>
   <script src="../js/mapa.js?v=1"></script>

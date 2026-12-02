@@ -274,7 +274,7 @@ const clienteNoticias = window.clienteCabecalho; // Reusa a sessão do cabeçalh
   const publicar = pegar('comunidade-publicar'); // Controla o envio de notícias.
   const comentar = pegar('comunidade-comentar'); // Controla o envio de comentários.
   const botoes = document.querySelectorAll('[data-comunidade]'); // Seleciona os modos do feed.
-  const colunasPost = 'id,autor,texto,foto,criado_em'; // Consulta só os campos visíveis.
+  const colunasPost = 'id,autor,texto,foto,criado_em,latitude,longitude'; // Consulta só os campos visíveis.
   const colunasComentario = 'id,publicacao_id,autor,texto,criado_em'; // Omite os identificadores das contas.
   const formatoData = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short', timeStyle: 'short' }); // Formata a data das interações.
   let modo = 'publicacoes'; // Inicia no feed de notícias.
@@ -385,6 +385,10 @@ const clienteNoticias = window.clienteCabecalho; // Reusa a sessão do cabeçalh
     const exemplo = exemplos.some(registro => registro.id === item.id); // Identifica quando a conversa é ilustrativa.
     pegar('comunidade-post-autor').textContent = item.autor + ' · ' + (exemplo ? 'Exemplo' : formatoData.format(new Date(item.criado_em))); // Mostra autoria e horário.
     pegar('comunidade-post-texto').textContent = item.texto; // Exibe o conteúdo completo.
+    const linkMapa = pegar('comunidade-ver-no-mapa'); // Encontra o atalho do ponto marcado.
+    linkMapa.hidden = !Number.isFinite(item.latitude) || !Number.isFinite(item.longitude); // Publicações comuns não têm um ponto.
+    if (!linkMapa.hidden) linkMapa.href = 'mapa2.html?publicacao=' + encodeURIComponent(item.id); // Abre o marcador pelo ID compartilhado.
+    else linkMapa.removeAttribute('href'); // Limpa o destino da conversa anterior.
     definirFoto(pegar('comunidade-post-foto'), item.foto); // Mostra a mídia quando existe.
     pegar('comunidade-post-comentarios').textContent = 'Carregando comentários…'; // Indica que a conversa está sendo buscada.
     pegar('comunidade-post-status').textContent = ''; // Limpa o resultado do último envio.
@@ -538,6 +542,12 @@ const clienteNoticias = window.clienteCabecalho; // Reusa a sessão do cabeçalh
     if (post.open) carregarConversa(); // Atualiza os comentários da publicação aberta.
     else carregarFeed(); // Atualiza a visão do feed.
   } // Encerra a atualização periódica.
-  consultarSessao().catch(() => { sessao = false; }).then(atualizar); // Inicia depois de conferir a conta.
+  consultarSessao().catch(() => { sessao = false; }).then(async () => { // Confirma a sessão antes de abrir uma conversa do Mapa.
+    atualizar(); // Carrega o feed normalmente.
+    const id = new URLSearchParams(location.search).get('publicacao'); // Lê o ID indicado pelo marcador.
+    if (!sessao || !id || !/^[a-f0-9-]{36}$/i.test(id)) return; // Ignora links sem sessão ou com formato inválido.
+    const { data } = await clienteNoticias.from('comunidade_publicacoes').select(colunasPost).eq('id', id).maybeSingle(); // Busca a conversa mesmo se estiver fora da primeira página do feed.
+    if (data && !post.open && !criar.open) await abrirPublicacao(data); // Abre a conversa indicada sem interromper outra janela.
+  }); // Inicia depois de conferir a conta.
   setInterval(atualizar, 15_000); // Busca publicações e comentários de outras contas a cada 15 segundos.
 })(); // Encerra a comunidade compartilhada.
