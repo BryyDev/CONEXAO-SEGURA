@@ -293,6 +293,10 @@ const clienteNoticias = window.clienteCabecalho; // Reusa a sessão do cabeçalh
   const chaveComentariosTeste = 'conexao-segura:comentarios-exemplo'; // Persiste a conversa de demonstração no navegador.
   const meusComentarios = new Set(); // Identifica os comentários publicados nesta sessão pelo ID devolvido pelo banco.
   let perfilComentario; // Guarda a identidade da conta autenticada.
+  const acoesPost = post.querySelectorAll('[data-post-acao]'); // Obtém a barra de ações da conversa.
+  const statusAcoes = pegar('comunidade-acoes-status'); // Localiza o retorno dos botões.
+  let publicacaoAtual; // Guarda a publicação que recebe as ações.
+  let idConta; // Identifica a conta usada para guardar preferências.
   let sessao = false; // Marca quando o Supabase reconhece o usuário.
 
   async function consultarSessao() { // Verifica se há uma sessão válida neste navegador.
@@ -300,6 +304,7 @@ const clienteNoticias = window.clienteCabecalho; // Reusa a sessão do cabeçalh
     const { data, error } = await clienteNoticias.auth.getUser(); // Confirma a sessão com o Supabase.
     sessao = !error && Boolean(data?.user);
     if (sessao) { // Prepara a identidade para os comentários do usuário.
+      idConta = data.user.id; // Separa as ações das contas neste navegador.
       const metadados = data.user.user_metadata || {}; // Lê os dados do perfil autenticado.
       let fotoLocal; // Reserva a foto configurada em Minha conta.
       try { fotoLocal = localStorage.getItem('conexao-segura:foto-perfil:' + data.user.id); } catch {} // Continua com a foto do Google se o navegador bloquear o armazenamento.
@@ -379,7 +384,61 @@ const clienteNoticias = window.clienteCabecalho; // Reusa a sessão do cabeçalh
     pegar('comunidade-post-comentarios').append(linha); // Insere a mensagem na publicação.
   } // Encerra a montagem do comentário.
 
+  function lerAcao(id, acao) { // Recupera curtidas e salvos deste navegador.
+    try { return localStorage.getItem('comunidade:' + idConta + ':' + acao + ':' + id) === '1'; } catch { return false; } // Usa o ID da conta como parte da chave.
+  }
+
+  function prepararAcoes(item) { // Atualiza a barra ao abrir uma publicação.
+    publicacaoAtual = item; // Define qual publicação recebe as ações.
+    statusAcoes.textContent = ''; // Limpa o retorno da publicação anterior.
+    for (const botao of acoesPost) { // Sincroniza os botões que ficam pressionados.
+      if (botao.hasAttribute('aria-pressed')) botao.setAttribute('aria-pressed', String(lerAcao(item.id, botao.dataset.postAcao))); // Restaura curtida ou favorito.
+      if (botao.dataset.postAcao === 'republicar') botao.disabled = !item.criado_em; // Mantém exemplos fora do feed real.
+    }
+  }
+
+  for (const botao of acoesPost) botao.addEventListener('click', async () => { // Liga os atalhos à publicação aberta.
+    const item = publicacaoAtual; // Guarda o post que recebeu o clique.
+    if (!item) return; // Aguarda a abertura de uma publicação.
+    const acao = botao.dataset.postAcao; // Identifica a ação do botão.
+    if (acao === 'compartilhar') { // Abre o compartilhamento do dispositivo ou copia o link.
+      const url = new URL(location.pathname, location.origin); // Mantém o endereço da página atual.
+      url.searchParams.set('publicacao', item.id); // Inclui o ID para abrir a conversa.
+      try { // Trata cancelamento do seletor de compartilhamento.
+        if (navigator.share) await navigator.share({ title: 'Publicação do Conexão Segura', url: url.href }); // Usa o menu nativo quando disponível.
+        else { await navigator.clipboard.writeText(url.href); statusAcoes.textContent = 'Link copiado.'; } // Copia o link no desktop.
+      } catch (erro) { // Mantém uma alternativa se a área de transferência estiver bloqueada.
+        if (erro.name !== 'AbortError') window.prompt('Copie o link da publicação', url.href); // Mostra o endereço para cópia manual.
+      }
+      return; // Encerra o compartilhamento.
+    }
+    if (!sessao) { window.location.assign('login.html'); return; } // Pede login para ações da conta.
+    if (acao === 'comentar') { pegar('comunidade-comentario').focus(); return; } // Leva ao campo da conversa.
+    if (acao === 'republicar') { // Prepara um rascunho atribuído para revisão.
+      post.close(); // Libera a janela da conversa.
+      pegar('comunidade-adicionar').click(); // Abre o editor existente.
+      const campo = pegar('comunidade-publicacao-texto'); // Localiza o texto da nova publicação.
+      const referencia = new URL(location.pathname, location.origin); // Monta o endereço da publicação original.
+      referencia.searchParams.set('publicacao', item.id); // Vincula o rascunho à publicação de origem.
+      const cabecalho = 'Republicação de ' + item.autor + ':\n\n'; // Preserva o crédito do autor.
+      const rodape = '\n\nOriginal: ' + referencia.href; // Inclui o link de origem no texto.
+      campo.value = cabecalho + item.texto.slice(0, Math.max(0, 800 - cabecalho.length - rodape.length)) + rodape; // Respeita o limite do formulário.
+      campo.focus(); // Deixa a pessoa revisar antes de publicar.
+      return; // Aguarda o envio explícito no editor.
+    }
+    const ativo = !lerAcao(item.id, acao); // Alterna a curtida ou o favorito.
+    try { // Só muda o botão após salvar a preferência.
+      const chave = 'comunidade:' + idConta + ':' + acao + ':' + item.id; // Separa as preferências por conta e publicação.
+      if (ativo) localStorage.setItem(chave, '1'); // Persiste a ação no navegador.
+      else localStorage.removeItem(chave); // Remove a ação ao tocar novamente.
+      botao.setAttribute('aria-pressed', String(ativo)); // Atualiza o estado visual e acessível.
+      const mensagens = acao === 'curtir' ? ['Curtida removida.', 'Publicação curtida.'] : ['Removida dos salvos.', 'Publicação salva neste navegador.']; // Escolhe o retorno de cada ação.
+      statusAcoes.textContent = mensagens[Number(ativo)]; // Mostra a confirmação.
+    } catch { statusAcoes.textContent = 'Não foi possível guardar esta ação no navegador.'; } // Informa falhas de armazenamento.
+  }); // Encerra a configuração da barra.
+
   async function abrirPublicacao(item) { // Abre o post correspondente ao card selecionado.
+    prepararAcoes(item); // Sincroniza os controles com a publicação aberta.
     aberto = item.id; // Define o destino dos comentários.
     assinaturaConversa = ''; // Solicita uma conversa nova para este post.
     const exemplo = exemplos.some(registro => registro.id === item.id); // Identifica quando a conversa é ilustrativa.
@@ -545,6 +604,8 @@ const clienteNoticias = window.clienteCabecalho; // Reusa a sessão do cabeçalh
   consultarSessao().catch(() => { sessao = false; }).then(async () => { // Confirma a sessão antes de abrir uma conversa do Mapa.
     atualizar(); // Carrega o feed normalmente.
     const id = new URLSearchParams(location.search).get('publicacao'); // Lê o ID indicado pelo marcador.
+    const exemplo = exemplos.find(item => item.id === id); // Permite compartilhar o link de uma demonstração.
+    if (exemplo && !post.open && !criar.open) { await abrirPublicacao(exemplo); return; } // Abre o exemplo indicado.
     if (!sessao || !id || !/^[a-f0-9-]{36}$/i.test(id)) return; // Ignora links sem sessão ou com formato inválido.
     const { data } = await clienteNoticias.from('comunidade_publicacoes').select(colunasPost).eq('id', id).maybeSingle(); // Busca a conversa mesmo se estiver fora da primeira página do feed.
     if (data && !post.open && !criar.open) await abrirPublicacao(data); // Abre a conversa indicada sem interromper outra janela.

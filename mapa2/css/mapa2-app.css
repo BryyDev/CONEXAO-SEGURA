@@ -1322,8 +1322,35 @@ body {
         background: #007d59;
       }
       .mapa2-pin[data-tipo="noticia"] {
-        background: #1268f6; /* Dá contraste ao ponto da notícia. */
-        box-shadow: 0 2px 7px rgb(8 26 48 / 45%); /* Destaca o ponto sobre o mapa. */
+        width: 36px; /* Dá espaço ao ícone sem cobrir a rua. */
+        height: 44px; /* Alinha a base do desenho à âncora do mapa. */
+        padding: 0 0 12px; /* Centraliza o ícone na cabeça do pin. */
+        border: 0; /* O desenho tem contorno próprio. */
+        border-radius: 0; /* Deixa o recorte definir a forma. */
+        background: transparent; /* Mantém a área externa livre. */
+        filter: drop-shadow(0 2px 3px rgb(8 26 48 / 50%)); /* Separa o pin do relevo. */
+      }
+      .mapa2-pin[data-tipo="noticia"]::before,
+      .mapa2-pin[data-tipo="noticia"]::after {
+        content: ""; /* Cria o contorno e o preenchimento. */
+        position: absolute; /* Sobrepõe as duas camadas. */
+        inset: 0; /* Usa as mesmas coordenadas para os dois desenhos. */
+        pointer-events: none; /* Deixa o clique no botão. */
+      }
+      .mapa2-pin[data-tipo="noticia"]::before {
+        clip-path: path("M18 1 C9 1 2 8 2 17 C2 25 7 31 16.8 43.4 Q18 44.6 19.2 43.4 C29 31 34 25 34 17 C34 8 27 1 18 1 Z"); /* Usa curvas suaves com a ponta no eixo central. */
+        background: #f4f8ff; /* Cria um contorno claro e fino. */
+      }
+      .mapa2-pin[data-tipo="noticia"]::after {
+        clip-path: path("M18 2.5 C9.9 2.5 3.5 8.9 3.5 17 C3.5 24.4 8 30.3 18 42 C28 30.3 32.5 24.4 32.5 17 C32.5 8.9 26.1 2.5 18 2.5 Z"); /* Acompanha a curva externa sem engrossar as bordas. */
+        background: #0d59cd; /* Usa o azul do botão de publicar. */
+      }
+      .mapa2-pin[data-tipo="noticia"] img {
+        position: relative; /* Mantém o símbolo acima do preenchimento. */
+        z-index: 1; /* Garante a leitura do ícone sobre o azul. */
+        width: 16px; /* Padroniza o tamanho do ícone. */
+        height: 16px; /* Preserva a proporção quadrada. */
+        object-fit: contain; /* Evita distorcer o ícone de notícia. */
       }
       .mapa2-pin[hidden] {
         display: none;

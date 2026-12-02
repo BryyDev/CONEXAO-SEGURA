@@ -58,7 +58,7 @@ function configurarNoticiasLocais(mapa, avisar, mostrarCamada) {
       conteudo.append(link); // Exibe a ação no marcador.
     } // Encerra o atalho.
 
-    const marcadorMapa = new maplibregl.Marker({ element: marcador }).setLngLat(noticia.coordenadas)
+    const marcadorMapa = new maplibregl.Marker({ element: marcador, anchor: 'bottom' }) /* Alinha a ponta do pin à coordenada. */.setLngLat(noticia.coordenadas)
       .setPopup(new maplibregl.Popup({ maxWidth: '265px' }).setDOMContent(conteudo))
       .addTo(mapa);
     noticias.push({ noticia, marcador: marcadorMapa });

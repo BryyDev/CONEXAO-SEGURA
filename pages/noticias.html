@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="shortcut icon" href="../assets/Favicon.png" type="image/x-icon">
-  <link rel="stylesheet" href="../css/noticias.css?v=15">
+  <link rel="stylesheet" href="../css/noticias.css?v=17">
   <!-- MAPA: estilos padrão da biblioteca MapLibre + o CSS do mapa deste site -->
   <link href="https://unpkg.com/maplibre-gl@3.6.2/dist/maplibre-gl.css" rel="stylesheet">
   <link rel="stylesheet" href="../css/mapa.css?v=1">
@@ -142,27 +142,45 @@
     </dialog> <!-- Encerra a criação de notícia. -->
 
     <dialog id="comunidade-post" aria-labelledby="comunidade-post-titulo"> <!-- Abre somente a publicação selecionada. -->
-      <header class="comunidade-post-topo"> <!-- Mantém a identificação e o fechamento no topo. -->
-        <div class="comunidade-post-identidade"> <!-- Agrupa o título e o autor da publicação. -->
-          <h2 id="comunidade-post-titulo">Publicação da comunidade</h2> <!-- Identifica a janela para leitores de tela. -->
-          <p id="comunidade-post-autor"></p> <!-- Recebe o autor ou a identificação de demonstração. -->
-        </div> <!-- Encerra a identificação do post. -->
-        <form method="dialog"><button type="submit">Fechar</button></form> <!-- Fecha os detalhes e volta ao feed. -->
-      </header> <!-- Encerra o cabeçalho da janela. -->
       <figure class="comunidade-post-midia"> <!-- Reserva a coluna da foto em telas largas. -->
         <img id="comunidade-post-foto" alt="" hidden> <!-- Recebe a foto enviada na publicação. -->
       </figure> <!-- Encerra a área da foto. -->
       <section class="comunidade-post-corpo" aria-labelledby="comunidade-titulo-conversa"> <!-- Agrupa a publicação e a conversa. -->
+      <header class="comunidade-post-topo"> <!-- Mantém a identificação e o fechamento no topo. -->
+        <div class="comunidade-post-identidade"> <!-- Agrupa o título e o autor da publicação. -->
+          <h2 id="comunidade-post-titulo" class="sr-only">Publicação da comunidade</h2> <!-- Identifica a janela para leitores de tela. -->
+          <p id="comunidade-post-autor"></p> <!-- Recebe o autor ou a identificação de demonstração. -->
+        </div> <!-- Encerra a identificação do post. -->
+        <form method="dialog"><button type="submit" class="comunidade-fechar" aria-label="Fechar publicação"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></form> <!-- Fecha os detalhes e volta ao feed. -->
+      </header> <!-- Encerra o cabeçalho da janela. -->
         <div class="comunidade-post-conversa"> <!-- Permite rolar a conversa separadamente no desktop. -->
           <p id="comunidade-post-texto"></p>
           <a id="comunidade-ver-no-mapa" hidden>Ver no mapa</a> <!-- Liga a publicação ao ponto marcado. --> <!-- Recebe o texto completo da publicação. -->
           <h3 id="comunidade-titulo-conversa">Comentários</h3> <!-- Identifica a conversa do post aberto. -->
           <div id="comunidade-post-comentarios"></div> <!-- Recebe apenas os comentários deste post. -->
         </div> <!-- Encerra a área rolável da conversa. -->
+          <div class="comunidade-acoes" role="group" aria-label="Ações da publicação"> <!-- Agrupa as ações desta publicação. -->
+            <button type="button" data-post-acao="curtir" aria-label="Curtir" title="Curtir" aria-pressed="false"> <!-- Curtir a publicação aberta. -->
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 8.7c0 4.1-8.5 9.3-8.5 9.3S3.5 12.8 3.5 8.7a4.4 4.4 0 0 1 8.5-1.5 4.4 4.4 0 0 1 8.5 1.5Z"/></svg> <!-- Usa um ícone decorativo com rótulo no botão. -->
+            </button> <!-- Encerra a ação. -->
+            <button type="button" data-post-acao="comentar" aria-label="Comentar" title="Comentar"> <!-- Comentar a publicação aberta. -->
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 11.5a8.5 8.5 0 1 0-4.4 7.5l4.4 1-1.1-4.3a8.4 8.4 0 0 0 1.1-4.2Z"/></svg> <!-- Usa um ícone decorativo com rótulo no botão. -->
+            </button> <!-- Encerra a ação. -->
+            <button type="button" data-post-acao="republicar" aria-label="Republicar" title="Republicar"> <!-- Republicar a publicação aberta. -->
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 3 4 4-4 4M19 7H8a4 4 0 0 0-4 4m5 10-4-4 4-4m-4 4h11a4 4 0 0 0 4-4"/></svg> <!-- Usa um ícone decorativo com rótulo no botão. -->
+            </button> <!-- Encerra a ação. -->
+            <button type="button" data-post-acao="compartilhar" aria-label="Compartilhar" title="Compartilhar"> <!-- Compartilhar a publicação aberta. -->
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 10 16-6-6 16-3.3-6.7L4 10Zm6.7 3.3L20 4"/></svg> <!-- Usa um ícone decorativo com rótulo no botão. -->
+            </button> <!-- Encerra a ação. -->
+            <button type="button" data-post-acao="salvar" aria-label="Salvar" title="Salvar" aria-pressed="false"> <!-- Salvar a publicação aberta. -->
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4h12v16l-6-4-6 4V4Z"/></svg> <!-- Usa um ícone decorativo com rótulo no botão. -->
+            </button> <!-- Encerra a ação. -->
+          </div> <!-- Encerra a barra de ações. -->
+          <p id="comunidade-acoes-status" role="status"></p> <!-- Dá retorno sobre a ação escolhida. -->
         <form id="comunidade-comentar"> <!-- Mantém o campo de comentário abaixo da conversa. -->
-          <label for="comunidade-comentario">Seu comentário</label> <!-- Identifica o campo de texto. -->
-          <textarea id="comunidade-comentario" maxlength="280" rows="2" required></textarea> <!-- Limita o comentário a 280 caracteres. -->
-          <button type="submit">Comentar</button> <!-- Publica o texto na conversa atual. -->
+          <label class="sr-only" for="comunidade-comentario">Seu comentário</label> <!-- Identifica o campo de texto. -->
+          <textarea id="comunidade-comentario" maxlength="280" rows="1" placeholder="Escreva um comentário…" required></textarea> <!-- Limita o comentário a 280 caracteres. -->
+          <button type="submit">Publicar</button> <!-- Publica o texto na conversa atual. -->
           <p id="comunidade-post-status" role="status"></p> <!-- Exibe a confirmação ou o motivo da falha. -->
         </form> <!-- Encerra o formulário de comentários. -->
       </section> <!-- Encerra a coluna da conversa. -->
@@ -367,7 +385,7 @@
   <!-- Carrega o JavaScript no fim do body (assim o HTML já existe quando o script roda). Ele cuida dos filtros, curtidas, comentários e barra ao vivo -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.89.0/dist/umd/supabase.js"></script>
   <script src="../js/header-conta.js"></script> <!-- Sincroniza a sessão deste cabeçalho. -->
-  <script src="../js/noticias.js?v=17"></script>
+  <script src="../js/noticias.js?v=18"></script>
   <!-- MAPA: primeiro a biblioteca MapLibre e depois o mapa.js (a biblioteca precisa vir ANTES) -->
   <script src="https://unpkg.com/maplibre-gl@3.6.2/dist/maplibre-gl.js"></script>
   <script src="../js/mapa.js?v=1"></script>

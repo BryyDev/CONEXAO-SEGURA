@@ -103,7 +103,6 @@ document.getElementById('mapa2-voltar')?.addEventListener('click', evento => { /
   const dialogo = document.getElementById('mapa2-dialogo');
   const confirmarRota = document.getElementById('mapa2-confirmar-rota');
   const privacidade = document.getElementById('mapa2-privacidade');
-  const botoesPontos = [...document.querySelectorAll('[data-ponto]')];
   const abaAlertas = document.getElementById('mapa2-aba-alertas');
   const abaNoticias = document.getElementById('mapa2-aba-noticias');
   const feedAlertas = document.getElementById('mapa2-alertas-feed');
@@ -138,10 +137,10 @@ document.getElementById('mapa2-voltar')?.addEventListener('click', evento => { /
   let climaMapa;
   // Marcadores de demonstração próximos à Luz; relatos reais do usuário ficam no módulo local.
   const pontos = [
-    { coordenadas: [-46.6374, -23.5368], tipo: 'alertas', icone: '../assets/mapTrue/bell.svg' },
-    { coordenadas: [-46.6358, -23.5348], tipo: 'transito', icone: '../assets/noticias-mapa/Bus.png' },
-    { coordenadas: [-46.6345, -23.5373], tipo: 'alertas', icone: '../assets/mapTrue/bell.svg' },
-    { coordenadas: [-46.6361, -23.5329], tipo: 'apoio', icone: '../assets/configuracoes_de_usuario/icones/svg/escudo.svg' },
+    { coordenadas: [-46.6374, -23.5368], tipo: 'alertas', titulo: 'Poste apagado em trecho de grande circulação', icone: new URL('../assets/mapTrue/bell.svg', urlConversaDoMapa).href },
+    { coordenadas: [-46.6358, -23.5348], tipo: 'transito', titulo: 'Obra interdita faixa e muda o trajeto dos ônibus', icone: new URL('../assets/noticias-mapa/Bus.png', urlConversaDoMapa).href },
+    { coordenadas: [-46.6345, -23.5373], tipo: 'alertas', titulo: 'Alagamento em via principal', icone: new URL('../assets/mapTrue/bell.svg', urlConversaDoMapa).href },
+    { coordenadas: [-46.6361, -23.5329], tipo: 'apoio', titulo: 'Posto de saúde amplia horário de atendimento', icone: new URL('../assets/configuracoes_de_usuario/icones/svg/escudo.svg', urlConversaDoMapa).href },
   ];
   const distanciaMaximaVia = 35;
   const precisaoMaximaPartida = 500;
@@ -672,7 +671,7 @@ document.getElementById('mapa2-voltar')?.addEventListener('click', evento => { /
   function abrirPonto(indice) {
     if (!mapa) return;
     const ponto = pontos[indice];
-    botoesPontos.forEach((botao, posicao) => botao.setAttribute('aria-pressed', String(posicao === indice)));
+    if (!ponto?.marcador) return; // Evita abrir um marcador indisponível.
     mapa.easeTo({ center: ponto.coordenadas, zoom: 16 });
     const popup = ponto.marcador.getPopup();
     if (!popup.isOpen()) ponto.marcador.togglePopup();
@@ -704,11 +703,11 @@ document.getElementById('mapa2-voltar')?.addEventListener('click', evento => { /
       }
     });
 
-    // Cada pin abre o mesmo exemplo de alerta exibido no painel lateral.
-    pontos.forEach((ponto, indice) => {
+    // Os pins demonstrativos usam seus próprios títulos.
+    pontos.forEach(ponto => {
       const pin = document.createElement('button');
       const icone = document.createElement('img');
-      const titulo = botoesPontos[indice].querySelector('strong').textContent;
+      const titulo = ponto.titulo; // Lê o título sem depender dos cards removidos.
       pin.type = 'button';
       pin.className = 'mapa2-pin';
       pin.dataset.tipo = ponto.tipo;
@@ -720,9 +719,9 @@ document.getElementById('mapa2-voltar')?.addEventListener('click', evento => { /
         .setLngLat(ponto.coordenadas)
         .setPopup(new maplibregl.Popup().setText('Exemplo: ' + titulo))
         .addTo(mapa);
-      botoesPontos[indice].addEventListener('click', () => abrirPonto(indice));
     });
-  } catch {
+  } catch (erro) {
+    console.error('Falha ao iniciar o mapa:', erro); // Registra a causa da falha.
     avisar('O mapa interativo está indisponível neste navegador.');
     area.classList.add('mapa2-sem-canvas');
     document.querySelectorAll('[data-ponto], .mapa2-camadas button, .mapa2-camadas-opcoes input, .mapa2-controles button').forEach(botao => { botao.disabled = true; });

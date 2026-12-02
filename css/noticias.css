@@ -1432,85 +1432,68 @@ button {
 #comunidade-vazio:empty, #comunidade-post-status:empty { display: none; }
 /* Janela da publicação com mídia e conversa em colunas no desktop. */
 #comunidade-post {
-    position: fixed;
-    inset: 0;
-    margin: auto;
-    width: min(62rem, calc(100% - 2rem));
-    max-height: calc(100dvh - 2rem);
-    overflow: auto;
-    padding: 0;
-    border: 1px solid #c4d4eb;
-    border-radius: 1.25rem;
-    background: #fff;
-    color: #0e3361;
-    box-shadow: 0 24px 70px #07193266;
+    position: fixed; /* Centraliza a janela sobre o feed. */
+    inset: 0; /* Usa a tela como referência em todos os lados. */
+    margin: auto; /* Distribui o espaço livre em volta. */
+    width: min(66rem, calc(100% - 2rem)); /* Limita a largura no desktop. */
+    height: min(36rem, calc(100dvh - 2rem)); /* Mantém a conversa utilizável sem cortar o rodapé. */
+    max-height: calc(100dvh - 2rem); /* Respeita a altura visível do navegador. */
+    overflow: hidden; /* Concentra a rolagem na conversa. */
+    padding: 0; /* Encosta as duas colunas nas bordas. */
+    border: 1px solid #345276; /* Delimita o painel azul-escuro. */
+    border-radius: 1rem; /* Arredonda o contorno da publicação. */
+    background: #102746; /* Aplica a cor principal do painel. */
+    color: #f4f8ff; /* Mantém boa leitura sobre o azul. */
+    box-shadow: 0 24px 70px #07193299; /* Destaca a janela sobre o feed. */
 }
-
 #comunidade-post[open] {
-    display: grid; /* Só exibe a grade enquanto a janela está aberta. */
-    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); /* Separa foto e conversa. */
-    grid-template-rows: auto minmax(0, 1fr);
+    display: grid; /* Exibe a grade somente com a janela aberta. */
+    grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); /* Separa foto e conversa. */
+    grid-template-rows: minmax(0, 1fr); /* Impede a mídia de empurrar o rodapé. */
 }
-
-#comunidade-post::backdrop { background: #071932b0; }
-
+#comunidade-post::backdrop { background: #071324cc; } /* Escurece o feed atrás da janela. */
 .comunidade-post-topo {
-    grid-column: 1 / -1;
-    position: sticky;
-    top: 0;
-    z-index: 1;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: .75rem;
-    padding: .85rem clamp(1rem, 3vw, 1.5rem);
-    border-bottom: 1px solid #dbe4f2;
-    background: #f1f6ff;
+    order: -1; /* Mantém a autoria no topo da coluna. */
+    display: flex; /* Alinha autoria e fechamento. */
+    align-items: center; /* Centraliza as ações na altura do cabeçalho. */
+    justify-content: space-between; /* Separa o autor do botão de fechar. */
+    gap: .5rem; /* Evita que os controles se encostem. */
+    padding: .35rem 1rem; /* Reduz a altura do cabeçalho. */
+    border-bottom: 1px solid #345276; /* Separa o cabeçalho da conversa. */
 }
-
-.comunidade-post-identidade h2 { margin: 0; font-size: 1.125rem; }
-#comunidade-post-autor { margin: .15rem 0 0; font-size: .875rem; }
-.comunidade-post-midia { min-height: 0; margin: 0; background: #0a2548; }
-.comunidade-post-midia:has(img[hidden]) { display: none; }
-#comunidade-post:has(.comunidade-post-midia img[hidden]) { width: min(36rem, calc(100% - 2rem)); }
-#comunidade-post:has(.comunidade-post-midia img[hidden]) .comunidade-post-corpo { grid-column: 1 / -1; }
-#comunidade-post-foto { display: block; width: 100%; height: 100%; max-height: min(68dvh, 40rem); object-fit: contain; }
-#comunidade-post-foto[hidden] { display: none; }
-
-.comunidade-post-corpo {
-    display: grid;
-    grid-template-rows: minmax(0, 1fr) auto;
-    min-height: 0;
-    max-height: min(68dvh, 40rem);
-}
-
-.comunidade-post-conversa {
-    overflow: auto;
-    overscroll-behavior: contain;
-    padding: .85rem clamp(1rem, 3vw, 1.5rem);
-}
-
-#comunidade-post-texto, #comunidade-post-comentarios p { white-space: pre-wrap; overflow-wrap: anywhere; margin-block: .65rem; }
-#comunidade-post-comentarios p { border-block-start: 1px solid #dbe4f2; padding-top: .65rem; }
-
+#comunidade-post .comunidade-fechar { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; background: transparent; color: inherit; } /* Mantém o fechamento acessível sem ocupar o cabeçalho. */
+#comunidade-post-autor { margin: 0; font-weight: 600; font-size: .875rem; overflow-wrap: anywhere; } /* Identifica autor e horário. */
+.comunidade-post-midia { min-height: 0; margin: 0; background: #07182e; } /* Enquadra a foto inteira. */
+.comunidade-post-midia:has(img[hidden]) { display: none; } /* Remove a coluna vazia. */
+#comunidade-post:has(.comunidade-post-midia img[hidden]) { width: min(36rem, calc(100% - 2rem)); } /* Compacta publicações sem foto. */
+#comunidade-post:has(.comunidade-post-midia img[hidden]) .comunidade-post-corpo { grid-column: 1 / -1; } /* Usa toda a largura para o texto. */
+#comunidade-post-foto { display: block; width: 100%; height: 100%; object-fit: contain; } /* Mostra a imagem sem cortes. */
+#comunidade-post-foto[hidden] { display: none; } /* Respeita o estado definido pelo JavaScript. */
+.comunidade-post-corpo { display: flex; flex-direction: column; min-height: 0; min-width: 0; } /* Mantém as ações e o formulário abaixo da conversa. */
+.comunidade-post-conversa { flex: 1 1 auto; min-height: 0; overflow: auto; overscroll-behavior: contain; padding: .75rem 1rem; } /* Permite rolar só o texto e os comentários. */
+#comunidade-titulo-conversa { margin: 1rem 0 .4rem; font-size: .9rem; color: #b7d8ff; } /* Identifica a lista de comentários. */
+#comunidade-ver-no-mapa { color: #a5cdff; } /* Destaca o link para o ponto da notícia. */
+#comunidade-post-texto, #comunidade-post-comentarios p { white-space: pre-wrap; overflow-wrap: anywhere; margin-block: .5rem; } /* Mantém a leitura de textos longos. */
+#comunidade-post-comentarios p { border-block-start: 1px solid #345276; padding-top: .55rem; } /* Separa as mensagens da conversa. */
 #comunidade-comentar {
-    display: grid;
-    gap: .5rem;
-    padding: .85rem clamp(1rem, 3vw, 1.5rem);
-    border-top: 1px solid #dbe4f2;
-    background: #f8fbff;
+    display: grid; /* Alinha campo e botão na mesma linha. */
+    grid-template-columns: minmax(0, 1fr) auto; /* Dá ao campo o espaço disponível. */
+    align-items: center; /* Centraliza o botão na altura do campo. */
+    gap: .25rem .5rem; /* Separa os controles e o retorno. */
+    padding: .35rem 1rem; /* Mantém o rodapé compacto. */
+    border-top: 1px solid #345276; /* Delimita o formulário. */
 }
-
-#comunidade-comentar textarea { width: 100%; padding: .5rem; border: 1px solid #8daacc; border-radius: .5rem; font: inherit; resize: vertical; }
-#comunidade-comentar button { justify-self: start; background: #164c90; color: #fff; }
-
+#comunidade-comentar textarea { min-width: 0; width: 100%; min-height: 44px; padding: .65rem 0; border: 0; color: inherit; background: transparent; font: inherit; resize: vertical; } /* Mantém a entrada leve e legível. */
+#comunidade-comentar textarea::placeholder { color: #b7cade; } /* Contrasta o texto de orientação. */
+#comunidade-comentar button { min-height: 44px; padding: .4rem .25rem; border: 0; background: transparent; color: #a5cdff; font-weight: 600; } /* Usa uma ação textual compacta. */
+#comunidade-post-status { grid-column: 1 / -1; margin: 0; font-size: .8125rem; } /* Reserva uma linha para mensagens de envio. */
 @media (max-width: 45rem), (max-height: 28rem) {
-    #comunidade-post[open] { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; } /* Empilha a foto e a conversa. */
-    #comunidade-post-foto { height: auto; max-height: 38dvh; }
-    .comunidade-post-corpo { display: block; max-height: none; }
-    .comunidade-post-conversa { overflow: visible; } /* Usa uma única rolagem no celular. */
+    #comunidade-post[open] { display: flex; flex-direction: column; height: auto; overflow: auto; } /* Empilha as áreas e usa uma única rolagem. */
+    .comunidade-post-corpo { display: contents; } /* Permite colocar a autoria antes da imagem. */
+    .comunidade-post-topo { position: sticky; top: 0; z-index: 1; background: #102746; } /* Mantém o fechamento disponível durante a rolagem. */
+    #comunidade-post-foto { height: auto; max-height: 42dvh; } /* Preserva espaço para a conversa. */
+    .comunidade-post-conversa { flex: none; overflow: visible; } /* Integra a conversa à rolagem da janela. */
 }
-
 
 /* O editor mantém o estilo da conversa e cabe em telas pequenas. */
 #comunidade-adicionar, #comunidade-criar button { padding: .65rem .9rem; border: 1px solid #c4d4eb; border-radius: .65rem; background: #164c90; color: #fff; font: inherit; cursor: pointer; }
@@ -1528,3 +1511,31 @@ button {
 .comunidade-autor { display: flex; align-items: center; gap: .55rem; margin-bottom: .25rem; }
 .comunidade-avatar { display: grid; place-items: center; flex: 0 0 2rem; width: 2rem; height: 2rem; overflow: hidden; border-radius: 50%; background: #e5efff; color: #123562; font-weight: 700; }
 .comunidade-autor .comunidade-avatar img { width: 100%; height: 100%; aspect-ratio: 1; object-fit: cover; border-radius: inherit; }
+
+/* Barra de ações da publicação, acima da conversa. */
+#comunidade-post .comunidade-acoes {
+  display: flex; /* Mantém os atalhos em linha. */
+  align-items: center; /* Alinha os ícones. */
+  gap: .25rem; /* Separa as áreas de toque. */
+  padding: .15rem 1rem; /* Alinha a barra ao formulário. */
+  border-top: 1px solid #345276; /* Separa as ações dos comentários. */
+}
+#comunidade-post .comunidade-acoes button {
+  display: grid; /* Centraliza o ícone. */
+  place-items: center; /* Centraliza vertical e horizontalmente. */
+  flex: 0 1 44px; /* Usa 44 px quando há espaço. */
+  min-width: 0; /* Permite encolher em telas estreitas. */
+  height: 44px; /* Preserva a altura de toque. */
+  padding: 0; /* Evita somar largura ao ícone. */
+  border-color: transparent; /* Deixa o contorno aparecer apenas nos estados ativos. */
+  background: transparent; /* Usa o fundo da publicação. */
+}
+#comunidade-post .comunidade-acoes button:last-child { margin-inline-start: auto; } /* Alinha Salvar à direita. */
+#comunidade-post .comunidade-acoes button:is(:hover, :focus-visible, [aria-pressed="true"]) { background: #214368; border-color: #456b96; } /* Destaca interação e seleção. */
+#comunidade-post .comunidade-acoes button:disabled { opacity: .4; cursor: default; } /* Sinaliza ações indisponíveis em exemplos. */
+#comunidade-acoes-status { font-size: .8125rem; } /* Mantém o retorno compacto. */
+#comunidade-acoes-status:empty { display: none; } /* Remove espaço sem retorno. */
+
+#comunidade-post .comunidade-acoes button { color: #e8f2ff; } /* Unifica a cor dos ícones. */
+#comunidade-post .comunidade-acoes button[aria-pressed="true"] svg { fill: #9bccff; color: #9bccff; } /* Indica seleção com preenchimento. */
+#comunidade-acoes-status { margin: 0; padding-inline: 1rem; } /* Alinha o retorno à barra. */
