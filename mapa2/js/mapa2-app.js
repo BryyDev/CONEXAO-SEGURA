@@ -301,7 +301,7 @@ document.getElementById('mapa2-voltar')?.addEventListener('click', evento => { /
       botao.dataset.noticiaLocal = String(indice);
       const imagem = document.createElement('img');
       imagem.className = 'mapa2-noticia-miniatura';
-      imagem.src = noticia.foto;
+      imagem.src = noticia.foto || new URL('../assets/mapTrue/pin.svg', urlConversaDoMapa).href; // Usa um ícone quando a notícia não tem foto.
       imagem.alt = '';
       const texto = document.createElement('span');
       const categoria = document.createElement('small');
@@ -715,7 +715,7 @@ document.getElementById('mapa2-voltar')?.addEventListener('click', evento => { /
       icone.src = ponto.icone;
       icone.alt = '';
       pin.append(icone);
-      ponto.marcador = new maplibregl.Marker({ element: pin })
+      ponto.marcador = new maplibregl.Marker({ element: pin, anchor: 'bottom' }) // Alinha a ponta ao ponto do mapa.
         .setLngLat(ponto.coordenadas)
         .setPopup(new maplibregl.Popup().setText('Exemplo: ' + titulo))
         .addTo(mapa);
@@ -1874,8 +1874,8 @@ document.getElementById('mapa2-voltar')?.addEventListener('click', evento => { /
       avisar('Criação do alerta cancelada.');
       return;
     }
-    if (evento.key === 'Escape' && noticiasLocais?.cancelarSelecao()) {
-      avisar('Marcação da notícia cancelada.');
+    if (evento.key === 'Escape' && noticiasLocais?.voltarDaSelecao()) {
+      evento.preventDefault(); // Mantém o formulário aberto ao voltar do mapa.
       return;
     }
     if (evento.key === 'Escape' && campoParaMarcar) {
@@ -2460,7 +2460,7 @@ document.getElementById('mapa2-voltar')?.addEventListener('click', evento => { /
       alertasLocais?.cancelarSelecao();
       if (!sidebar.hidden) mostrarSidebar(false);
       mostrarCamposRota(false);
-      noticiasLocais.escolherPonto();
+      noticiasLocais.abrirFormulario(); // Abre a notícia antes de solicitar uma coordenada.
     },
     'criar-alerta'() {
       if (!alertasLocais) { avisar('O mapa interativo está indisponível.'); return; }

@@ -52,7 +52,7 @@ function configurarAlertasLocais(mapa, avisar) {
     elemento.setAttribute('aria-label', `${nomes[alerta.tipo]}: ${alerta.titulo}`);
 
     const icone = document.createElement('img');
-    icone.src = icones[alerta.tipo];
+    icone.src = new URL(icones[alerta.tipo], urlConversaDoMapa).href; // Resolve o ícone a partir da página principal, inclusive na entrada alternativa.
     icone.alt = '';
     elemento.append(icone);
 
@@ -68,7 +68,7 @@ function configurarAlertasLocais(mapa, avisar) {
     data.textContent = new Date(alerta.criadoEm).toLocaleString('pt-BR');
     conteudo.append(categoria, titulo, detalhes, data);
 
-    const marcador = new maplibregl.Marker({ element: elemento })
+    const marcador = new maplibregl.Marker({ element: elemento, anchor: 'bottom' }) // Alinha a ponta à coordenada do alerta.
       .setLngLat(alerta.coordenadas)
       .setPopup(new maplibregl.Popup({ maxWidth: '280px' }).setDOMContent(conteudo))
       .addTo(mapa);

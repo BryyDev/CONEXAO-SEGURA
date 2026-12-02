@@ -4,6 +4,14 @@ function configurarNoticiasLocais(mapa, avisar, mostrarCamada) {
   const chave = 'conexao-segura:noticias-mapa:v1';
   const dialogo = document.getElementById('mapa2-noticia-dialogo');
   const formulario = dialogo.querySelector('form');
+  const campoFoto = formulario.elements.foto; // Usa a mesma seleção para a prévia e o envio.
+  const previaFoto = formulario.querySelector('.mapa2-noticia-previa'); // Encontra a imagem da prévia.
+  const etapaFoto = formulario.querySelector('[data-etapa-foto]'); // Localiza a primeira etapa.
+  const etapaTexto = formulario.querySelector('[data-etapa-texto]'); // Localiza o editor da notícia.
+  const escolherFoto = formulario.querySelector('[data-escolher-foto]'); // Abre a escolha inicial.
+  const editarFoto = formulario.querySelector('[data-editar-foto]'); // Permite adicionar ou trocar a imagem depois.
+  let escrevendo = false; // Preserva a etapa ao voltar do mapa.
+  let urlPrevia; // Guarda a URL temporária do arquivo selecionado.
   const status = formulario.querySelector('.mapa2-noticia-status');
   const salvar = formulario.querySelector('button[type="submit"]');
   const cancelar = formulario.querySelector('[data-cancelar-noticia]');
@@ -14,7 +22,9 @@ function configurarNoticiasLocais(mapa, avisar, mostrarCamada) {
   let carregando = false; // Evita consultas sobrepostas.
   let selecionando = false;
   let camadaVisivel = true;
-  let coordenadas;
+  let coordenadas; // Guarda o ponto confirmado para este rascunho.
+  let rascunhoAberto = false; // Preserva texto e foto durante a escolha do ponto.
+  const trocarPonto = formulario.querySelector('[data-trocar-ponto-noticia]'); // Permite editar a localização.
 
   function carregar() {
     const armazenadas = JSON.parse(localStorage.getItem(chave) || '[]');
@@ -132,40 +142,113 @@ function configurarNoticiasLocais(mapa, avisar, mostrarCamada) {
     return true;
   }
 
-  function escolherPonto() {
-    // O formulário só abre depois de a posição da notícia ser marcada no mapa.
-    selecionando = true;
-    mapa.getCanvas().style.cursor = 'crosshair';
-    avisar('Toque no mapa para marcar a notícia. Pressione Esc para cancelar.');
+  function abrirFormulario() { // Abre o formulário no primeiro toque no botão +.
+    if (dialogo.open) return; // Evita tentar abrir a mesma janela duas vezes.
+    cancelarSelecao(); // Permite voltar ao rascunho tocando no + durante a escolha.
+    if (!rascunhoAberto) { // Reinicia os campos só para uma publicação nova.
+      formulario.reset(); // Limpa texto e arquivo anteriores.
+      limparPrevia(); // Remove a imagem anterior.
+      coordenadas = undefined; // Aguarda a escolha de um ponto.
+      escrevendo = false; // Começa pela escolha da foto em cada notícia nova.
+      rascunhoAberto = true; // Mantém o rascunho enquanto o mapa estiver aberto.
+    }
+    salvar.textContent = coordenadas ? 'Publicar notícia' : 'Escolher ponto no mapa'; // Identifica a próxima ação.
+    trocarPonto.hidden = !coordenadas; // Só oferece troca após a primeira seleção.
+    status.textContent = coordenadas ? 'Ponto selecionado. Revise a notícia e publique.' : ''; // Confirma a seleção.
+    mostrarEtapa(escrevendo); // Mantém o rascunho na etapa correta.
+    dialogo.showModal(); // Abre a janela antes de pedir o ponto.
   }
 
-  function selecionar(lngLat) {
-    if (!cancelarSelecao()) return false;
-    coordenadas = lngLat.wrap().toArray(); // Normaliza a longitude para o intervalo aceito pelo banco.
-    formulario.reset();
-    status.textContent = '';
-    dialogo.showModal();
-    return true;
+  function escolherPonto() { // Abre espaço no mapa para selecionar a localização.
+    selecionando = true; // Ativa a captura do próximo toque no mapa.
+    dialogo.close(); // Fecha só a janela, preservando os campos e a prévia.
+    mapa.getCanvas().style.cursor = 'crosshair'; // Indica que o mapa está pronto para marcar.
+    avisar('Toque no mapa para escolher o ponto da notícia. Para voltar ao formulário, toque no +.'); // Orienta também quem usa celular.
   }
 
-  cancelar.addEventListener('click', () => dialogo.close());
+  function selecionar(lngLat) { // Recebe o ponto marcado no mapa.
+    if (!cancelarSelecao()) return false; // Ignora toques fora do fluxo de notícia.
+    coordenadas = lngLat.wrap().toArray(); // Normaliza a longitude para o banco.
+    avisar('Ponto da notícia selecionado.'); // Atualiza a orientação anterior.
+    abrirFormulario(); // Volta à revisão com a mesma foto e o mesmo texto.
+    return true; // Consome o toque do mapa.
+  }
+
+  function descartarRascunho() { // Limpa o formulário ao cancelar ou depois de publicar.
+    rascunhoAberto = false; // Faz o próximo + abrir uma notícia nova.
+    coordenadas = undefined; // Libera o ponto do rascunho anterior.
+    formulario.reset(); // Remove a seleção do arquivo e do texto.
+    limparPrevia(); // Libera a imagem temporária.
+  }
+
+  function mostrarEtapa(texto) { // Alterna entre a escolha de foto e a edição.
+    escrevendo = texto; // Registra a etapa atual do rascunho.
+    etapaFoto.hidden = texto; // Oculta a escolha inicial após avançar.
+    etapaTexto.hidden = !texto; // Exibe os campos somente na etapa de edição.
+    salvar.hidden = !texto; // Só oferece a marcação após abrir o texto.
+  }
+
+  escolherFoto.addEventListener('click', () => campoFoto.click()); // Abre o seletor na primeira etapa.
+  editarFoto.addEventListener('click', () => campoFoto.click()); // Permite adicionar ou trocar a foto no editor.
+  formulario.querySelector('[data-pular-foto]').addEventListener('click', () => { // Avança por escolha explícita.
+    limparPrevia(); // Descarta uma seleção ainda em carregamento.
+    campoFoto.value = ''; // Confirma que a publicação segue sem imagem.
+    status.textContent = ''; // Limpa eventuais avisos de foto.
+    mostrarEtapa(true); // Abre o campo de texto.
+    formulario.elements.texto.focus(); // Leva o foco ao próximo campo.
+  });
+
+  function limparPrevia() { // Limpa a imagem quando o arquivo muda ou o formulário fecha.
+    previaFoto.hidden = true; // Evita deixar um quadro vazio.
+    editarFoto.textContent = 'Adicionar foto'; // Recupera o rótulo sem imagem.
+    previaFoto.removeAttribute('src'); // Desvincula a imagem anterior.
+    if (urlPrevia) URL.revokeObjectURL(urlPrevia); // Libera a URL temporária.
+    urlPrevia = undefined; // Permite uma nova seleção.
+  }
+
+  campoFoto.addEventListener('change', () => { // Atualiza a prévia ao escolher uma foto.
+    limparPrevia(); // Descarta a seleção anterior.
+    status.textContent = ''; // Remove avisos da seleção anterior.
+    const arquivo = campoFoto.files[0]; // Lê o arquivo selecionado.
+    if (!arquivo) return; // Deixa a prévia vazia se não houver arquivo.
+    urlPrevia = URL.createObjectURL(arquivo); // Cria uma referência local que ainda não envia o arquivo.
+    previaFoto.src = urlPrevia; // Pede ao navegador para abrir a imagem.
+  });
+  previaFoto.addEventListener('load', () => { // Avança só depois que a imagem abrir.
+    if (!urlPrevia) return; // Ignora um evento após fechar ou pular.
+    const primeiraEscolha = !escrevendo; // Evita tirar o foco ao trocar uma foto.
+    mostrarEtapa(true); // Abre o editor e preserva a foto na próxima etapa.
+    previaFoto.hidden = false; // Exibe a imagem antes do texto.
+    editarFoto.textContent = 'Trocar foto'; // Indica que já existe uma imagem.
+    if (primeiraEscolha) formulario.elements.texto.focus(); // Facilita continuar pelo teclado.
+  });
+  previaFoto.addEventListener('error', () => { // Orienta caso o navegador não abra a imagem.
+    if (!urlPrevia) return; // Ignora erros depois da limpeza.
+    limparPrevia(); // Oculta a prévia inválida.
+    campoFoto.value = ''; // Pede que a pessoa escolha outro arquivo.
+    status.textContent = 'Não foi possível abrir a foto. Escolha outra imagem.'; // Explica como continuar.
+  });
+  trocarPonto.addEventListener('click', escolherPonto); // Permite corrigir o local antes de publicar.
+  cancelar.addEventListener('click', () => { descartarRascunho(); dialogo.close(); }); // Cancela toda a notícia.
   dialogo.addEventListener('cancel', evento => {
-    if (salvar.disabled) evento.preventDefault();
+    if (salvar.disabled) evento.preventDefault(); // Protege o envio em andamento.
+    else descartarRascunho(); // Esc dentro do formulário cancela a notícia.
   });
   formulario.addEventListener('submit', async evento => {
     evento.preventDefault();
     const texto = formulario.elements.texto.value.trim();
-    if (salvar.disabled) return; // Protege contra envios duplicados.
-    if (!texto || texto.length > 800 || !coordenadas) {
+    if (!escrevendo || salvar.disabled) return; // Protege contra envios duplicados.
+    if (!texto || texto.length > 800) {
       status.textContent = 'Escreva um texto de até 800 caracteres.';
       return;
     }
-    salvar.disabled = cancelar.disabled = true;
+    if (!coordenadas) { escolherPonto(); return; } // O primeiro envio só avança para a escolha do local.
+    salvar.disabled = cancelar.disabled = trocarPonto.disabled = true; // Bloqueia alterações durante a publicação.
     status.textContent = '';
     try {
-      let foto;
+      let foto = null; // Permite publicar somente o texto.
       try {
-        foto = await compactarFoto(formulario.elements.foto.files[0]);
+        if (campoFoto.files[0]) foto = await compactarFoto(campoFoto.files[0]); // Comprime só quando existe uma imagem.
       } catch (erro) {
         status.textContent = erro.message.startsWith('A foto') ? erro.message : 'Não foi possível abrir a foto. Escolha outra imagem.'; // Explica por que a foto falhou.
         return;
@@ -179,11 +262,12 @@ function configurarNoticiasLocais(mapa, avisar, mostrarCamada) {
         || adicionarMarcador({ ...data, coordenadas }); // Cria o marcador só depois de o banco salvar.
       dialogo.close(); // Fecha o formulário antes de abrir o popup.
       if (marcador) destacar({ noticia: { coordenadas }, marcador }); // Centraliza e mantém o ponto visível.
+      descartarRascunho(); // Limpa os dados depois de confirmar o envio.
       avisar('Notícia publicada no Mapa e em Notícias.'); // Confirma o envio compartilhado.
       document.dispatchEvent(new Event('mapa:noticia-adicionada'));
     } catch { status.textContent = 'Não foi possível publicar. Tente novamente.'; } // Preserva os dados para outra tentativa.
     finally {
-      salvar.disabled = cancelar.disabled = false;
+      salvar.disabled = cancelar.disabled = trocarPonto.disabled = false; // Libera as ações.
     }
   });
   return {
@@ -227,7 +311,13 @@ function configurarNoticiasLocais(mapa, avisar, mostrarCamada) {
       const marcador = noticias.find(item => item.noticia.id === noticia.id)?.marcador || adicionarMarcador(noticia); // Reusa o marcador quando já existe.
       if (marcador) destacar({ noticia, marcador }); // Mostra o ponto e a publicação.
     },
-    escolherPonto,
+    abrirFormulario,
+    voltarDaSelecao() { // Reabre o rascunho ao cancelar a marcação com Esc.
+      if (!cancelarSelecao()) return false; // Preserva outras ações do mapa.
+      abrirFormulario(); // Mantém os dados digitados.
+      avisar('Marcação cancelada. O rascunho foi mantido.'); // Confirma o retorno.
+      return true; // Informa que Esc foi tratado.
+    },
     selecionar,
     cancelarSelecao,
     listar: () => noticias.map(({ noticia }) => ({ ...noticia })),

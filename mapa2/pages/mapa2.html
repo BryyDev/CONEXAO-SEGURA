@@ -12,7 +12,7 @@
     href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap"
   >
   <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@3.6.2/dist/maplibre-gl.css">
-  <link rel="stylesheet" href="../css/mapa2-app.css?v=14">
+  <link rel="stylesheet" href="../css/mapa2-app.css?v=17">
 
   <!-- Carregue o MapLibre e os módulos antes do controlador principal, que usa suas funções globais. -->
   <script src="https://unpkg.com/maplibre-gl@3.6.2/dist/maplibre-gl.js" defer></script>
@@ -24,16 +24,16 @@
   <script src="../js/mapa2-ocorrencias.js?v=2" defer></script>
   <script src="../js/mapa2-alagamentos-dados.js" defer></script>
   <script src="../js/mapa2-alagamentos.js" defer></script>
-  <script src="../js/mapa2-noticias-locais.js?v=6" defer></script>
+  <script src="../js/mapa2-noticias-locais.js?v=9" defer></script>
   <script src="../js/mapa2-noticias-api.js" defer></script>
-  <script src="../js/mapa2-alertas-locais.js" defer></script>
+  <script src="../js/mapa2-alertas-locais.js?v=1" defer></script>
   <script src="../js/mapa2-clima.js" defer></script>
   <script src="../js/mapa2-zonas.js" defer></script>
 
   <!-- O controlador deve ser o último script para encontrar os módulos anteriores já carregados. -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.89.0/dist/umd/supabase.js" defer></script>
   <script src="../../js/header-conta.js" defer></script> <!-- Sincroniza a sessão deste cabeçalho. -->
-  <script src="../js/mapa2-app.js?v=8" defer></script>
+  <script src="../js/mapa2-app.js?v=11" defer></script>
 
   <!-- EmailJS usa chave pública; os modelos devem manter To Email e Reply To fixos. -->
   <meta
@@ -827,22 +827,27 @@
     aria-labelledby="mapa2-noticia-titulo"
   >
     <h2 id="mapa2-noticia-titulo">Adicionar notícia</h2>
-    <p>
-      A notícia e o ponto escolhido serão compartilhados com as contas logadas no Mapa e em Notícias.
-    </p>
     <form class="mapa2-noticia-form">
-      <label>
-        Texto da notícia
-        <textarea name="texto" rows="4" maxlength="800" required></textarea>
-      </label>
-      <label>
-        Foto
-        <input name="foto" type="file" accept="image/*" required>
-      </label>
+      <input name="foto" type="file" accept="image/*" aria-label="Escolher foto da notícia" hidden> <!-- Mantém a foto opcional. -->
+      <div class="mapa2-noticia-escolha" data-etapa-foto> <!-- Mostra a decisão sobre foto antes do texto. -->
+        <img src="../../assets/mapTrue/pin.svg" width="40" height="40" alt=""> <!-- Identifica a publicação no mapa. -->
+        <p>Quer adicionar uma foto à notícia?</p> <!-- Explica a escolha sem exigir uma imagem. -->
+        <button type="button" data-escolher-foto class="mapa2-noticia-salvar">Escolher foto</button> <!-- Abre o seletor do dispositivo. -->
+        <button type="button" data-pular-foto>Continuar sem foto</button> <!-- Avança diretamente para o texto. -->
+      </div>
+      <div class="mapa2-noticia-texto" data-etapa-texto hidden> <!-- Recebe o texto e a prévia da notícia. -->
+        <img class="mapa2-noticia-previa" alt="Prévia da foto da notícia" hidden> <!-- Mostra a foto acima do texto. -->
+        <button type="button" data-editar-foto>Adicionar foto</button> <!-- Permite escolher ou trocar a imagem. -->
+        <label>
+          Texto da notícia
+          <textarea name="texto" rows="4" maxlength="800" required></textarea>
+        </label>
+      </div>
       <p class="mapa2-noticia-status" role="status"></p>
       <div class="mapa2-dialogo-acoes">
         <button type="button" data-cancelar-noticia>Cancelar</button>
-        <button class="mapa2-noticia-salvar" type="submit">Publicar notícia</button>
+        <button type="button" data-trocar-ponto-noticia hidden>Trocar ponto</button> <!-- Permite rever o local antes do envio. -->
+        <button class="mapa2-noticia-salvar" type="submit" hidden>Escolher ponto no mapa</button> <!-- Avança para o mapa ou publica após a seleção. -->
       </div>
     </form>
   </dialog>
