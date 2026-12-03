@@ -8,7 +8,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="shortcut icon" href="../assets/Favicon.png" type="image/x-icon">
-  <link rel="stylesheet" href="../css/noticias.css?v=17">
+  <link rel="stylesheet" href="../css/noticias.css?v=26">
+  <link rel="stylesheet" href="../css/cabecalho-interno.css"> <!-- Compartilha o cabeçalho usado em Ferramentas. -->
   <!-- MAPA: estilos padrão da biblioteca MapLibre + o CSS do mapa deste site -->
   <link href="https://unpkg.com/maplibre-gl@3.6.2/dist/maplibre-gl.css" rel="stylesheet">
   <link rel="stylesheet" href="../css/mapa.css?v=1">
@@ -44,6 +45,21 @@
         </a>
         <a class="entrar" href="../pages/login.html" data-conta-acao="../pages/login.html">Entrar</a>
     </div>
+    <details class="menu-mobile"> <!-- Mantém o menu fechado até a pessoa tocar ou pressionar Enter. -->
+      <summary aria-label="Menu de navegação">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <path d="M4 6h16M4 12h16M4 18h16"/>
+        </svg>
+      </summary>
+      <nav class="nav" aria-label="Navegação principal em telas menores"> <!-- Abre sobre a barra de notícias. -->
+        <a href="../index.html">Início</a>
+        <a href="./ferramentas.html">Ferramentas</a>
+        <a href="noticias.html" aria-current="page">Notícias</a>
+        <a href="../mapa2/pages/mapa2.html">Mapa</a>
+        <a href="./SobreNós.html">Sobre</a>
+        <a href="#contato">Contato</a>
+      </nav>
+    </details>
   <!-- Fecha o cabeçalho -->
   </header>
 
@@ -66,27 +82,41 @@
 
     <!-- FILTROS: data-filter é a categoria do botão. O JS compara com o data-cat de cada card e esconde os que não combinam. O botão com "active" fica amarelo. -->
     <!-- Caixa que agrupa os botões de filtro -->
-    <div class="filters">
-      <!-- Filtro "todos": começa ativo e mostra tudo -->
-      <button class="chip active" data-filter="todos" aria-pressed="true">TODOS</button>
-      <!-- Filtro de segurança -->
-      <button class="chip" data-filter="seguranca" aria-pressed="false">SEGURANÇA</button>
-      <!-- Filtro de clima -->
-      <button class="chip" data-filter="clima" aria-pressed="false">CLIMA</button>
-      <!-- Filtro de mobilidade -->
-      <button class="chip" data-filter="mobilidade" aria-pressed="false">MOBILIDADE</button>
-      <!-- Filtro de apoio -->
-      <button class="chip" data-filter="apoio" aria-pressed="false">APOIO</button>
-    <!-- Fecha a caixa de filtros -->
-    </div>
+    <div class="filtros-painel"> <!-- Mantém as categorias e a região próximas às manchetes. -->
+      <div class="filtros-carrossel"> <!-- Agrupa a faixa deslizável e suas setas. -->
+    <div class="filters" role="group" aria-label="Categorias de notícias">
+          <!-- Filtro "todos": começa ativo e mostra tudo -->
+          <button class="chip active" data-filter="todos" aria-pressed="true">TODOS</button>
+          <!-- Filtro de segurança -->
+          <button class="chip" data-filter="seguranca" aria-pressed="false">SEGURANÇA</button>
+          <!-- Filtro de clima -->
+          <button class="chip" data-filter="clima" aria-pressed="false">CLIMA</button>
+          <!-- Filtro de mobilidade -->
+          <button class="chip" data-filter="mobilidade" aria-pressed="false">MOBILIDADE</button>
+          <!-- Filtro de apoio -->
+          <button class="chip" data-filter="apoio" aria-pressed="false">APOIO</button>
+        <!-- Fecha a caixa de filtros -->
+        </div>
+        <div class="filtros-carrossel-controles" hidden>
+          <button type="button" aria-label="Voltar na lista de categorias">‹</button>
+          <button type="button" aria-label="Avançar na lista de categorias">›</button>
+        </div>
+      </div>
 
-    <!-- DESTAQUE (hero): notícia grande à esquerda + 3 cards pequenos à direita. data-cat = categoria usada pelos filtros. -->
-    <!-- Abre a seção de destaque -->
+      <!-- DESTAQUE (hero): notícia grande à esquerda + 3 cards pequenos à direita. data-cat = categoria usada pelos filtros. -->
+      <!-- Abre a seção de destaque -->
+      <div class="filtros-carrossel"> <!-- Agrupa a faixa deslizável e suas setas. -->
     <div class="filters" role="group" aria-label="Região das manchetes"> <!-- Agrupa os filtros de abrangência das manchetes. -->
-      <button type="button" class="chip active" data-feed-regiao="brasil" aria-pressed="true">Brasil</button> <!-- Seleciona as notícias nacionais e inicia como opção ativa. -->
-      <button type="button" class="chip" data-feed-regiao="local" aria-pressed="false">Minha região</button> <!-- Filtra pelas menções à cidade salva em Minha conta. -->
-    </div> <!-- Encerra o grupo de filtros de abrangência. -->
-    <p id="status-noticias-reais" role="status">Buscando notícias de hoje…</p> <!-- Mostra o andamento da consulta e anuncia atualizações ao leitor de tela. -->
+          <button type="button" class="chip active" data-feed-regiao="brasil" aria-pressed="true">Brasil</button> <!-- Seleciona as notícias nacionais e inicia como opção ativa. -->
+          <button type="button" class="chip" data-feed-regiao="local" aria-pressed="false">Minha região</button> <!-- Filtra pelas menções à cidade salva em Minha conta. -->
+        </div> <!-- Encerra o grupo de filtros de abrangência. -->
+        <div class="filtros-carrossel-controles" hidden>
+          <button type="button" aria-label="Voltar na lista de regiões">‹</button>
+          <button type="button" aria-label="Avançar na lista de regiões">›</button>
+        </div>
+      </div>
+    </div>
+    <p id="status-noticias-reais" role="status">Buscando notícias recentes…</p> <!-- Mostra o andamento da consulta e anuncia atualizações ao leitor de tela. -->
     <section class="hero" id="manchetes-hoje" aria-label="Últimas notícias" aria-describedby="status-noticias-reais"> <!-- Organiza o destaque e os cards e associa a seção à mensagem de status. -->
       <article class="hero-main" style="display: none"> <!-- Reserva o destaque e o mantém oculto até chegar a primeira matéria. -->
         <img class="hero-foto" alt="" hidden> <!-- Recebe a capa quando a fonte oferece uma imagem. -->
@@ -385,7 +415,7 @@
   <!-- Carrega o JavaScript no fim do body (assim o HTML já existe quando o script roda). Ele cuida dos filtros, curtidas, comentários e barra ao vivo -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.89.0/dist/umd/supabase.js"></script>
   <script src="../js/header-conta.js"></script> <!-- Sincroniza a sessão deste cabeçalho. -->
-  <script src="../js/noticias.js?v=18"></script>
+  <script src="../js/noticias.js?v=21"></script>
   <!-- MAPA: primeiro a biblioteca MapLibre e depois o mapa.js (a biblioteca precisa vir ANTES) -->
   <script src="https://unpkg.com/maplibre-gl@3.6.2/dist/maplibre-gl.js"></script>
   <script src="../js/mapa.js?v=1"></script>

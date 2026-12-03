@@ -21,7 +21,6 @@ document.getElementById('mapa2-voltar')?.addEventListener('click', evento => { /
   const rota = document.getElementById('mapa2-rota');
   const avaliacaoRota = document.getElementById('mapa2-avaliacao-rota');
   const transportes = rota.querySelector('.mapa2-transportes');
-  const opcoesRota = rota.querySelector('.mapa2-rota-opcoes');
   const filtrosTransporte = document.getElementById('mapa2-transporte-filtros');
   const painelTransporte = document.getElementById('mapa2-transporte-painel');
   const estadoTransporte = document.getElementById('mapa2-transporte-status');
@@ -114,7 +113,6 @@ document.getElementById('mapa2-voltar')?.addEventListener('click', evento => { /
   const estadoFeed = document.getElementById('mapa2-feed-status');
   const dialogoRegioes = document.getElementById('mapa2-regioes-dialogo');
   const regiaoAtual = document.getElementById('mapa2-regiao-atual');
-  const regiaoMapa = document.getElementById('mapa2-local-regiao');
   const listaRegioes = document.getElementById('mapa2-regioes-opcoes');
   const estadoRegioes = document.getElementById('mapa2-regioes-vazio');
   const estadoRegiao = document.getElementById('mapa2-regiao-status');
@@ -135,13 +133,6 @@ document.getElementById('mapa2-voltar')?.addEventListener('click', evento => { /
   let noticiasCarregadasEm = 0;
   let noticiasTentadaEm = 0;
   let climaMapa;
-  // Marcadores de demonstração próximos à Luz; relatos reais do usuário ficam no módulo local.
-  const pontos = [
-    { coordenadas: [-46.6374, -23.5368], tipo: 'alertas', titulo: 'Poste apagado em trecho de grande circulação', icone: new URL('../assets/mapTrue/bell.svg', urlConversaDoMapa).href },
-    { coordenadas: [-46.6358, -23.5348], tipo: 'transito', titulo: 'Obra interdita faixa e muda o trajeto dos ônibus', icone: new URL('../assets/noticias-mapa/Bus.png', urlConversaDoMapa).href },
-    { coordenadas: [-46.6345, -23.5373], tipo: 'alertas', titulo: 'Alagamento em via principal', icone: new URL('../assets/mapTrue/bell.svg', urlConversaDoMapa).href },
-    { coordenadas: [-46.6361, -23.5329], tipo: 'apoio', titulo: 'Posto de saúde amplia horário de atendimento', icone: new URL('../assets/configuracoes_de_usuario/icones/svg/escudo.svg', urlConversaDoMapa).href },
-  ];
   const distanciaMaximaVia = 35;
   const precisaoMaximaPartida = 500;
   const precisaoMaximaNavegacao = 35;
@@ -193,11 +184,76 @@ document.getElementById('mapa2-voltar')?.addEventListener('click', evento => { /
     }
   }
 
+  const avisoEnergia = document.getElementById('mapa2-aviso-energia'); // Mostra o aviso municipal antes da lista.
+  const listaObras = document.getElementById('mapa2-obras-proximas'); // Recebe as obras dentro do raio do GPS.
+  const urlAvisos = location.hostname === 'bryydev.github.io' ?
+    'https://raw.githubusercontent.com/BryyDev/CONEXAO-SEGURA/main/mapa2/avisos-oficiais.json' :
+    new URL('../mapa2/avisos-oficiais.json', urlConversaDoMapa); // O site publicado lê a carga atual sem depender de novo deploy.
+  const marcadoresObras = []; // Permite retirar os pontos da consulta anterior.
+  let ultimaConsultaAvisos; // Guarda o ponto e a hora da última consulta.
+  let consultandoAvisos = false; // Impede que duas respostas atualizem o painel ao mesmo tempo.
+
+  async function atualizarAvisosOficiais(ponto) {
+    if (consultandoAvisos) return; // Aguarda a consulta em andamento.
+    if (ultimaConsultaAvisos && Date.now() - ultimaConsultaAvisos.hora < 300000 &&
+        distanciaEntrePontos(ultimaConsultaAvisos.ponto, ponto) < 250) return; // Consulta novamente ao se deslocar ou após cinco minutos.
+    ultimaConsultaAvisos = { ponto, hora: Date.now() }; // Mede os próximos deslocamentos a partir desta leitura.
+    consultandoAvisos = true;
+    const sinal = AbortSignal.timeout(10000); // Evita esperar indefinidamente por uma fonte.
+    try {
+      const [dados, locais] = await Promise.allSettled([
+        fetch(urlAvisos, { cache: 'no-cache', signal: sinal }).then(resposta => {
+          if (!resposta.ok) throw new Error('Avisos indisponíveis.');
+          return resposta.json();
+        }),
+        buscarSugestoesNoMapa(ponto.join(','), null, { tipos: 'municipality', autocomplete: false, limite: 1, signal: sinal }),
+      ]); // Os dados oficiais ainda podem carregar quando a busca de município falhar.
+      const municipio = locais.value?.[0]?.text; // Usa o município do GPS, mesmo que o mapa esteja centralizado em outra cidade.
+      const energia = dados.value?.energia;
+      const ocorrencia = energia?.municipios.find(item => item.nome.localeCompare(municipio || '', 'pt-BR', { sensitivity: 'base' }) === 0);
+      const energiaRecente = Date.now() - Date.parse(energia?.data) < 2 * 60 * 60 * 1000;
+      avisoEnergia.textContent = !municipio ? 'Município da localização não identificado.' :
+        !energiaRecente ? 'Boletim recente de falta de luz indisponível.' :
+        !ocorrencia ? `Sem dados de falta de luz para ${municipio} neste boletim.` :
+        `${municipio} · ${ocorrencia.ocorrencias} ${ocorrencia.ocorrencias === 1 ? 'ocorrência' : 'ocorrências'} de falta de luz · ${new Date(energia.data).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo', dateStyle: 'short', timeStyle: 'short' })}`;
+      avisoEnergia.classList.toggle('mapa2-aviso-ativo', Boolean(energiaRecente && ocorrencia?.ocorrencias));
+      listaObras.replaceChildren(); // Remove os resultados da localização anterior.
+      marcadoresObras.splice(0).forEach(marcador => marcador.remove());
+      const obras = dados.value?.obras;
+      if (!(Date.now() - Date.parse(obras?.data) < 7 * 86400000)) {
+        listaObras.textContent = 'Sem carga recente de obras para exibir. O GeoSampa cobre a capital.';
+        return;
+      }
+      const proximas = obras.pontos.map(obra => ({ ...obra, metros: distanciaEntrePontos(ponto, obra.coordenadas) }))
+        .filter(obra => obra.metros <= raioNoticias).sort((a, b) => a.metros - b.metros).slice(0, 4); // Reusa o raio de 5 km do painel.
+      if (!proximas.length) listaObras.textContent = 'Nenhuma obra informada em até 5 km na base da capital.';
+      for (const obra of proximas) {
+        const titulo = 'Obra informada' + (obra.tipo ? ' · ' + obra.tipo.toLocaleLowerCase('pt-BR') : '');
+        const botao = document.createElement('button');
+        botao.type = 'button';
+        botao.textContent = `${titulo} · ${(obra.metros / 1000).toFixed(1).replace('.', ',')} km`;
+        const detalhe = document.createElement('div'); // Exibe os dados como texto, sem interpretar HTML da fonte.
+        detalhe.textContent = [titulo, obra.responsavel, 'Carga de ' + obras.data.split('-').reverse().join('/')].filter(Boolean).join(' · ');
+        const popup = new maplibregl.Popup({ offset: 24 }).setDOMContent(detalhe);
+        const marcador = new maplibregl.Marker({ color: '#b85e09' }).setLngLat(obra.coordenadas).setPopup(popup).addTo(mapa);
+        marcadoresObras.push(marcador);
+        botao.addEventListener('click', () => {
+          mapa.flyTo({ center: obra.coordenadas, zoom: 16 }); // Centraliza o ponto oficial escolhido.
+          if (!popup.isOpen()) marcador.togglePopup();
+        });
+        listaObras.append(botao);
+      }
+    } finally {
+      consultandoAvisos = false; // Libera a próxima atualização.
+    }
+  }
+
   async function atualizarProximas(forcar = false) { // Busca novamente quando necessário.
     if (!posicaoProximas || !noticiasLocais || document.hidden || buscandoProximas) return; // Aguarda localização e evita sobreposição.
     const coords = posicaoProximas; // Captura a posição desta consulta.
     const ponto = [coords.longitude, coords.latitude]; // Mantém a ordem longitude e latitude.
     if (!forcar && centroConsulta && distanciaEntrePontos(centroConsulta, ponto) < 75 && Date.now() - ultimaConsulta < 30000) return; // Atualiza após 75 m ou 30 s.
+    void atualizarAvisosOficiais(ponto); // Atualiza os avisos sem depender do resultado da comunidade.
     buscandoProximas = true; // Marca o início da leitura.
     centroConsulta = ponto; // Registra o ponto usado para medir deslocamento.
     ultimaConsulta = Date.now(); // Registra o horário desta leitura.
@@ -668,16 +724,7 @@ document.getElementById('mapa2-voltar')?.addEventListener('click', evento => { /
     dialogo.showModal();
   }
 
-  function abrirPonto(indice) {
-    if (!mapa) return;
-    const ponto = pontos[indice];
-    if (!ponto?.marcador) return; // Evita abrir um marcador indisponível.
-    mapa.easeTo({ center: ponto.coordenadas, zoom: 16 });
-    const popup = ponto.marcador.getPopup();
-    if (!popup.isOpen()) ponto.marcador.togglePopup();
-  }
-
-  // Cria o mapa 3D e os pins demonstrativos; as camadas históricas são adicionadas após o carregamento do estilo.
+  // Cria o mapa 3D; as camadas históricas são adicionadas após o carregamento do estilo.
   try {
     mapa = criarMapa('mapa2-canvas', centro, 16, { tema: 'streets-v2-dark', inclinacao: 60, rotacao: -20 });
     mapa.on('rotatestart', evento => {
@@ -703,28 +750,11 @@ document.getElementById('mapa2-voltar')?.addEventListener('click', evento => { /
       }
     });
 
-    // Os pins demonstrativos usam seus próprios títulos.
-    pontos.forEach(ponto => {
-      const pin = document.createElement('button');
-      const icone = document.createElement('img');
-      const titulo = ponto.titulo; // Lê o título sem depender dos cards removidos.
-      pin.type = 'button';
-      pin.className = 'mapa2-pin';
-      pin.dataset.tipo = ponto.tipo;
-      pin.setAttribute('aria-label', 'Exemplo: ' + titulo);
-      icone.src = ponto.icone;
-      icone.alt = '';
-      pin.append(icone);
-      ponto.marcador = new maplibregl.Marker({ element: pin, anchor: 'bottom' }) // Alinha a ponta ao ponto do mapa.
-        .setLngLat(ponto.coordenadas)
-        .setPopup(new maplibregl.Popup().setText('Exemplo: ' + titulo))
-        .addTo(mapa);
-    });
   } catch (erro) {
     console.error('Falha ao iniciar o mapa:', erro); // Registra a causa da falha.
     avisar('O mapa interativo está indisponível neste navegador.');
     area.classList.add('mapa2-sem-canvas');
-    document.querySelectorAll('[data-ponto], .mapa2-camadas button, .mapa2-camadas-opcoes input, .mapa2-controles button').forEach(botao => { botao.disabled = true; });
+    document.querySelectorAll('.mapa2-camadas button, .mapa2-camadas-opcoes input, .mapa2-controles button').forEach(botao => { botao.disabled = true; });
   }
 
   alertasLocais = mapa ? configurarAlertasLocais(mapa, avisar) : null;
@@ -1184,7 +1214,6 @@ document.getElementById('mapa2-voltar')?.addEventListener('click', evento => { /
   function atualizarFiltrosTransporte() {
     const publico = rota.elements.transporte.value === 'publico';
     filtrosTransporte.hidden = !publico;
-    opcoesRota.hidden = publico;
   }
 
   function recalcularRotaAoAlterarTransporte() {
@@ -1339,6 +1368,92 @@ document.getElementById('mapa2-voltar')?.addEventListener('click', evento => { /
     }
   });
 
+  const marcadoresApoio = []; // Guarda apenas os pontos da área consultada.
+  const estadoApoio = document.getElementById('mapa2-apoio-status'); // Mostra o estado da camada.
+  const tiposApoio = [['hospital', 'Hospital'], ['UBS', 'Unidade de saúde'], ['clínica', 'Clínica'], ['delegacia', 'Delegacia']]; // Define os serviços pesquisados no mapa.
+  const iconeApoio = new URL('../assets/configuracoes_de_usuario/icones/svg/escudo.svg', urlConversaDoMapa).href; // Reusa o ícone verde já usado pelo Mapa.
+  let apoioVisivel = false; // A opção de Camadas controla a consulta e os marcadores.
+  let consultaApoio; // Permite cancelar uma busca antiga ao mudar a área.
+  let ultimoApoio; // Guarda a área consultada para evitar buscas repetidas.
+  let esperaApoio; // Aguarda a câmera parar antes de consultar.
+
+  function limparApoio() { // Remove os pontos da consulta anterior.
+    for (const marcador of marcadoresApoio.splice(0)) marcador.remove(); // Remove também os popups associados.
+    ultimoApoio = undefined; // Libera a consulta ao mesmo local quando a camada voltar.
+  }
+
+  async function carregarApoio() { // Busca pontos de apoio na área visível.
+    if (!apoioVisivel || document.hidden) return; // Evita consultar com a camada desligada ou aba oculta.
+    if (mapa.getZoom() < 14) { // Mantém as consultas restritas a áreas de bairro.
+      limparApoio(); // Remove os pontos fora do nível detalhado.
+      estadoApoio.textContent = 'Aproxime o mapa para ver pontos de apoio.'; // Orienta o próximo passo.
+      return;
+    }
+    const limites = mapa.getBounds(); // Lê a região exibida na tela.
+    const caixa = [limites.getSouth(), limites.getWest(), limites.getNorth(), limites.getEast()]; // Guarda os limites da área consultada.
+    if (caixa[1] < -180 || caixa[3] > 180 || caixa[2] - caixa[0] > .15 || caixa[3] - caixa[1] > .15) { // Evita consultas muito amplas ou que cruzam o meridiano.
+      limparApoio(); // Remove pontos da área anterior.
+      estadoApoio.textContent = 'Aproxime o mapa para consultar uma área menor.'; // Mantém o aviso separado dos alertas.
+      return;
+    }
+    const chave = caixa.map(valor => valor.toFixed(3)).join(','); // Reaproveita resultados em deslocamentos pequenos.
+    if (ultimoApoio?.chave === chave && Date.now() - ultimoApoio.horario < 300000) return; // Preserva o resultado por cinco minutos na mesma área.
+    const controlador = new AbortController(); // Associa a consulta ao recorte da tela atual.
+    consultaApoio = controlador; // Permite interromper a requisição mais adiante.
+    estadoApoio.textContent = 'Buscando pontos de apoio…'; // Informa que os dados estão sendo consultados.
+    const limiteTempo = setTimeout(() => controlador.abort(), 12000); // Limita o tempo de espera da camada.
+    try {
+      const [sul, oeste, norte, leste] = caixa; // Separa os limites para o geocodificador.
+      const centro = [(oeste + leste) / 2, (sul + norte) / 2]; // Prioriza serviços no centro da área visível.
+      const buscas = await Promise.allSettled(tiposApoio.map(async ([termo, tipo]) => { // Consulta os serviços sem depender de uma única categoria.
+        const lugares = await buscarSugestoesNoMapa(termo, centro, { limites: [oeste, sul, leste, norte], limite: 8, tipos: 'poi', signal: controlador.signal }); // Usa a busca de locais já integrada.
+        return lugares.map(lugar => ({ ...lugar, tipo })); // Preserva a categoria da consulta.
+      }));
+      if (consultaApoio !== controlador || !apoioVisivel) return; // Ignora respostas de áreas antigas.
+      if (buscas.every(busca => busca.status === 'rejected')) throw new Error('Busca de apoio indisponível'); // Distingue erro de área vazia.
+      limparApoio(); // Substitui os pontos da área anterior.
+      const exibidos = new Set(); // Evita repetir o mesmo local em categorias diferentes.
+      for (const { center, text, place_name, id, tipo } of buscas.flatMap(busca => busca.value || [])) { // Monta os resultados válidos.
+        const [lon, lat] = center; // Lê a posição do serviço.
+        const nome = text || place_name || tipo; // Usa o nome cadastrado quando disponível.
+        const chaveLocal = id || nome + ':' + center.join(','); // Identifica o ponto no resultado.
+        if (exibidos.has(chaveLocal) || !Number.isFinite(lat) || !Number.isFinite(lon) || lon < oeste || lon > leste || lat < sul || lat > norte) continue; // Mantém só os serviços dentro do recorte.
+        exibidos.add(chaveLocal); // Evita adicionar o mesmo marcador novamente.
+        const pin = document.createElement('button'); // Permite abrir o ponto por mouse, toque ou teclado.
+        pin.type = 'button'; // Mantém o marcador independente de formulários.
+        pin.className = 'mapa2-pin'; // Reusa o desenho dos outros pontos do Mapa.
+        pin.dataset.tipo = 'apoio'; // Aplica a cor verde.
+        pin.setAttribute('aria-label', nome + ' — ' + tipo); // Anuncia o serviço associado ao ponto.
+        const imagem = document.createElement('img'); // Cria o ícone interno.
+        imagem.alt = ''; // O botão já identifica o ponto.
+        imagem.src = iconeApoio; // Mostra o escudo do mapa.
+        pin.append(imagem); // Encaixa o ícone do ponto.
+        const detalhes = document.createElement('div'); // Agrupa as informações do popup.
+        const titulo = document.createElement('strong'); // Destaca o nome do estabelecimento.
+        titulo.textContent = nome; // Renderiza o valor cadastrado como texto.
+        const fonte = document.createElement('p'); // Mostra a categoria do ponto de apoio.
+        fonte.textContent = tipo; // Mantém o popup compacto.
+        detalhes.append(titulo, fonte); // Monta o popup sem HTML externo.
+        marcadoresApoio.push(new maplibregl.Marker({ element: pin, anchor: 'bottom' }).setLngLat([lon, lat]) // Alinha a ponta do pin à coordenada.
+          .setPopup(new maplibregl.Popup({ maxWidth: '240px' }).setDOMContent(detalhes)).addTo(mapa)); // Abre os dados do local ao tocar no ponto.
+      }
+      ultimoApoio = { chave, horario: Date.now() }; // Reaproveita somente uma consulta concluída.
+      estadoApoio.textContent = marcadoresApoio.length ? 'Fonte: MapTiler · resultados da área visível.' : 'Nenhum ponto de apoio cadastrado nesta área.'; // Mostra fonte ou resultado vazio.
+    } catch {
+      if (consultaApoio === controlador && apoioVisivel) estadoApoio.textContent = 'Pontos de apoio indisponíveis. Mova o mapa para tentar novamente.'; // Explica a falha sem mexer nas outras camadas.
+    } finally {
+      clearTimeout(limiteTempo); // Libera o temporizador da requisição.
+      if (consultaApoio === controlador) consultaApoio = undefined; // Limpa apenas a requisição atual.
+    }
+  }
+
+  function agendarApoio() { // Atualiza quando a pessoa muda o recorte do mapa.
+    clearTimeout(esperaApoio); // Agrupa movimentos próximos.
+    consultaApoio?.abort(); // Cancela a busca fora da área atual.
+    consultaApoio = undefined; // Invalida respostas antigas.
+    if (apoioVisivel) esperaApoio = setTimeout(carregarApoio, 500); // Dá tempo para a câmera estabilizar.
+  }
+
   // Camadas e compartilhamento: sincroniza os botões com o que aparece no mapa.
   function definirCamada(tipo, visivel) {
     if (!mapa) return;
@@ -1355,14 +1470,13 @@ document.getElementById('mapa2-voltar')?.addEventListener('click', evento => { /
       document.getElementById('mapa2-ocorrencias').open = visivel;
     } else if (tipo === 'noticias') {
       noticiasLocais?.definirCamada(visivel);
+    } else if (tipo === 'apoio') {
+      apoioVisivel = visivel; // Sincroniza a camada automática.
+      agendarApoio(); // Consulta ou cancela a busca conforme a opção.
+      if (!visivel) { limparApoio(); estadoApoio.textContent = ''; } // Limpa o mapa ao desligar.
     } else if (tipo === 'clima') {
       climaMapa?.definirVisivel(visivel);
     } else if (tipo === 'alertas' || tipo === 'transito') {
-      pontos.filter(ponto => ponto.tipo === tipo || (tipo === 'alertas' && ponto.tipo === 'apoio')).forEach(ponto => {
-        ponto.marcador.getElement().hidden = !visivel;
-        const popup = ponto.marcador.getPopup();
-        if (!visivel && popup.isOpen()) ponto.marcador.togglePopup();
-      });
       alertasLocais?.definirCamada(tipo, visivel);
     }
   }
@@ -1854,6 +1968,11 @@ document.getElementById('mapa2-voltar')?.addEventListener('click', evento => { /
   document.querySelectorAll('[data-camada]').forEach(opcao => {
     opcao.addEventListener('change', () => definirCamada(opcao.dataset.camada, opcao.checked));
   });
+  if (mapa && estadoApoio) { // Inicializa a camada nas páginas que têm o controle.
+    mapa.on('moveend', agendarApoio); // Consulta depois que a câmera para.
+    document.addEventListener('visibilitychange', agendarApoio); // Atualiza ao voltar para a aba.
+    definirCamada('apoio', document.querySelector('[data-camada="apoio"]').checked); // Respeita o estado inicial da opção.
+  }
   mapa?.on('click', ({ lngLat }) => {
     if (alertasLocais?.selecionar(lngLat)) return;
     if (noticiasLocais?.selecionar(lngLat)) return;
@@ -1902,12 +2021,6 @@ document.getElementById('mapa2-voltar')?.addEventListener('click', evento => { /
       definirCamada(botao.dataset.tipo === 'transito' ? 'transito' : 'alertas', true);
       alertasLocais?.abrir(botao.dataset.alertaLocal);
       return;
-    }
-    const exemplo = evento.target.closest('[data-ponto]');
-    if (exemplo) {
-      const indice = Number(exemplo.dataset.ponto);
-      definirCamada(pontos[indice]?.tipo === 'transito' ? 'transito' : 'alertas', true);
-      abrirPonto(indice);
     }
   });
   feedNoticiasLocais.addEventListener('click', evento => {
@@ -2319,7 +2432,7 @@ document.getElementById('mapa2-voltar')?.addEventListener('click', evento => { /
       if (!regiao) return;
 
       regiaoSelecionada = regiao.id;
-      regiaoAtual.textContent = regiaoMapa.textContent = regiao.nome;
+      regiaoAtual.textContent = regiao.nome;
       mapa.flyTo({ center: regiao.centro, zoom: regiao.zoom });
       estadoRegiao.textContent = `Município “${regiao.nome}” adicionado e centralizado no mapa.`;
     } catch (erro) {
@@ -2387,7 +2500,7 @@ document.getElementById('mapa2-voltar')?.addEventListener('click', evento => { /
         localStorage.setItem(chaveRegioes, JSON.stringify(novasRegioes));
         if (regiaoSelecionada === remover.dataset.regiaoRemover) {
           regiaoSelecionada = undefined;
-          regiaoAtual.textContent = regiaoMapa.textContent = 'Nenhuma região';
+          regiaoAtual.textContent = 'Nenhuma região';
         }
         regioesSalvas = novasRegioes;
         atualizarListaRegioes();
@@ -2405,7 +2518,7 @@ document.getElementById('mapa2-voltar')?.addEventListener('click', evento => { /
       return;
     }
     regiaoSelecionada = regiao.id;
-    regiaoAtual.textContent = regiaoMapa.textContent = regiao.nome;
+    regiaoAtual.textContent = regiao.nome;
     mapa.flyTo({ center: regiao.centro, zoom: regiao.zoom });
     dialogoRegioes.close();
     avisar(`Mapa centralizado em ${regiao.nome}.`);
@@ -2453,7 +2566,12 @@ document.getElementById('mapa2-voltar')?.addEventListener('click', evento => { /
     'girar-direita'() { if (mapa) { seguirDirecao = false; mapa.rotateTo(mapa.getBearing() + 25, { duration: 0 }); } },
     'marcar-partida'() { marcarNoMapa(campoPartida); },
     'marcar-destino'() { marcarNoMapa(campoDestino); },
-    apoio() { if (mapa) abrirPonto(3); else avisar('O mapa interativo está indisponível.'); },
+    apoio() { // Abre a camada de pontos cadastrados na região visível.
+      if (!mapa) { avisar('O mapa interativo está indisponível.'); return; } // Trata ausência do mapa.
+      if (mapa.getZoom() < 14) mapa.easeTo({ zoom: 15 }); // Aproxima para exibir serviços.
+      definirCamada('apoio', true); // Liga os pontos de apoio.
+      avisar('Pontos de apoio ativados.'); // Confirma a ação.
+    },
     reportar() {
       if (!noticiasLocais) { avisar('O mapa interativo está indisponível.'); return; }
       if (campoParaMarcar) cancelarMarcacao();

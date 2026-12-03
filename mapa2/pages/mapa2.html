@@ -12,7 +12,7 @@
     href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap"
   >
   <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@3.6.2/dist/maplibre-gl.css">
-  <link rel="stylesheet" href="../css/mapa2-app.css?v=17">
+  <link rel="stylesheet" href="../css/mapa2-app.css?v=18">
 
   <!-- Carregue o MapLibre e os módulos antes do controlador principal, que usa suas funções globais. -->
   <script src="https://unpkg.com/maplibre-gl@3.6.2/dist/maplibre-gl.js" defer></script>
@@ -33,7 +33,7 @@
   <!-- O controlador deve ser o último script para encontrar os módulos anteriores já carregados. -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.89.0/dist/umd/supabase.js" defer></script>
   <script src="../../js/header-conta.js" defer></script> <!-- Sincroniza a sessão deste cabeçalho. -->
-  <script src="../js/mapa2-app.js?v=11" defer></script>
+  <script src="../js/mapa2-app.js?v=19" defer></script>
 
   <!-- EmailJS usa chave pública; os modelos devem manter To Email e Reply To fixos. -->
   <meta
@@ -272,7 +272,7 @@
         </button>
       </div>
       <p class="mapa2-exemplo" id="mapa2-feed-status">
-        Exemplos e relatos locais; trânsito sem atualização ao vivo
+        Avisos oficiais e relatos locais
       </p>
       <div
         class="mapa2-lista"
@@ -280,6 +280,14 @@
         role="tabpanel"
         aria-labelledby="mapa2-aba-alertas"
       >
+        <section class="mapa2-avisos-oficiais" aria-label="Avisos oficiais">
+          <h3>Falta de luz no município</h3>
+          <p id="mapa2-aviso-energia" aria-live="polite">Use sua localização para consultar.</p>
+          <a href="https://www.enel.com.br/pt-saopaulo/Informativos/ocorrencias-de-falta-de-luz.html" target="_blank" rel="noopener">Consultar boletim da Enel</a>
+          <h3>Obras próximas</h3>
+          <div id="mapa2-obras-proximas" class="mapa2-lista">Use sua localização para buscar obras em até 5 km.</div>
+          <a href="https://download.geosampa.prefeitura.sp.gov.br/" target="_blank" rel="noopener">Consultar obras da capital</a>
+        </section>
         <div id="mapa2-noticias-proximas" class="mapa2-lista" aria-label="Notícias próximas"></div> <!-- Recebe até quatro notícias da região. -->
       </div>
       <div
@@ -370,17 +378,7 @@
           <button type="button" data-acao="marcar-partida">Marcar partida no mapa</button>
           <button type="button" data-acao="marcar-destino">Marcar destino no mapa</button>
         </div>
-        <div class="mapa2-rota-opcoes">
-          <label>
-            <img src="../../assets/configuracoes_de_usuario/icones/svg/escudo.svg" alt="">
-            <select name="preferencia" aria-label="Opção de rota">
-              <option value="zonas">Menor risco estimado (histórico)</option>
-              <option value="iluminacao">Mais iluminada</option>
-              <option value="padrao">Sugerida</option>
-              <option value="curta">Mais curta</option>
-            </select>
-          </label>
-        </div>
+        <input type="hidden" name="preferencia" value="zonas"> <!-- Mantém o critério padrão de risco histórico. -->
         <fieldset class="mapa2-transportes">
           <legend>Meio de transporte</legend>
           <label>
@@ -541,13 +539,6 @@
         <button type="button" data-acao="afastar" aria-label="Afastar">−</button>
       </div>
     </div>
-    <div class="mapa2-local">
-      <img src="../../assets/configuracoes_de_usuario/icones/svg/cidade.svg" alt="">
-      <span>
-        <strong id="mapa2-local-regiao">Nenhuma região</strong>
-        <small>Região do mapa</small>
-      </span>
-    </div>
     <div class="mapa2-temas" id="mapa2-temas" hidden>
       <section class="mapa2-camadas-opcoes" aria-label="Camadas visíveis">
         <label><input type="checkbox" data-camada="rotas" checked> Trajeto no mapa</label>
@@ -563,6 +554,8 @@
           <input type="checkbox" data-camada="noticias" checked>
           Notícias locais no mapa
         </label>
+        <label><input type="checkbox" data-camada="apoio" checked> Pontos de apoio</label> <!-- Exibe serviços cadastrados na área visível. -->
+        <p id="mapa2-apoio-status" role="status"></p> <!-- Informa a fonte e o estado da camada. -->
         <label>
           <input type="checkbox" data-camada="clima">
           Clima na área visível

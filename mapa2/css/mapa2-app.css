@@ -2014,3 +2014,10 @@ body.mapa2-app .mapa2-nome-conta {
     padding-inline: 8px;
   }
 }
+
+/* Destaca o aviso municipal sem ocupar espaço sobre o mapa. */
+.mapa2-avisos-oficiais { display: grid; gap: .35rem; padding: .65rem; border-radius: .65rem; background: #eef4ff; color: #102d51; font-size: .8rem; }
+.mapa2-avisos-oficiais h3 { margin: .25rem 0 0; font-size: .875rem; }
+.mapa2-avisos-oficiais p { margin: 0; }
+.mapa2-avisos-oficiais .mapa2-aviso-ativo { padding: .45rem; border-inline-start: 3px solid #b85e09; border-radius: .25rem; background: #fff1d6; }
+.mapa2-avisos-oficiais a { width: fit-content; color: #074aab; }

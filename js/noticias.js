@@ -60,6 +60,10 @@
   //  - passou o mouse (ou Tab) em um link -> o traço vai para ele
   //  - tirou o mouse do menu              -> o traço volta para o link "atual"
   //  - clicou em uma seção (#mapa etc.)   -> esse link passa a ser o "atual"
+  const menuMobile = document.querySelector('.header > .menu-mobile'); // Usa o painel compacto de Notícias.
+  menuMobile?.querySelector('a[href="#contato"]').addEventListener('click', () => { // Fecha ao navegar dentro da página.
+    menuMobile.open = false;
+  });
   const nav = document.querySelector('.nav');
   if (nav) {
     const navLinks = nav.querySelectorAll('a');
@@ -128,7 +132,7 @@
 /* Mostra a foto da sessão atual no botão Minha conta. */
 const clienteNoticias = window.clienteCabecalho; // Reusa a sessão do cabeçalho no feed.
 
-/* Manchetes de hoje, consultadas no RSS da Agência Brasil. */
+/* Manchetes recentes, consultadas no RSS da Agência Brasil. */
 (function () { // Isola as variáveis do feed das outras seções da página.
   const fonte = 'https://agenciabrasil.ebc.com.br/rss/ultimasnoticias/feed.xml'; // Publica as notícias com a data de origem.
   const fuso = 'America/Sao_Paulo'; // Define o dia e a hora de Brasília.
@@ -187,23 +191,30 @@ const clienteNoticias = window.clienteCabecalho; // Reusa a sessão do cabeçalh
 
   destaque.querySelector('img').addEventListener('error', ocultarFotoComErro); // Protege o destaque contra imagens quebradas.
 
-  function renderizar() { // Mostra só as matérias publicadas hoje no fuso escolhido.
+  function rotuloPublicacao(data, hoje) { // Mostra a data real de cada matéria.
+    const quando = dia.format(data) === hoje ? 'Hoje' : data.toLocaleDateString('pt-BR', { timeZone: fuso, day: '2-digit', month: '2-digit' });
+    return 'Agência Brasil · ' + quando + ', ' + hora.format(data);
+  }
+
+  function renderizar() { // Prioriza as matérias de hoje e completa com as recentes.
     let cidade = ''; // Permite que visitantes usem o feed nacional sem cadastro.
     try { cidade = localStorage.getItem('conexao-segura:cidade')?.trim() ?? ''; } catch {} // Lê a preferência local, quando disponível.
     const hoje = dia.format(new Date()); // Calcula o dia atual antes de filtrar.
     const termosCidade = normalizar(cidade); // Prepara o nome da cidade para comparação.
-    const resultados = noticias.filter(item => dia.format(item.data) === hoje // Descarta publicações de outros dias.
+    const limite = Date.now() - 72 * 60 * 60 * 1000; // Preenche a lista com matérias de até três dias.
+    const resultados = noticias.filter(item => item.data.getTime() >= limite // Mantém as mais recentes primeiro.
       && (regiao === 'brasil' || (termosCidade && (' ' + item.texto.replace(/[^a-z0-9]+/g, ' ') + ' ').includes(' ' + termosCidade.replace(/[^a-z0-9]+/g, ' ') + ' '))) // Só mostra matérias que mencionam a cidade no filtro local.
       && (categoria === 'todos' || categorias[categoria]?.test(item.texto))).slice(0, 4); // Seleciona no máximo quatro matérias da categoria.
     const [principal, ...restantes] = resultados; // Separa a manchete e a coluna de apoio.
     secao.style.display = principal ? '' : 'none'; // Só ocupa espaço quando há notícias para mostrar.
     destaque.style.display = principal ? '' : 'none'; // Mantém o destaque fechado sem resultado.
+    laterais.hidden = !restantes.length; // Libera a coluna quando o recorte tem somente uma manchete.
     laterais.replaceChildren(); // Remove cards da seleção anterior.
     if (principal) { // Atualiza o destaque somente quando existe uma matéria.
       const link = destaque.querySelector('h1 a'); // Seleciona o link de título.
       link.href = principal.link; // Abre a notícia original.
       link.textContent = principal.titulo; // Coloca o título como texto seguro.
-      destaque.querySelector('.hero-tag').textContent = 'Agência Brasil · Hoje, ' + hora.format(principal.data); // Mostra o horário da publicação.
+      destaque.querySelector('.hero-tag').textContent = rotuloPublicacao(principal.data, hoje); // Mostra o horário da publicação.
       definirFoto(destaque.querySelector('img'), principal.foto); // Usa a capa quando disponível.
     } // Encerra a atualização do destaque.
     for (const noticia of restantes) { // Monta um card para cada matéria adicional.
@@ -220,7 +231,7 @@ const clienteNoticias = window.clienteCabecalho; // Reusa a sessão do cabeçalh
       const corpo = document.createElement('div'); // Agrupa fonte, horário e título.
       const fonteHorario = document.createElement('span'); // Reserva a etiqueta da fonte.
       fonteHorario.className = 'tag'; // Reusa o estilo das etiquetas.
-      fonteHorario.textContent = 'Agência Brasil · Hoje, ' + hora.format(noticia.data); // Indica quando a notícia foi publicada.
+      fonteHorario.textContent = rotuloPublicacao(noticia.data, hoje); // Indica quando a notícia foi publicada.
       const titulo = document.createElement('p'); // Reserva espaço para a manchete.
       titulo.textContent = noticia.titulo; // Insere o texto do RSS.
       corpo.append(fonteHorario, titulo); // Monta o texto do card.
@@ -228,9 +239,9 @@ const clienteNoticias = window.clienteCabecalho; // Reusa a sessão do cabeçalh
       laterais.append(card); // Exibe a matéria na coluna lateral.
     } // Encerra a montagem dos cards.
     if (regiao === 'local' && !cidade) status.textContent = 'Salve sua cidade em Minha conta para usar Minha região.'; // Explica o requisito do filtro.
-    else if (falhou && !principal) status.textContent = 'Não foi possível atualizar as notícias de hoje. Tente novamente em instantes.'; // Explica quando a fonte não respondeu.
-    else if (!atualizado) status.textContent = 'Buscando notícias de hoje…'; // Mostra que a primeira consulta ainda não terminou.
-    else if (!principal) status.textContent = regiao === 'local' ? 'Nenhuma matéria de hoje encontrada para ' + cidade + ' neste recorte.' : 'Nenhuma matéria de hoje neste recorte.'; // Explica a ausência de resultados.
+    else if (falhou && !principal) status.textContent = 'Não foi possível atualizar as notícias recentes. Tente novamente em instantes.'; // Explica quando a fonte não respondeu.
+    else if (!atualizado) status.textContent = 'Buscando notícias recentes…'; // Mostra que a primeira consulta ainda não terminou.
+    else if (!principal) status.textContent = regiao === 'local' ? 'Nenhuma matéria recente encontrada para ' + cidade + ' neste recorte.' : 'Nenhuma matéria recente neste recorte.'; // Explica a ausência de resultados.
     else status.textContent = (regiao === 'local' ? cidade : 'Brasil') + ' · Agência Brasil · ' + (falhou ? 'Última consulta bem-sucedida às ' : 'Atualizado às ') + hora.format(atualizado); // Informa fonte e horário da consulta.
   } // Encerra a atualização da interface.
 
@@ -612,3 +623,29 @@ const clienteNoticias = window.clienteCabecalho; // Reusa a sessão do cabeçalh
   }); // Inicia depois de conferir a conta.
   setInterval(atualizar, 15_000); // Busca publicações e comentários de outras contas a cada 15 segundos.
 })(); // Encerra a comunidade compartilhada.
+
+/* Exibe setas quando a fileira de filtros excede o espaço disponível. */
+for (const faixa of document.querySelectorAll('.filtros-carrossel')) {
+  const trilha = faixa.querySelector('.filters'); // Mantém intactos os eventos dos filtros.
+  const controles = faixa.querySelector('.filtros-carrossel-controles');
+  const [anterior, proximo] = controles.querySelectorAll('button');
+
+  function atualizarControles() {
+    const larguraConteudo = trilha.lastElementChild.offsetLeft + trilha.lastElementChild.offsetWidth + 4; // Mede até o último filtro.
+    controles.hidden = larguraConteudo <= faixa.clientWidth + 1;
+    anterior.disabled = trilha.scrollLeft < 1;
+    proximo.disabled = trilha.scrollLeft + trilha.clientWidth >= trilha.scrollWidth - 1;
+  }
+
+  function moverTrilha(direcao) {
+    const comportamento = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+    trilha.scrollBy({ left: direcao * trilha.clientWidth * .75, behavior: comportamento }); // Avança sem perder o contexto.
+  }
+
+  anterior.addEventListener('click', () => moverTrilha(-1));
+  proximo.addEventListener('click', () => moverTrilha(1));
+  trilha.addEventListener('scroll', atualizarControles, { passive: true });
+  const observador = new ResizeObserver(atualizarControles); // Recalcula após resize e carregamento das fontes.
+  observador.observe(faixa);
+  observador.observe(trilha.lastElementChild);
+}
