@@ -143,9 +143,9 @@ whatsapp.addEventListener("input", function () { // Executa sempre que a pessoa 
     salvarWhatsapp(whatsappDigitado) // Passa o valor lido para a função que salva no navegador.
 }) // Encerra a função e o evento deste controle.
 
-/* Cidade: atualizando somente o nome da cidade no cabeçalho. */
+/* Cidade: atualiza o nome da cidade no cabeçalho. */
 const cidade = document.querySelector("#cidade") // Pega o controle do HTML onde a pessoa informa a cidade.
-const cidadeNoPerfil = document.querySelector("#cidade-no-perfil") // Pega só o nome da cidade no cabeçalho; o texto UF fica separado no HTML.
+const cidadeNoPerfil = document.querySelector("#cidade-no-perfil") // Pega o nome da cidade no cabeçalho.
 
 function salvarCidade(valor) { // Recebe a cidade que vamos guardar.
     localStorage.setItem("conexao-segura:cidade", valor) // Guarda a cidade em uma chave própria do navegador.
@@ -165,13 +165,33 @@ function atualizarCidade(cidade) { // Recebe o nome da cidade para mostrar no ca
 
 const cidadeSalva = carregarCidade() // Busca a cidade assim que a página abre.
 cidade.value = cidadeSalva // Devolve o valor salvo ao mesmo controle do formulário.
-atualizarCidade(cidadeSalva) // Mostra a cidade salva no cabeçalho e mantém UF como está no HTML.
+atualizarCidade(cidadeSalva) // Mostra a cidade salva no cabeçalho.
 
 cidade.addEventListener("input", function () { // Executa sempre que a pessoa digita ou apaga algo neste campo.
     const cidadeDigitada = cidade.value.trim() // Lê o valor do campo e remove espaços do começo e do final.
     atualizarCidade(cidadeDigitada) // Atualiza imediatamente só o nome da cidade no cabeçalho.
     salvarCidade(cidadeDigitada) // Passa o valor lido para a função que salva no navegador.
 }) // Encerra a função e o evento deste controle.
+
+/* Estado: permite editar, guardar e mostrar a UF junto da cidade. */
+const uf = document.querySelector("#uf")
+const ufNoPerfil = document.querySelector("#uf-no-perfil")
+
+function salvarUf(valor) {
+    localStorage.setItem("conexao-segura:uf", valor)
+}
+
+function atualizarUf(valor) {
+    ufNoPerfil.textContent = valor || "UF"
+}
+
+uf.value = localStorage.getItem("conexao-segura:uf") || ""
+atualizarUf(uf.value)
+
+uf.addEventListener("change", function () {
+    atualizarUf(uf.value)
+    salvarUf(uf.value)
+})
 
 /* Bairro. */
 const bairro = document.querySelector("#bairro") // Pega o controle do HTML onde a pessoa informa o bairro.
@@ -405,6 +425,7 @@ function salvarCamposLocais() {
     salvarTelefone(telefone.value.trim()) // Guarda o telefone que está no controle agora.
     salvarWhatsapp(whatsapp.value.trim()) // Guarda o número do WhatsApp que está no controle agora.
     salvarCidade(cidadeDigitada) // Guarda a cidade que está no controle agora.
+    salvarUf(uf.value) // Guarda o estado escolhido no formulário.
     salvarBairro(bairro.value.trim()) // Guarda o bairro que está no controle agora.
     salvarContatoApoio(contatoApoio.value.trim()) // Guarda o nome do contato de apoio que está no controle agora.
     salvarTelefoneApoio(telefoneApoio.value.trim()) // Guarda o telefone de apoio que está no controle agora.
@@ -414,7 +435,8 @@ function salvarCamposLocais() {
     salvarCompartilharLocalizacao(compartilharLocalizacao.checked) // Guarda o estado da opção compartilhar localização durante trajetos.
     salvarNotificacoesComunidade(notificacoesComunidade.checked) // Guarda o estado da opção receber notificações da comunidade.
     atualizarSaudacao(nomeDigitado) // Mantém a saudação de acordo com o nome que acabou de ser salvo.
-    atualizarCidade(cidadeDigitada) // Mantém o cabeçalho de acordo com a cidade salva, sem modificar UF.
+    atualizarCidade(cidadeDigitada) // Mantém o cabeçalho de acordo com a cidade salva.
+    atualizarUf(uf.value) // Mantém a UF do cabeçalho de acordo com o estado salvo.
 }
 
 

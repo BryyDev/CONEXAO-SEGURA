@@ -416,3 +416,23 @@ footer {
         gap: 0.625rem 1rem;
     }
 }
+
+/* Em janelas grandes, mantém o rodapé no fim da tela quando sobra altura. */
+@media (min-width: 90rem) {
+    body {
+        min-height: 100vh;
+        min-height: 100dvh;
+        display: flex;
+        flex-direction: column;
+    }
+
+    main {
+        flex: 1 0 auto;
+    }
+
+    .header,
+    .wave,
+    footer {
+        flex-shrink: 0;
+    }
+}

@@ -127,7 +127,7 @@ a:focus-visible { outline: 3px solid #edb551; outline-offset: 4px; } /* Aplica o
 .sobre-cultura .sobre-cartao { background: var(--sobre-fundo); border-radius: 12px; box-shadow: none; } /* Define o fundo deste bloco. */
 .sobre-equipe-intro { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: end; gap: 44px; } /* Define a disposição dos elementos. */
 .sobre-equipe-intro > p { max-width: 540px; } /* Aplica os estilos a este seletor. */
-.sobre-equipe { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; } /* Define as colunas da grade. */
+.sobre-equipe { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; } /* Define as colunas da grade. */
 .sobre-integrante { overflow: hidden; border: 1px solid var(--sobre-borda); border-radius: 20px; background: white; box-shadow: var(--sobre-sombra); } /* Aplica os estilos a este seletor. */
 .sobre-retrato { display: grid; place-items: center; min-height: 160px; background: var(--sobre-azul); } /* Define a disposição dos elementos. */
 .sobre-retrato img { width: 88px; height: 88px; border-radius: 50%; object-fit: cover; } /* Aplica os estilos a este seletor. */

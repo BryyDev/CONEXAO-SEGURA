@@ -61,8 +61,10 @@
   //  - tirou o mouse do menu              -> o traço volta para o link "atual"
   //  - clicou em uma seção (#mapa etc.)   -> esse link passa a ser o "atual"
   const menuMobile = document.querySelector('.header > .menu-mobile'); // Usa o painel compacto de Notícias.
-  menuMobile?.querySelector('a[href="#contato"]').addEventListener('click', () => { // Fecha ao navegar dentro da página.
-    menuMobile.open = false;
+  menuMobile?.querySelectorAll('a').forEach(link => {
+    link.addEventListener('click', () => { // Fecha o menu ao abrir o destino escolhido.
+      menuMobile.open = false;
+    });
   });
   const nav = document.querySelector('.nav');
   if (nav) {
@@ -448,6 +450,81 @@ const clienteNoticias = window.clienteCabecalho; // Reusa a sessão do cabeçalh
     } catch { statusAcoes.textContent = 'Não foi possível guardar esta ação no navegador.'; } // Informa falhas de armazenamento.
   }); // Encerra a configuração da barra.
 
+  const excluirPost = document.createElement('button');
+  excluirPost.type = 'button';
+  excluirPost.textContent = 'Excluir post';
+  excluirPost.hidden = true;
+  excluirPost.id = 'comunidade-excluir-post';
+  excluirPost.setAttribute('aria-label', 'Excluir post');
+  excluirPost.title = 'Excluir post';
+  excluirPost.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7M14 10v7"/></svg>';
+  post.querySelector('[data-post-acao="salvar"]').after(excluirPost);
+  let autorParaExcluir;
+  let revisaoAutoria = 0;
+
+  async function conferirAutoria(item) {
+    const revisao = ++revisaoAutoria;
+    excluirPost.hidden = exemplos.some(exemplo => exemplo.id === item.id);
+    excluirPost.disabled = true;
+    excluirPost.title = 'Verificando se este post é seu…';
+    autorParaExcluir = undefined;
+    if (excluirPost.hidden) return;
+    const atual = () => revisao === revisaoAutoria && aberto === item.id && post.open;
+    try {
+      if (!clienteNoticias) throw Error('A conexão com a conta não carregou.');
+      const { data: auth, error } = await clienteNoticias.auth.getUser();
+      if (!atual()) return;
+      if (error || !auth?.user) throw Error('Entre na conta que publicou este post para excluí-lo.');
+      for (let pagina = 0; pagina <= 1000; pagina++) {
+        const { data, error } = await clienteNoticias.rpc('minhas_publicacoes', { pagina });
+        if (!atual()) return;
+        if (error) {
+          console.error('Erro na verificação de autoria:', error);
+          throw Error('Não foi possível confirmar a autoria. Abra Minha conta → Meus posts e tente atualizar a lista.');
+        }
+        if ((data || []).some(proprio => proprio.id === item.id)) {
+          autorParaExcluir = auth.user.id;
+          excluirPost.disabled = false;
+          excluirPost.title = 'Excluir post';
+          return;
+        }
+        if (!data || data.length < 24) {
+          excluirPost.title = 'Este post foi publicado por outra conta. Só o autor pode excluí-lo.';
+          statusAcoes.textContent = 'A conta conectada não é a autora deste post. Mesmo nome não significa a mesma conta.';
+          return;
+        }
+      }
+      throw Error('Não foi possível confirmar este post. Use Minha conta → Meus posts.');
+    } catch (erro) {
+      if (!atual()) return;
+      excluirPost.title = erro.message;
+      statusAcoes.textContent = erro.message;
+    }
+  }
+
+  excluirPost.addEventListener('click', async () => {
+    const id = aberto;
+    const autor = autorParaExcluir;
+    if (!id || !autor || excluirPost.disabled || !window.confirm('Excluir este post e seus comentários definitivamente?')) return;
+    excluirPost.disabled = true;
+    const retorno = pegar('comunidade-post-status');
+    retorno.textContent = 'Excluindo post…';
+    try {
+      const { data: auth } = await clienteNoticias.auth.getUser();
+      if (auth?.user?.id !== autor) throw Error('A conta mudou.');
+      const { data, error } = await clienteNoticias.rpc('excluir_minha_publicacao', { publicacao: id });
+      if (error || data !== id) throw error || Error('Exclusão não autorizada.');
+      revisaoAutoria++;
+      if (aberto === id) { post.close(); aberto = undefined; publicacaoAtual = undefined; revisaoConversa++; }
+      assinaturaFeed = '';
+      await carregarFeed();
+      aviso.textContent = 'Post excluído.';
+    } catch {
+      retorno.textContent = 'Não foi possível excluir. Atualize a página e tente novamente.';
+    } finally { excluirPost.disabled = false; }
+  });
+  post.addEventListener('close', () => { revisaoAutoria++; excluirPost.hidden = true; autorParaExcluir = undefined; });
+
   async function abrirPublicacao(item) { // Abre o post correspondente ao card selecionado.
     prepararAcoes(item); // Sincroniza os controles com a publicação aberta.
     aberto = item.id; // Define o destino dos comentários.
@@ -472,6 +549,7 @@ const clienteNoticias = window.clienteCabecalho; // Reusa a sessão do cabeçalh
       } // Encerra a lista ilustrativa.
     } // Encerra a preparação do exemplo.
     post.showModal(); // Abre a janela da publicação.
+    void conferirAutoria(item);
     await carregarConversa(); // Busca as mensagens que outras contas já enviaram.
   } // Encerra a abertura do post.
 

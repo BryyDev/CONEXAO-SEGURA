@@ -2021,3 +2021,40 @@ body.mapa2-app .mapa2-nome-conta {
 .mapa2-avisos-oficiais p { margin: 0; }
 .mapa2-avisos-oficiais .mapa2-aviso-ativo { padding: .45rem; border-inline-start: 3px solid #b85e09; border-radius: .25rem; background: #fff1d6; }
 .mapa2-avisos-oficiais a { width: fit-content; color: #074aab; }
+
+/* Correção explícita da posição quando o navegador não fornece GPS preciso. */
+.mapa2-app .mapa2-ajustar-posicao {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  max-width: 100%;
+}
+.mapa2-app .mapa2-ajustar-posicao button {
+  min-height: 36px;
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  color: #0b57d0;
+  background: #f3f7ff;
+  font: inherit;
+  font-size: 12px;
+  white-space: normal;
+  text-align: left;
+}
+.mapa2-app .mapa2-ajustar-posicao [hidden] { display: none; }
+body.mapa2-app .mapa2-area .mapa2-posicao-manual {
+  background: #00856a;
+  border-radius: 4px;
+  box-shadow: 0 0 0 4px rgb(0 133 106 / 25%), 0 2px 8px rgb(0 0 0 / 40%);
+}
+
+body.mapa2-app .mapa2-area .mapa2-rota:has(.mapa2-rota-toggle[aria-expanded="false"]):has(.mapa2-ajustar-posicao) {
+  width: min(340px, calc(100% - var(--sidebar-width) - 28px));
+  gap: 8px;
+  padding: 10px;
+}
+@media (max-width: 56rem) {
+  body.mapa2-app .mapa2-area .mapa2-rota:has(.mapa2-rota-toggle[aria-expanded="false"]):has(.mapa2-ajustar-posicao) {
+    width: min(320px, calc(100% - 20px));
+  }
+}

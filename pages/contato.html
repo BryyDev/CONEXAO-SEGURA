@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Prepare suas dúvidas, sugestões e ideias para a equipe do Conexão Segura.">
+    <title>Contato | Conexão Segura</title>
+    <link rel="icon" href="../assets/Favicon.png" type="image/png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap">
+    <link rel="stylesheet" href="../css/cabecalho-interno.css">
+    <link rel="stylesheet" href="../css/contato.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.89.0/dist/umd/supabase.js" defer></script>
+    <script src="../js/header-conta.js" defer></script>
+    <script src="../js/contato.js" defer></script>
+</head>
+<body>
+    <a class="contato-pular" href="#conteudo">Pular para o conteúdo</a>
+    <header class="header">
+    <a href="../index.html" class="logo"><img src="../assets/index/logo.svg" width="124" height="67" alt="Conexão Segura"></a>
+    <nav class="nav" aria-label="Principal">
+      <a href="../index.html">Início</a>
+      <a href="./ferramentas.html">Ferramentas</a>
+      <a href="./noticias.html">Notícias</a>
+      <a href="./mapa2.html">Mapa</a>
+      <a href="./SobreNós.html">Sobre</a>
+      <a href="./contato.html" aria-current="page">Contato</a>
+    </nav>
+    <div class="botoesHeader">
+        <a class="icone-conta" href="minha-conta.html" aria-label="Minha conta">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none"
+                 stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
+                <circle cx="12" cy="8" r="3.25" />
+                <path d="M5 21v-1.5a7 7 0 0 1 14 0V21" />
+            </svg>
+        </a>
+        <a class="entrar" href="../pages/login.html" data-conta-acao="../pages/login.html">Entrar</a>
+    </div>
+    <details class="menu-mobile">
+      <summary aria-label="Menu de navegação">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <path d="M4 6h16M4 12h16M4 18h16"/>
+        </svg>
+      </summary>
+      <nav class="nav" aria-label="Principal">
+        <a href="../index.html">Início</a>
+        <a href="./ferramentas.html">Ferramentas</a>
+        <a href="./noticias.html">Notícias</a>
+        <a href="./mapa2.html">Mapa</a>
+        <a href="./SobreNós.html">Sobre</a>
+        <a href="./contato.html" aria-current="page">Contato</a>
+      </nav>
+    </details>
+  </header>
+    <main id="conteudo" tabindex="-1">
+        <section class="contato-hero" aria-labelledby="contato-titulo">
+            <div class="contato-limite">
+                <p class="contato-caminho"><a href="../index.html">Início</a> / Contato</p>
+                <p class="contato-etiqueta">Vamos conversar</p>
+                <h1 id="contato-titulo">Sua voz faz parte<br>do Conexão Segura.</h1>
+                <p class="contato-hero-descricao">Tem uma dúvida, uma sugestão ou uma ideia para o projeto? Este é o espaço para começar essa conversa.</p>
+            </div>
+        </section>
+
+        <section class="contato-principal" aria-labelledby="contato-equipe-titulo">
+            <div class="contato-limite contato-grade">
+                <div class="contato-apresentacao">
+                    <h2 id="contato-equipe-titulo">Uma conexão<br>que começa com você</h2>
+                    <p>O projeto cresce com a participação de quem acredita em comunidades mais informadas e conectadas.</p>
+                    <ul class="contato-canais">
+                        <li>
+                            <span class="contato-icone" aria-hidden="true"><img src="../assets/configuracoes_de_usuario/icones/svg/email.svg" alt="" width="24" height="24"></span>
+                            <div>
+                                <h3>Contato da equipe</h3>
+                                <a class="contato-email" id="contato-email-link" hidden></a>
+                                <p id="contato-email-pendente">O canal oficial de atendimento está em preparação. O endereço da equipe será disponibilizado aqui.</p>
+                            </div>
+                        </li>
+                        <li>
+                            <span class="contato-icone" aria-hidden="true"><img src="../assets/Elementos/sobre-users.svg" alt="" width="24" height="24"></span>
+                            <div><h3>Dúvidas e sugestões</h3><p>Conte o que você gostaria de saber e como podemos melhorar a experiência.</p></div>
+                        </li>
+                        <li>
+                            <span class="contato-icone" aria-hidden="true"><img src="../assets/Elementos/sobre-layout.svg" alt="" width="24" height="24"></span>
+                            <div><h3>Ideias e colaboração</h3><p>Compartilhe propostas e possibilidades de parceria com o projeto.</p></div>
+                        </li>
+                    </ul>
+                    <p class="contato-nota">Quer conhecer melhor nossa história e quem está por trás do projeto? Visite a página <a href="./SobreNós.html">Sobre nós</a>.</p>
+                </div>
+
+                <form class="contato-formulario" id="contato-formulario" method="post" data-email-equipe="" aria-labelledby="contato-formulario-titulo">
+                    <h2 id="contato-formulario-titulo">Prepare sua mensagem</h2>
+                    <p>Preencha os campos e copie o texto para compartilhar com a equipe.</p>
+                    <p class="contato-ajuda" id="contato-configuracao">O envio direto estará disponível quando o canal oficial de contato for definido.</p>
+                    <div class="contato-campos">
+                        <div class="contato-linha">
+                            <div class="contato-campo">
+                                <label for="contato-nome">Seu nome</label>
+                                <input id="contato-nome" name="nome" type="text" autocomplete="name" maxlength="100" required>
+                            </div>
+                            <div class="contato-campo">
+                                <label for="contato-email">Seu e-mail</label>
+                                <input id="contato-email" name="email" type="email" autocomplete="email" maxlength="254" required>
+                            </div>
+                        </div>
+                        <div class="contato-campo">
+                            <label for="contato-assunto">Sobre o que você quer falar?</label>
+                            <select id="contato-assunto" name="assunto" required>
+                                <option value="" disabled selected>Selecione um assunto</option>
+                                <option>Dúvida sobre o projeto</option>
+                                <option>Sugestão de melhoria</option>
+                                <option>Problema no site</option>
+                                <option>Parceria ou colaboração</option>
+                                <option>Outro assunto</option>
+                            </select>
+                        </div>
+                        <div class="contato-campo">
+                            <label for="contato-mensagem">Sua mensagem</label>
+                            <textarea id="contato-mensagem" name="mensagem" rows="6" minlength="10" maxlength="3000" aria-describedby="contato-mensagem-ajuda contato-contagem" required></textarea>
+                            <p class="contato-ajuda" id="contato-mensagem-ajuda">Descreva sua dúvida ou ideia com pelo menos 10 caracteres. Se encontrou um problema, informe em qual página ele aconteceu.</p>
+                            <output class="contato-contagem" id="contato-contagem" for="contato-mensagem">0/3000 caracteres</output>
+                        </div>
+                        <div class="contato-acoes">
+                            <button class="contato-botao" id="contato-copiar" type="submit">Copiar mensagem</button>
+                            <button class="contato-botao contato-botao-secundario" id="contato-abrir-email" type="button" hidden>Abrir no meu e-mail</button>
+                        </div>
+                        <p class="contato-status" id="contato-status" role="status" aria-live="polite" aria-atomic="true"></p>
+                    </div>
+                    <div class="contato-campo contato-previa" id="contato-previa" hidden>
+                        <label for="contato-texto-previa">Mensagem pronta para copiar</label>
+                        <textarea id="contato-texto-previa" rows="8" readonly></textarea>
+                    </div>
+                    <noscript><p class="contato-ajuda">Ative o JavaScript do navegador para preparar e copiar sua mensagem.</p></noscript>
+                </form>
+            </div>
+        </section>
+
+        <section class="contato-duvidas" id="duvidas" aria-labelledby="contato-duvidas-titulo">
+            <div class="contato-limite">
+                <h2 id="contato-duvidas-titulo">Antes de conversar, uma ajuda rápida</h2>
+                <p class="contato-duvidas-intro">Respostas para algumas dúvidas sobre o contato com o projeto.</p>
+                <div class="contato-perguntas">
+                    <details>
+                        <summary>O formulário já envia mensagens para a equipe?</summary>
+                        <p>A equipe ainda está definindo o canal oficial de atendimento. Por enquanto, o formulário organiza seus dados e copia a mensagem para você. Nenhuma mensagem é enviada por esta página.</p>
+                    </details>
+                    <details>
+                        <summary>Como posso relatar um problema no site?</summary>
+                        <p>Escolha o assunto “Problema no site”, informe a página em que isso aconteceu e descreva o que você estava tentando fazer. Esses detalhes ajudam a equipe a entender o problema.</p>
+                    </details>
+                    <details>
+                        <summary>Posso sugerir melhorias ou uma parceria?</summary>
+                        <p>Sim. Selecione “Sugestão de melhoria” ou “Parceria ou colaboração” e conte sua ideia. Para entender a proposta do Conexão Segura, conheça também a página <a href="./SobreNós.html">Sobre nós</a>.</p>
+                    </details>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="contato-rodape">
+        <div class="contato-limite">
+            <div class="contato-rodape-grade">
+                <div class="contato-rodape-marca">
+                    <a href="../index.html"><img src="../assets/index/logo.svg" alt="Conexão Segura" width="124" height="67" loading="lazy"></a>
+                    <p>Pessoas, informação e tecnologia para comunidades mais conectadas.</p>
+                </div>
+                <nav aria-label="Explorar">
+                    <h2>Explorar</h2>
+                    <ul>
+                        <li><a href="../index.html">Início</a></li>
+                        <li><a href="./ferramentas.html">Ferramentas</a></li>
+                        <li><a href="./noticias.html">Notícias</a></li>
+                        <li><a href="./mapa2.html">Mapa</a></li>
+                    </ul>
+                </nav>
+                <nav aria-label="Institucional">
+                    <h2>Institucional</h2>
+                    <ul>
+                        <li><a href="./SobreNós.html">Sobre nós</a></li>
+                        <li><a href="./contato.html" aria-current="page">Contato</a></li>
+                        <li><a href="#duvidas">Perguntas frequentes</a></li>
+                        <li><a href="./termos.html">Termos de uso</a></li>
+                    </ul>
+                </nav>
+            </div>
+            <div class="contato-rodape-base">
+                <p>© 2026 Conexão Segura. Todos os direitos reservados.</p>
+                <p>Desenvolvido por estudantes do Instituto PROA.</p>
+            </div>
+        </div>
+    </footer>
+</body>
+</html>

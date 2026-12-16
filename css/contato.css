@@ -1,0 +1,84 @@
+:root {
+    --contato-marinho: #0a2240;
+    --contato-azul: #0e3a6d;
+    --contato-texto: #44586b;
+    --contato-fundo: #f4f7fb;
+    --contato-borda: #c5d0de;
+    --contato-dourado: #ffcc72;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; color: var(--contato-marinho); background: white; font: 400 1rem/1.65 Poppins, Arial, sans-serif; }
+h1, h2, h3, p { margin: 0; }
+a { color: inherit; text-underline-offset: 0.2em; }
+button, input, select, textarea { font: inherit; }
+button { cursor: pointer; }
+img { display: block; max-width: 100%; }
+[hidden] { display: none !important; }
+:where(a, button, input, select, textarea, summary):focus-visible { outline: 3px solid #b7780a; outline-offset: 4px; }
+.contato-limite { width: min(100% - 2 * clamp(1.25rem, 6.95vw, 6.25rem), 77.5rem); margin-inline: auto; }
+.contato-pular { position: absolute; top: 0.75rem; left: 1rem; z-index: 10; padding: 0.75rem 1rem; border-radius: 0.5rem; background: white; transform: translateY(-180%); }
+.contato-pular:focus { transform: translateY(0); }
+
+.contato-hero { padding-block: clamp(2.5rem, 5vw, 4rem); color: white; background: var(--contato-marinho); }
+.contato-caminho { margin-bottom: 1.5rem; color: #d3e0ee; font-size: 0.875rem; }
+.contato-etiqueta { margin-bottom: 0.75rem; color: var(--contato-dourado); font-size: 0.875rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; }
+.contato-hero h1 { max-width: 48rem; font-size: clamp(2rem, 4.5vw, 3rem); line-height: 1.2; letter-spacing: -0.025em; }
+.contato-hero-descricao { max-width: 43rem; margin-top: 1rem; color: #d3e0ee; font-size: 1.0625rem; }
+.contato-principal { padding-block: clamp(2.5rem, 5vw, 4.5rem); background: var(--contato-fundo); }
+.contato-grade { display: grid; grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); align-items: start; gap: clamp(2rem, 5vw, 4.5rem); }
+.contato-apresentacao h2, .contato-formulario h2, .contato-duvidas h2 { font-size: clamp(1.5rem, 2.5vw, 2rem); line-height: 1.3; }
+.contato-apresentacao > p, .contato-formulario > p, .contato-duvidas-intro { margin-top: 0.75rem; color: var(--contato-texto); }
+.contato-canais { display: grid; gap: 1rem; padding: 0; margin: 1.75rem 0; list-style: none; }
+.contato-canais li { display: flex; align-items: start; gap: 1rem; padding: 1.25rem; border: 1px solid var(--contato-borda); border-radius: 0.875rem; background: white; }
+.contato-icone { display: grid; place-items: center; flex: 0 0 2.75rem; height: 2.75rem; border-radius: 0.75rem; background: #eaf0f8; }
+.contato-canais h3 { font-size: 1rem; }
+.contato-canais p { margin-top: 0.25rem; color: var(--contato-texto); font-size: 0.875rem; }
+.contato-email { overflow-wrap: anywhere; }
+.contato-nota { padding-inline-start: 1rem; border-inline-start: 3px solid #b7780a; color: var(--contato-texto); font-size: 0.875rem; }
+
+.contato-formulario { padding: clamp(1.25rem, 3vw, 2.5rem); border: 1px solid var(--contato-borda); border-radius: 1.25rem; background: white; box-shadow: 0 0.25rem 1.25rem rgb(10 34 64 / 6%); }
+.contato-campos { display: grid; gap: 1.25rem; margin-top: 1.75rem; }
+.contato-linha { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+.contato-campo { display: grid; gap: 0.5rem; min-width: 0; }
+.contato-campo label { font-size: 0.875rem; font-weight: 600; }
+.contato-campo :is(input, select, textarea) { width: 100%; min-height: 3rem; padding: 0.75rem; border: 1px solid #8f9fb1; border-radius: 0.625rem; background: white; color: var(--contato-marinho); }
+.contato-campo textarea { min-height: 10rem; resize: vertical; }
+.contato-campo :is(input, select, textarea):focus { border-color: var(--contato-azul); }
+.contato-campo :is(input, textarea)::placeholder { color: #617184; opacity: 1; }
+.contato-ajuda, .contato-contagem { color: var(--contato-texto); font-size: 0.875rem; }
+.contato-contagem { text-align: end; }
+.contato-acoes { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+.contato-botao { display: inline-flex; align-items: center; justify-content: center; min-height: 3rem; padding: 0.75rem 1.125rem; border: 1px solid var(--contato-azul); border-radius: 0.625rem; color: white; background: var(--contato-azul); font-size: 0.875rem; font-weight: 600; text-align: center; text-decoration: none; }
+.contato-botao:hover { background: #245285; }
+.contato-botao-secundario { color: var(--contato-azul); background: white; }
+.contato-botao-secundario:hover { background: #eaf0f8; }
+.contato-botao:disabled { cursor: not-allowed; border-color: #8f9fb1; color: #526174; background: #e9edf2; }
+.contato-status { min-height: 1.5em; color: var(--contato-azul); font-size: 0.875rem; }
+.contato-previa { margin-top: 1rem; }
+
+.contato-duvidas { padding-block: clamp(2.5rem, 5vw, 4.5rem); }
+.contato-perguntas { display: grid; gap: 0.875rem; margin-top: 1.75rem; }
+.contato-perguntas details { padding: 1.125rem 1.25rem; border: 1px solid var(--contato-borda); border-radius: 0.75rem; }
+.contato-perguntas summary { cursor: pointer; font-weight: 600; }
+.contato-perguntas p { max-width: 65rem; margin-top: 0.75rem; color: var(--contato-texto); }
+.contato-rodape { padding-block: 2.5rem 1.5rem; color: white; background: var(--contato-marinho); }
+.contato-rodape-grade { display: grid; grid-template-columns: minmax(0, 2fr) repeat(2, minmax(0, 1fr)); gap: 2rem; }
+.contato-rodape-marca p { max-width: 25rem; margin-top: 1rem; color: #d3e0ee; font-size: 0.875rem; }
+.contato-rodape h2 { margin-bottom: 0.75rem; font-size: 1rem; }
+.contato-rodape ul { display: grid; gap: 0.5rem; padding: 0; margin: 0; list-style: none; }
+.contato-rodape li a { color: #d3e0ee; font-size: 0.875rem; text-decoration: none; }
+.contato-rodape li a:hover { text-decoration: underline; }
+.contato-rodape-base { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.75rem; padding-top: 1.5rem; margin-top: 2rem; border-top: 1px solid #3e526c; color: #d3e0ee; font-size: 0.875rem; }
+
+@media (max-width: 56rem) {
+    .contato-grade { grid-template-columns: 1fr; }
+    .contato-canais { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .contato-canais li:first-child { grid-column: 1 / -1; }
+}
+@media (max-width: 38rem) {
+    .contato-linha, .contato-canais { grid-template-columns: 1fr; }
+    .contato-acoes { flex-direction: column; }
+    .contato-rodape-grade { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .contato-rodape-marca { grid-column: 1 / -1; }
+}

@@ -13,7 +13,7 @@ document.getElementById('mapa2-voltar')?.addEventListener('click', evento => { /
 (() => {
   // Controlador da página: conecta os controles do HTML aos módulos do mapa.
   // Os módulos de mapa, camadas e dados devem carregar antes deste arquivo.
-  // Centro inicial na Estação da Luz; MapLibre usa [longitude, latitude].
+  // A visão ampla inicia a aproximação até a posição autorizada; MapLibre usa [longitude, latitude].
   const centro = [-46.6365, -23.5364];
   const area = document.querySelector('.mapa2-area');
   const status = document.getElementById('mapa2-app-status');
@@ -134,8 +134,9 @@ document.getElementById('mapa2-voltar')?.addEventListener('click', evento => { /
   let noticiasTentadaEm = 0;
   let climaMapa;
   const distanciaMaximaVia = 35;
-  const precisaoMaximaPartida = 500;
   const precisaoMaximaNavegacao = 35;
+  const precisaoMaximaPartida = precisaoMaximaNavegacao;
+  const opcoesLocalizacao = { enableHighAccuracy: true, maximumAge: 0, timeout: 20000 };
   const perfis = { foot: 'routed-foot', bike: 'routed-bike', car: 'routed-car' };
   const modosTransportePublico = ['BUS', 'SUBWAY', 'REGIONAL_RAIL'];
   const nomesModosTransporte = { BUS: 'Ônibus', SUBWAY: 'Metrô', REGIONAL_RAIL: 'Trem / CPTM' };
@@ -145,8 +146,20 @@ document.getElementById('mapa2-voltar')?.addEventListener('click', evento => { /
   let pronto = false;
   let marcadorBusca;
   let marcadorUsuario;
+  let pontoManual;
+  let marcadorManual;
+  let ultimoResultadoBusca;
+  let cancelarBuscaLocalizacao;
+  const usarPontoBusca = document.getElementById('mapa2-usar-ponto-busca');
+  const voltarGps = document.getElementById('mapa2-voltar-gps');
+  campoBusca.addEventListener('input', () => {
+    ultimoResultadoBusca = undefined;
+    usarPontoBusca.hidden = true;
+  });
   let localizando = false;
   let ultimaPosicao;
+  let ultimaPosicaoEm = 0;
+  let entradaLocalizacaoPendente = true;
   let proximaConsultaRota = 0;
   const painelProximas = document.getElementById('mapa2-noticias-proximas'); // Usa a área que exibia os exemplos.
   const raioNoticias = 5000; // Define a região como um círculo de 5 km.
@@ -264,13 +277,26 @@ document.getElementById('mapa2-voltar')?.addEventListener('click', evento => { /
     finally { buscandoProximas = false; } // Libera futuras atualizações.
   }
 
-  function acompanharProximas() { // Acompanha o GPS depois de a pessoa permitir localização.
-    if (observadorProximas !== undefined || document.hidden) return; // Mantém um único observador deste painel.
-    observadorProximas = navigator.geolocation.watchPosition(({ coords }) => { // Recebe novas leituras ao se deslocar.
-      posicaoProximas = coords; // Atualiza a referência da busca.
-      void atualizarProximas(); // Busca novamente quando houver deslocamento suficiente.
-    }, () => {}); // Mantém a última leitura se o sinal oscilar.
-    intervaloProximas = setInterval(atualizarProximas, 30000); // Busca novas notícias mesmo sem deslocamento.
+  function acompanharProximas() { // Mantém o marcador e as notícias atualizados com leituras precisas.
+    if (observadorProximas !== undefined || document.hidden) return;
+    observadorProximas = navigator.geolocation.watchPosition(({ coords }) => {
+      // A busca inicial e a navegação controlam o marcador enquanto estão em andamento.
+      if (localizando || pontoManual || campoParaMarcar === 'localizacao' || acompanhamento !== undefined || simulacao) return;
+      const anterior = ultimaPosicao;
+      // Uma leitura grosseira não substitui uma posição melhor obtida nos últimos 30 segundos.
+      if (anterior && Date.now() - ultimaPosicaoEm < 30000 &&
+          coords.accuracy > Math.max(precisaoMaximaNavegacao, anterior.accuracy)) return;
+      const mudouPrecisao = anterior && (coords.accuracy < anterior.accuracy / 2 ||
+        (coords.accuracy > precisaoMaximaNavegacao && coords.accuracy > anterior.accuracy));
+      const reenquadrar = mudouPrecisao &&
+        distanciaEntrePontos(mapa.getCenter().toArray(), [anterior.longitude, anterior.latitude]) < 50;
+      atualizarPosicao(coords);
+      if (reenquadrar) enquadrarLocalizacao(coords);
+      document.getElementById('mapa2-localizacao-status').textContent = mensagemPrecisaoLocalizacao(coords);
+    }, erro => {
+      if (erro.code === 1) pararProximas();
+    }, opcoesLocalizacao);
+    intervaloProximas = setInterval(atualizarProximas, 30000);
   }
 
   function pararProximas() { // Encerra a leitura ao sair ou ocultar a página.
@@ -565,8 +591,8 @@ document.getElementById('mapa2-voltar')?.addEventListener('click', evento => { /
             lista.append(botao);
           }
           if (!resultados.size) informar('Nenhum local encontrado. Tente outro nome ou inclua a cidade.');
-        } catch {
-          if (!signal.aborted) informar('Sugestões indisponíveis. Você ainda pode confirmar a busca ou marcar o ponto no mapa.');
+        } catch (erro) {
+          if (!signal.aborted) informar(erro.message || 'Sugestões indisponíveis. Você ainda pode confirmar a busca ou marcar o ponto no mapa.');
         }
       }, 240);
     });
@@ -578,7 +604,7 @@ document.getElementById('mapa2-voltar')?.addEventListener('click', evento => { /
   }
 
   function alertaNumero(consulta, resultado) {
-    if (consultaLocalCompleta(consulta)) return '';
+    if (resultado.pontoExplicito || consultaLocalCompleta(consulta)) return '';
     if (resultado.avisoEndereco) return resultado.avisoEndereco;
     const numero = numeroEndereco(consulta);
     const numeroEncontrado = String(resultado.address ?? resultado.properties?.housenumber ?? '');
@@ -694,6 +720,8 @@ document.getElementById('mapa2-voltar')?.addEventListener('click', evento => { /
   }
 
   async function buscarLocaisMapa(consulta, proximidade, opcoes) {
+    const ponto = interpretarPontoMapa(consulta);
+    if (ponto) return [ponto];
     const busca = consultaLocalCompleta(consulta) || consulta;
     if (busca === consulta && pareceEndereco(consulta)) return buscarEnderecos(consulta, proximidade, opcoes);
     const [locais, gerais] = await Promise.all([
@@ -726,7 +754,7 @@ document.getElementById('mapa2-voltar')?.addEventListener('click', evento => { /
 
   // Cria o mapa 3D; as camadas históricas são adicionadas após o carregamento do estilo.
   try {
-    mapa = criarMapa('mapa2-canvas', centro, 16, { tema: 'streets-v2-dark', inclinacao: 60, rotacao: -20 });
+    mapa = criarMapa('mapa2-canvas', centro, 4, { tema: 'streets-v2-dark', inclinacao: 60, rotacao: -20 });
     mapa.on('rotatestart', evento => {
       if (evento.originalEvent) seguirDirecao = false;
     });
@@ -765,6 +793,9 @@ document.getElementById('mapa2-voltar')?.addEventListener('click', evento => { /
     const botao = busca.querySelector('button');
     if (!mapa || !consulta || botao.disabled) return;
     botao.disabled = true;
+    cancelarBuscaLocalizacao?.();
+    ultimoResultadoBusca = undefined;
+    usarPontoBusca.hidden = true;
     avisar('Buscando local…');
     try {
       const resultado = await resolverEndereco(campoBusca, consulta, mapa.getCenter().toArray());
@@ -777,10 +808,14 @@ document.getElementById('mapa2-voltar')?.addEventListener('click', evento => { /
       marcadorBusca = new maplibregl.Marker().setLngLat(resultado.center)
         .setPopup(new maplibregl.Popup().setText(nome)).addTo(mapa);
       mapa.flyTo({ center: resultado.center, zoom: 18 });
+      ultimoResultadoBusca = resultado;
+      usarPontoBusca.textContent = resultado.pontoExplicito
+        ? 'Usar ponto encontrado como minha posição' : 'Ajustar ponto encontrado no mapa';
+      usarPontoBusca.hidden = false;
       const escolhido = sugestoes.get(campoBusca)?.get(consulta);
       avisar([nome, escolhido?.avisoEndereco ?? alertaNumero(consulta, resultado)].filter(Boolean).join(' · '));
-    } catch {
-      avisar('Não foi possível buscar esse local.');
+    } catch (erro) {
+      avisar(erro.message || 'Não foi possível buscar esse local.');
     } finally {
       botao.disabled = false;
     }
@@ -1531,6 +1566,29 @@ document.getElementById('mapa2-voltar')?.addEventListener('click', evento => { /
     return { raioLat, raioLng };
   }
 
+  function mensagemPrecisaoLocalizacao(coords) {
+    const margem = Math.round(coords.accuracy);
+    return coords.accuracy > precisaoMaximaNavegacao
+      ? `Localização aproximada (±${margem} m). Confira as permissões de localização ou marque seu ponto no mapa.`
+      : `Localização atualizada; margem de erro de cerca de ${margem} m.`;
+  }
+
+  function enquadrarLocalizacao(coords) {
+    const duracao = entradaLocalizacaoPendente ? 3000 : 900;
+    // Uma estimativa grosseira ainda não conclui a aproximação à posição da pessoa.
+    if (coords.accuracy <= precisaoMaximaNavegacao) entradaLocalizacaoPendente = false;
+    const ponto = [coords.longitude, coords.latitude];
+    if (coords.accuracy > precisaoMaximaNavegacao) {
+      const { raioLat, raioLng } = raioEmGraus(coords);
+      mapa.fitBounds([
+        [coords.longitude - raioLng, Math.max(-85, coords.latitude - raioLat)],
+        [coords.longitude + raioLng, Math.min(85, coords.latitude + raioLat)],
+      ], { padding: 60, maxZoom: 17, pitch: 0, bearing: 0, duration: duracao, essential: false });
+    } else {
+      mapa.flyTo({ center: ponto, zoom: 18, duration: duracao, curve: 1.25, essential: false });
+    }
+  }
+
   function desenharPrecisao(coords) {
     const { latitude, longitude } = coords;
     const { raioLat, raioLng } = raioEmGraus(coords);
@@ -1554,6 +1612,7 @@ document.getElementById('mapa2-voltar')?.addEventListener('click', evento => { /
 
   function atualizarPosicao(coords) {
     ultimaPosicao = coords;
+    ultimaPosicaoEm = Date.now();
     posicaoProximas = coords; // Usa a localização já autorizada pelo mapa.
     acompanharProximas(); // Continua acompanhando depois da primeira leitura.
     void atualizarProximas(); // Atualiza a lista quando a posição mudar.
@@ -1565,9 +1624,81 @@ document.getElementById('mapa2-voltar')?.addEventListener('click', evento => { /
       marcador.setAttribute('aria-label', 'Sua localização aproximada');
       marcadorUsuario = new maplibregl.Marker({ element: marcador, rotationAlignment: 'map' });
     }
-    marcadorUsuario.setLngLat(ponto).addTo(mapa);
-    if (pronto) desenharPrecisao(coords);
+    marcadorUsuario.setLngLat(ponto);
+    // Uma estimativa de bairro/cidade aparece apenas como área, sem ponto azul de GPS.
+    if (!pontoManual && coords.accuracy <= precisaoMaximaNavegacao) marcadorUsuario.addTo(mapa);
+    else marcadorUsuario.remove();
+    if (pronto && !pontoManual) {
+      desenharPrecisao(coords);
+      mapa.setLayoutProperty('precisao-usuario', 'visibility', 'visible');
+    }
     return ponto;
+  }
+
+  function liberarPosicaoManual(preservarPartida = false) {
+    if (!preservarPartida && pontoManual && partidaLocalizada === pontoManual) {
+      campoPartida.value = '';
+      partidaLocalizada = undefined;
+      enderecosConfirmados = undefined;
+      limparResultadoRota();
+    }
+    pontoManual = undefined;
+    marcadorManual?.remove();
+    voltarGps.hidden = true;
+    posicaoProximas = ultimaPosicao;
+    if (pronto && mapa.getLayer('precisao-usuario')) {
+      mapa.setLayoutProperty('precisao-usuario', 'visibility', 'visible');
+    }
+  }
+
+  function definirPosicaoManual(local) {
+    if (!mapa) return;
+    if (acompanhamento !== undefined || simulacao) {
+      avisar('Encerre o acompanhamento da rota antes de corrigir sua posição.');
+      return;
+    }
+    cancelarBuscaLocalizacao?.();
+    if (campoParaMarcar === 'localizacao') cancelarMarcacao();
+    marcadorBusca?.remove();
+    usarPontoBusca.hidden = true;
+    pontoManual = { ...local, center: [...local.center], place_name: 'Posição informada no mapa', manual: true };
+    marcadorUsuario?.remove();
+    if (pronto && mapa.getLayer('precisao-usuario')) mapa.setLayoutProperty('precisao-usuario', 'visibility', 'none');
+    if (!marcadorManual) {
+      const elemento = document.createElement('span');
+      elemento.className = 'mapa2-posicao-usuario mapa2-posicao-manual';
+      elemento.setAttribute('role', 'img');
+      elemento.setAttribute('aria-label', 'Posição informada manualmente; não é uma leitura do GPS');
+      marcadorManual = new maplibregl.Marker({ element: elemento });
+    }
+    marcadorManual.setLngLat(local.center).addTo(mapa);
+    posicaoProximas = { longitude: local.center[0], latitude: local.center[1] };
+    void atualizarProximas(true);
+    partidaLocalizada = pontoManual;
+    campoPartida.value = pontoManual.place_name;
+    enderecosConfirmados = undefined;
+    limparResultadoRota();
+    voltarGps.hidden = false;
+    mapa.flyTo({ center: local.center, zoom: 18 });
+    const mensagem = 'Posição informada manualmente e usada como partida. Para acompanhar o deslocamento, volte à localização automática.';
+    document.getElementById('mapa2-localizacao-status').textContent = mensagem;
+    avisar(mensagem);
+  }
+
+  function corrigirPosicaoNoMapa() {
+    if (!mapa) return;
+    if (acompanhamento !== undefined || simulacao) {
+      avisar('Encerre o acompanhamento da rota antes de corrigir sua posição.');
+      return;
+    }
+    cancelarBuscaLocalizacao?.();
+    noticiasLocais?.cancelarSelecao();
+    alertasLocais?.cancelarSelecao();
+    campoParaMarcar = 'localizacao';
+    mostrarCamposRota(false);
+    mapa.easeTo({ pitch: 0, bearing: 0 });
+    mapa.getCanvas().style.cursor = 'crosshair';
+    avisar('Clique na entrada correta da sua casa ou no seu ponto atual. Use a busca para encontrar a rua ou cole as coordenadas do Google Maps. Esc cancela.');
   }
 
   function atualizarAcoesHabituais() {
@@ -1884,6 +2015,7 @@ document.getElementById('mapa2-voltar')?.addEventListener('click', evento => { /
       avisar('Abra o mapa pelo Live Server ou por HTTPS para acompanhar sua rota.');
       return;
     }
+    liberarPosicaoManual(true);
     mostrarCamposRota(false);
     avisar('Aguardando a localização para acompanhar a rota…');
     iniciarRota.textContent = 'Encerrar rota';
@@ -1892,7 +2024,7 @@ document.getElementById('mapa2-voltar')?.addEventListener('click', evento => { /
     }, erro => {
       pararAcompanhamento();
       avisar(erro.code === 1 ? 'Permita a localização para iniciar o acompanhamento.' : 'Não foi possível acompanhar sua localização. Tente novamente.');
-    }, { enableHighAccuracy: true, maximumAge: 0, timeout: 20000 });
+    }, opcoesLocalizacao);
   });
   function atualizarNavegacao(coords, instante, demo = false, restanteSimulado) {
     const ponto = atualizarPosicao(coords);
@@ -1903,7 +2035,7 @@ document.getElementById('mapa2-voltar')?.addEventListener('click', evento => { /
       marcadorUsuario.setRotation(0);
       if (!posicionouCamera) {
         posicionouCamera = true;
-        mapa.easeTo({ center: ponto, zoom: 16, duration: 650 });
+        enquadrarLocalizacao(coords);
       }
       avisar(`Rota iniciada · localização aproximada (±${Math.round(coords.accuracy)} m). A seta aparece com uma leitura mais precisa.`);
       return;
@@ -1977,6 +2109,11 @@ document.getElementById('mapa2-voltar')?.addEventListener('click', evento => { /
     if (alertasLocais?.selecionar(lngLat)) return;
     if (noticiasLocais?.selecionar(lngLat)) return;
     if (!campoParaMarcar) return;
+    if (campoParaMarcar === 'localizacao') {
+      cancelarMarcacao();
+      definirPosicaoManual({ center: lngLat.toArray() });
+      return;
+    }
     const campo = campoParaMarcar;
     const local = { center: lngLat.toArray(), place_name: campo === campoPartida ? 'Partida marcada no mapa' : 'Destino marcado no mapa' };
     campo.value = local.place_name;
@@ -2040,7 +2177,7 @@ document.getElementById('mapa2-voltar')?.addEventListener('click', evento => { /
     if (!feedNoticias.hidden) selecionarAba('noticias');
   });
 
-  // Geolocalização: tenta obter uma leitura precisa e preserva o texto digitado.
+  // Geolocalização: aguarda uma leitura precisa sem encerrar após a primeira estimativa.
   function localizarUsuario(usarComoPartida = false) {
     const estadoLocalizacao = document.getElementById('mapa2-localizacao-status');
     const informar = texto => {
@@ -2059,6 +2196,8 @@ document.getElementById('mapa2-voltar')?.addEventListener('click', evento => { /
       enderecosConfirmados = undefined;
       limparResultadoRota();
     }
+    if (campoParaMarcar === 'localizacao') cancelarMarcacao();
+    liberarPosicaoManual();
     localizando = true;
     estadoLocalizacao.textContent = '';
     const partidaAnterior = campoPartida.value;
@@ -2068,6 +2207,7 @@ document.getElementById('mapa2-voltar')?.addEventListener('click', evento => { /
     let temporizador;
     let observador;
     let partidaGPSAplicada = false;
+    let leituraEnquadrada;
 
     function aplicarPartida(coords) {
       const campoAindaControlado = campoPartida.value === partidaAnterior ||
@@ -2093,55 +2233,51 @@ document.getElementById('mapa2-voltar')?.addEventListener('click', evento => { /
       clearTimeout(temporizador);
       window.removeEventListener('pagehide', encerrarBusca);
       localizando = false;
+      cancelarBuscaLocalizacao = undefined;
       botaoLocalizarPartida.disabled = false;
     }
 
     function concluirBusca() {
       encerrarBusca();
       const coords = melhorLeitura;
-      const ponto = [coords.longitude, coords.latitude];
-      const margem = Math.round(coords.accuracy);
-      let mensagem = `Localização encontrada; margem de erro de cerca de ${margem} m.`;
+      if (!coords) {
+        informar('O navegador não retornou uma localização. Confira as permissões e tente novamente.');
+        return;
+      }
+      let mensagem = mensagemPrecisaoLocalizacao(coords);
       if (aplicarPartida(coords)) {
-        mensagem = `Partida definida pela localização atual (margem de erro de cerca de ${margem} m). Confira antes de traçar a rota.`;
+        mensagem = `Partida definida pela localização atual (margem de erro de cerca de ${Math.round(coords.accuracy)} m). Confira antes de traçar a rota.`;
       } else if (usarComoPartida && campoPartida.value === partidaAnterior) {
-        mensagem = `Localização muito imprecisa (margem de erro de cerca de ${margem} m). Ative o GPS ou marque a saída no mapa.`;
+        mensagem = `A localização ainda está imprecisa (±${Math.round(coords.accuracy)} m). Marque a saída no mapa ou tente localizar novamente.`;
       } else if (usarComoPartida) {
         mensagem = 'O mapa foi centralizado, mas o campo de partida mudou durante a busca e foi mantido.';
       }
-      if (coords.accuracy > precisaoMaximaNavegacao) {
-        const { raioLat, raioLng } = raioEmGraus(coords);
-        mapa.fitBounds([
-          [coords.longitude - raioLng, Math.max(-85, coords.latitude - raioLat)],
-          [coords.longitude + raioLng, Math.min(85, coords.latitude + raioLat)],
-        ], { padding: 60, maxZoom: 17 });
-      } else {
-        mapa.flyTo({ center: ponto, zoom: 18 });
-      }
+      if (coords !== leituraEnquadrada) enquadrarLocalizacao(coords);
       informar(mensagem);
     }
 
+    cancelarBuscaLocalizacao = encerrarBusca;
+
+    // Mantém a janela completa de busca, mesmo quando a primeira posição é muito imprecisa.
+    temporizador = setTimeout(concluirBusca, 22000);
+    window.addEventListener('pagehide', encerrarBusca, { once: true });
     try {
       observador = navigator.geolocation.watchPosition(({ coords }) => {
         if (!localizando) return;
-        if (!melhorLeitura) {
-          clearTimeout(temporizador);
-          temporizador = setTimeout(concluirBusca, 3000);
-          mapa.easeTo({ center: [coords.longitude, coords.latitude], zoom: coords.accuracy <= 35 ? 18 : 16 });
-        }
-        if (melhorLeitura && coords.accuracy >= melhorLeitura.accuracy) return;
+        if (melhorLeitura && coords.accuracy > melhorLeitura.accuracy) return;
         melhorLeitura = coords;
         atualizarPosicao(coords);
         const partidaDefinida = aplicarPartida(coords);
         if (coords.accuracy <= 20) {
           concluirBusca();
-        } else if (partidaDefinida) {
-          informar(`Partida definida com margem de erro de cerca de ${Math.round(coords.accuracy)} m. Buscando uma leitura melhor…`);
         } else {
-          informar(`Localização estimada em ±${Math.round(coords.accuracy)} m. Buscando uma leitura melhor…`);
+          enquadrarLocalizacao(coords);
+          leituraEnquadrada = coords;
+          if (partidaDefinida) informar(`Partida definida com margem de erro de cerca de ${Math.round(coords.accuracy)} m. Buscando uma leitura melhor…`);
+          else informar(`Localização aproximada (±${Math.round(coords.accuracy)} m). Buscando uma leitura melhor…`);
         }
       }, erro => {
-        if (melhorLeitura) {
+        if (melhorLeitura && erro.code !== 1) {
           concluirBusca();
           return;
         }
@@ -2151,18 +2287,12 @@ document.getElementById('mapa2-voltar')?.addEventListener('click', evento => { /
           : erro.code === 3
             ? 'A localização demorou demais. Verifique o sinal do GPS/Wi-Fi e tente novamente.'
             : 'O dispositivo não conseguiu determinar sua localização. Ative os serviços de localização e tente novamente.');
-      }, { enableHighAccuracy: true, maximumAge: 0, timeout: 20000 });
+      }, opcoesLocalizacao);
     } catch (erro) {
       encerrarBusca();
       console.error('Erro ao iniciar a localização do mapa:', erro);
       informar('O navegador bloqueou o acesso à localização. Use localhost ou HTTPS e confira as permissões do site.');
-      return;
     }
-    temporizador = setTimeout(() => {
-      encerrarBusca();
-      informar('O navegador não retornou uma localização. Confira as permissões e tente novamente.');
-    }, 22000);
-    window.addEventListener('pagehide', encerrarBusca, { once: true });
   }
 
   // Preferências, menu lateral e regiões salvas neste navegador.
@@ -2194,12 +2324,30 @@ document.getElementById('mapa2-voltar')?.addEventListener('click', evento => { /
   } catch {
     // Sem armazenamento, a escolha será solicitada ao abrir a página.
   }
-  if (!escolhaNestaSessao) abrirPrivacidade();
-  if (escolhaNestaSessao === 'localizar' && navigator.permissions) {
-    navigator.permissions.query({ name: 'geolocation' }).then(permissao => {
-      if (permissao.state === 'granted') localizarUsuario();
-    }).catch(() => {});
+  async function iniciarLocalizacaoAoAbrir() {
+    // A permissão pertence ao navegador e continua válida em uma nova sessão/aba.
+    // Não depende de cookies de preferências nem guarda coordenadas do usuário.
+    if (navigator.permissions) {
+      try {
+        const permissao = await navigator.permissions.query({ name: 'geolocation' });
+        // A pessoa pode ter escolhido a busca ou a correção enquanto consultávamos a permissão.
+        if (pontoManual || campoParaMarcar || ultimoResultadoBusca || campoBusca.value.trim() || localizando) return;
+        if (permissao.state === 'granted') {
+          localizarUsuario();
+          return;
+        }
+        if (permissao.state === 'denied') {
+          avisar('A localização está bloqueada. Permita o acesso no navegador ou use a busca para encontrar seu ponto.');
+          return;
+        }
+      } catch {
+        // Navegadores sem consulta de permissões mantêm o fluxo de consentimento.
+      }
+    }
+    if (escolhaNestaSessao === 'localizar') localizarUsuario();
+    else if (!escolhaNestaSessao) abrirPrivacidade();
   }
+  void iniciarLocalizacaoAoAbrir();
 
   function mostrarSidebar(aberta) {
     sidebar.hidden = !aberta;
@@ -2590,6 +2738,13 @@ document.getElementById('mapa2-voltar')?.addEventListener('click', evento => { /
     },
     emergencia() { mostrarDialogo('Emergência', 'Em caso de emergência, acione os serviços públicos de atendimento da sua região.'); },
     compartilhar: compartilharMapa,
+    'corrigir-localizacao'() { corrigirPosicaoNoMapa(); },
+    'usar-ponto-busca'() {
+      if (!ultimoResultadoBusca) return;
+      if (ultimoResultadoBusca.pontoExplicito) definirPosicaoManual(ultimoResultadoBusca);
+      else corrigirPosicaoNoMapa();
+    },
+    'voltar-gps'() { localizarUsuario(true); },
     localizar() { localizarUsuario(); },
     'localizar-partida'() { localizarUsuario(true); },
     privacidade: abrirPrivacidade,

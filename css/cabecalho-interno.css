@@ -1,8 +1,9 @@
 .header {
-    display: flex;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
     align-items: center;
-    gap: 40px;
-    padding: 14px 4%;
+    gap: clamp(1rem, 2vw, 2.5rem);
+    padding: 0.75rem clamp(1rem, 4.166667vw, 3.75rem);
     background: #081a30;
     font-family: Poppins, Arial, sans-serif;
 }
@@ -10,17 +11,18 @@
 .header a { text-decoration: none; }
 
 .logo img {
-    width: clamp(6.25rem, 10vw, 7.75rem);
+    width: 7.75rem;
     max-width: 100%;
     height: auto;
 }
 
-/* Menu: flex:1 ocupa o espaço livre e empurra os botões para a direita. */
+/* Centraliza os links entre a marca e a conta, como no Início. */
 .nav {
     display: flex;
-    gap: 48px;
-    margin-left: 40px;
-    flex: 1;
+    justify-content: center;
+    gap: clamp(1rem, 2vw, 3.4375rem);
+    min-width: 0;
+    margin-left: 0;
 }
 
 .nav a {
@@ -101,17 +103,6 @@
 
 .nav a[aria-current="page"]::after {
     transform: scaleX(1);
-}
-
-@media (max-width: 80rem) {
-    .header,
-    .nav {
-        gap: clamp(0.75rem, 2vw, 1.5rem);
-    }
-
-    .nav {
-        margin-left: 0;
-    }
 }
 
 .menu-mobile {

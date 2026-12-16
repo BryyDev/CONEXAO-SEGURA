@@ -32,6 +32,7 @@ Acreditamos que uma pessoa bem informada tem mais condições de conhecer seu en
 | **Vídeos** | Apresentar conteúdos informativos em formato audiovisual. |
 | **Rede de apoio** | Facilitar a descoberta de serviços e canais de atendimento. |
 | **Sobre nós** | Apresentar a história, os objetivos e a equipe do projeto. |
+| **Contato** | Preparar e copiar dúvidas, sugestões e propostas para a equipe. |
 
 ### Voz da Quebrada
 

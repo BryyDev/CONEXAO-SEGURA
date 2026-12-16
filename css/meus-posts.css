@@ -1,0 +1,13 @@
+.meus-posts { margin: 24px 0; padding: 20px; border: 1px solid #bacdfa; border-radius: 16px; background: #fff; color: #102d51; }
+.meus-posts summary { cursor: pointer; font-size: 24px; font-weight: 700; }
+.meus-posts > p { margin: 14px 0; font-size: 15px; }
+.meus-posts-lista { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 16px; margin: 16px 0; }
+.meu-post { display: flex; flex-direction: column; gap: 12px; min-width: 0; padding: 16px; border: 1px solid #d6e2f6; border-radius: 12px; }
+.meu-post time { font-size: 12px; }
+.meu-post img { width: 100%; max-height: 240px; object-fit: cover; border-radius: 8px; }
+.meu-post p { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 15px; }
+.meus-posts button, .meu-post a { cursor: pointer; padding: 10px 12px; border: 1px solid #b8cef5; border-radius: 8px; background: #eef4ff; color: #12345f; font: inherit; font-size: 14px; }
+.meu-post button { color: #a31b28; background: #fff4f4; border-color: #f0c7c7; }
+.meus-posts [hidden] { display: none; }
+@media(max-width: 64rem) { .meus-posts-lista { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+@media(max-width: 40rem) { .meus-posts { padding: 14px; } .meus-posts-lista { grid-template-columns: minmax(0,1fr); } }

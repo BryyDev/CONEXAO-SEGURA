@@ -12,11 +12,11 @@
     href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap"
   >
   <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@3.6.2/dist/maplibre-gl.css">
-  <link rel="stylesheet" href="../mapa2/css/mapa2-app.css?v=18">
+  <link rel="stylesheet" href="../mapa2/css/mapa2-app.css?v=20">
 
   <!-- Carregue o MapLibre e os módulos antes do controlador principal, que usa suas funções globais. -->
   <script src="https://unpkg.com/maplibre-gl@3.6.2/dist/maplibre-gl.js" defer></script>
-  <script src="../mapa2/js/mapa2.js" defer></script>
+  <script src="../mapa2/js/mapa2.js?v=2" defer></script>
   <script src="../mapa2/js/mapa2-iluminacao.js" defer></script>
 
   <!-- Ocorrências usam um instantâneo agregado da SSP; atualize os pontos de alagamento com o script Node, pois o WFS bloqueia fetch no navegador. -->
@@ -33,7 +33,7 @@
   <!-- O controlador deve ser o último script para encontrar os módulos anteriores já carregados. -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.89.0/dist/umd/supabase.js" defer></script>
   <script src="../js/header-conta.js" defer></script> <!-- Sincroniza a sessão deste cabeçalho. -->
-  <script src="../mapa2/js/mapa2-app.js?v=19" defer></script>
+  <script src="../mapa2/js/mapa2-app.js?v=23" defer></script>
 
   <!-- EmailJS usa chave pública; os modelos devem manter To Email e Reply To fixos. -->
   <meta
@@ -111,7 +111,7 @@
         type="search"
         name="local"
         aria-label="Buscar endereço ou bairro"
-        placeholder="Buscar endereço, bairro ou ponto de referência..."
+        placeholder="Endereço, coordenadas ou link do Google Maps..."
         list="sugestoes-busca"
         autocomplete="off"
         required
@@ -310,7 +310,7 @@
         <div class="mapa2-lista mapa2-noticias-locais-feed" id="mapa2-noticias-locais-feed"></div>
       </div>
     </section>
-    <a class="mapa2-ajuda" href="../index.html#contato">
+    <a class="mapa2-ajuda" href="contato.html">
       <img src="../assets/configuracoes_de_usuario/icones/svg/contato-apoio.svg" alt="">
       Central de ajuda
     </a>
@@ -475,6 +475,11 @@
         <button type="button" id="mapa2-fechar-desvio">Fechar aviso</button>
       </div>
       <p class="mapa2-status" id="mapa2-app-status" role="status"></p>
+      <div class="mapa2-ajustar-posicao" aria-label="Ajustar sua posição">
+        <button type="button" id="mapa2-usar-ponto-busca" data-acao="usar-ponto-busca" hidden>Usar ponto encontrado como minha posição</button>
+        <button type="button" data-acao="corrigir-localizacao">Corrigir minha posição no mapa</button>
+        <button type="button" id="mapa2-voltar-gps" data-acao="voltar-gps" hidden>Voltar à localização automática</button>
+      </div>
       <button
         class="mapa2-iniciar-rota"
         id="mapa2-iniciar-rota"

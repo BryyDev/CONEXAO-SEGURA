@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="shortcut icon" href="../assets/Favicon.png" type="image/x-icon">
-  <link rel="stylesheet" href="../css/noticias.css?v=26">
+  <link rel="stylesheet" href="../css/noticias.css?v=24">
   <link rel="stylesheet" href="../css/cabecalho-interno.css"> <!-- Compartilha o cabeçalho usado em Ferramentas. -->
   <!-- MAPA: estilos padrão da biblioteca MapLibre + o CSS do mapa deste site -->
   <link href="https://unpkg.com/maplibre-gl@3.6.2/dist/maplibre-gl.css" rel="stylesheet">
@@ -31,8 +31,8 @@
       <a href="../mapa2/pages/mapa2.html">Mapa</a>
       <!-- Leva para a página "Sobre nós" -->
       <a href="./SobreNós.html">Sobre</a>
-      <!-- Rola até o rodapé (id="contato") -->
-      <a href="#contato">Contato</a>
+      <!-- Abre a página de contato. -->
+      <a href="contato.html">Contato</a>
     <!-- Fecha o menu -->
     </nav>
     <div class="botoesHeader"> <!-- Reúne os acessos à conta. -->
@@ -57,7 +57,7 @@
         <a href="noticias.html" aria-current="page">Notícias</a>
         <a href="../mapa2/pages/mapa2.html">Mapa</a>
         <a href="./SobreNós.html">Sobre</a>
-        <a href="#contato">Contato</a>
+        <a href="contato.html">Contato</a>
       </nav>
     </details>
   <!-- Fecha o cabeçalho -->
@@ -352,7 +352,7 @@
   <!-- Fecha a faixa de redes sociais -->
   </section>
 
-  <!-- RODAPÉ: onda azul (SVG) + 4 colunas de links + linha de direitos. id="contato" é o destino do link "Contato" do menu. -->
+  <!-- RODAPÉ: onda azul (SVG) + 4 colunas de links + linha de direitos. O menu direciona para a página de contato. -->
   <!-- Abre o rodapé -->
   <footer class="footer">
     <!-- Onda decorativa no topo do rodapé; preserveAspectRatio="none" estica o desenho para ocupar toda a largura -->
@@ -385,18 +385,18 @@
         <!-- Link para a página Sobre -->
         <a href="SobreNós.html">Sobre o Conexão Segura</a>
         <!-- Links ainda sem destino ("#") -->
-        <a href="#">Perguntas frequentes</a>
+        <a href="contato.html#duvidas">Perguntas frequentes</a>
         <a href="#">Acessibilidade</a>
       <!-- Fecha a coluna 3 -->
       </div>
-      <!-- Coluna 4: contato; o id é o destino do link "Contato" do menu -->
+      <!-- Coluna 4: acesso à página de contato. -->
       <div id="contato">
         <!-- Título da coluna -->
         <h4>Contato</h4>
         <!-- Texto convidando ao contato -->
         <p>Tem uma dúvida ou sugestão? Fale com a nossa equipe.</p>
         <!-- Link destacado (classe "strong") para fale conosco -->
-        <a href="#" class="strong">Fale conosco</a>
+        <a href="contato.html" class="strong">Fale conosco</a>
       <!-- Fecha a coluna 4 -->
       </div>
     <!-- Fecha a caixa interna -->
@@ -415,7 +415,7 @@
   <!-- Carrega o JavaScript no fim do body (assim o HTML já existe quando o script roda). Ele cuida dos filtros, curtidas, comentários e barra ao vivo -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.89.0/dist/umd/supabase.js"></script>
   <script src="../js/header-conta.js"></script> <!-- Sincroniza a sessão deste cabeçalho. -->
-  <script src="../js/noticias.js?v=21"></script>
+  <script src="../js/noticias.js?v=24"></script>
   <!-- MAPA: primeiro a biblioteca MapLibre e depois o mapa.js (a biblioteca precisa vir ANTES) -->
   <script src="https://unpkg.com/maplibre-gl@3.6.2/dist/maplibre-gl.js"></script>
   <script src="../js/mapa.js?v=1"></script>

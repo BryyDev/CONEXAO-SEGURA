@@ -55,7 +55,7 @@ button, a, input, select { /* Seleciona os elementos que podem receber foco pelo
     position: relative; /* Define a referência para as imagens decorativas da página. */
     isolation: isolate; /* Mantém as camadas decorativas dentro desta composição. */
     width: 100%; /* Permite ocupar toda a largura disponível em telas menores. */
-    max-width: 90rem; /* Limita o desenho aos 1440 pixels do quadro do Figma. */
+    max-width: none; /* Permite que o banner acompanhe toda a largura da janela. */
     min-height: calc(var(--medida) * 135); /* Preserva a altura proporcional de 2160 pixels da referência. */
     margin-inline: auto; /* Centraliza a página em monitores maiores que o quadro. */
     overflow: hidden; /* Recorta o banner largo sem criar rolagem horizontal. */
@@ -519,6 +519,79 @@ button, a, input, select { /* Seleciona os elementos que podem receber foco pelo
         pointer-events: none; /* Evita que a decoração interfira no uso do formulário. */
     } /* Encerra o detalhe decorativo do rodapé. */
 } /* Encerra os estilos exclusivos da página Minha conta. */
+/* Encaixa o banner na janela e centraliza o formulário sem sobrepor a curva. */
+@media (min-width: 48rem) {
+    .conta-layout {
+        --margem-conta: max(clamp(1.5rem, 4vw, 3.75rem), calc((100% - 76.875rem) / 2));
+    }
+
+    .conta-layout .cabecalho-perfil {
+        display: grid;
+        grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+        align-content: center;
+        gap: 0.75rem 3rem;
+        height: auto;
+        min-height: 26.5625rem;
+        padding: 2rem var(--margem-conta) 4rem;
+    }
+
+    .conta-layout .cabecalho-perfil .fundo-cabecalho {
+        inset: 0;
+        width: 100%;
+        height: 100%;
+    }
+
+    .conta-layout .cabecalho-perfil .fundo-cabecalho img {
+        object-fit: fill;
+    }
+
+    .conta-layout .cabecalho-perfil .marca {
+        position: relative;
+        top: auto;
+        left: auto;
+        grid-column: 1;
+    }
+
+    .conta-layout .cabecalho-perfil :is(.saudacao, .mensagem-perfil) {
+        position: relative;
+        top: auto;
+        left: auto;
+        grid-column: 1;
+        min-width: 0;
+        overflow-wrap: anywhere;
+    }
+
+    .conta-layout .cabecalho-perfil .resumo-perfil {
+        position: relative;
+        top: auto;
+        left: auto;
+        grid-column: 2;
+        grid-row: 1 / 4;
+        align-self: center;
+        justify-self: center;
+        max-width: 100%;
+    }
+
+    .conta-layout .cabecalho-perfil .cidade-perfil {
+        white-space: normal;
+        overflow-wrap: anywhere;
+        text-align: center;
+    }
+
+    .conta-layout .conteudo {
+        width: min(76.875rem, calc(100% - 2 * clamp(1.5rem, 4vw, 3.75rem)));
+        margin-inline: auto;
+        padding-top: 1rem;
+    }
+
+    .conta-layout .conteudo .introducao {
+        margin-left: 0;
+    }
+
+    .conta-layout .conteudo .introducao h1 {
+        font-size: clamp(2.5rem, 4vw, 3rem);
+    }
+}
 @media (max-width: 47.99rem) { /* Reorganiza o formulário para tablets pequenos e celulares. */
     .conta-layout { /* Ajusta a composição quando as duas colunas deixam de ser confortáveis. */
         --medida: 1rem; /* Mantém os controles legíveis sem reduzir proporcionalmente a fonte no celular. */

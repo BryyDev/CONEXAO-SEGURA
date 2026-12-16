@@ -1420,7 +1420,7 @@ button {
   border-color: transparent; /* Deixa o contorno aparecer apenas nos estados ativos. */
   background: transparent; /* Usa o fundo da publicação. */
 }
-#comunidade-post .comunidade-acoes button:last-child { margin-inline-start: auto; } /* Alinha Salvar à direita. */
+#comunidade-post .comunidade-acoes button[data-post-acao="salvar"] { margin-inline-start: auto; } /* Alinha Salvar à direita. */
 #comunidade-post .comunidade-acoes button:is(:hover, :focus-visible, [aria-pressed="true"]) { background: #214368; border-color: #456b96; } /* Destaca interação e seleção. */
 #comunidade-post .comunidade-acoes button:disabled { opacity: .4; cursor: default; } /* Sinaliza ações indisponíveis em exemplos. */
 #comunidade-acoes-status { font-size: .8125rem; } /* Mantém o retorno compacto. */
@@ -1508,3 +1508,6 @@ button {
 
 /* Usa a largura disponível quando o recorte tem apenas uma manchete. */
 .hero:has(.hero-side[hidden]) { grid-template-columns: minmax(0, 1fr); }
+
+#comunidade-post .comunidade-acoes #comunidade-excluir-post { color: #ffb8bd; }
+#comunidade-post .comunidade-acoes #comunidade-excluir-post[hidden] { display: none; }
