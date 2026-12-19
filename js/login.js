@@ -13,12 +13,33 @@ try {
     // O formulário também funciona quando o navegador bloqueia o armazenamento.
 }
 
-formulario.addEventListener('submit', () => { // Mantém o fluxo de demonstração para Notícias.
+formulario.addEventListener('submit', async evento => {
+    evento.preventDefault();
+    const botao = formulario.querySelector('button[type="submit"]');
+    const senha = document.getElementById('password');
+    botao.disabled = botaoGoogle.disabled = true;
+    mostrarStatusGoogle('Entrando…');
     try {
-        if (lembrar.checked) localStorage.setItem(chaveEmail, email.value.trim()); // Guarda só o e-mail.
-        else localStorage.removeItem(chaveEmail); // Retira o e-mail salvo quando a opção é desmarcada.
+        if (!clienteGoogle) throw new Error();
+        const { data, error } = await clienteGoogle.auth.signInWithPassword({
+            email: email.value.trim(), password: senha.value,
+        });
+        if (error || !data?.session) {
+            mostrarStatusGoogle(error?.code === 'email_not_confirmed'
+                ? 'Confirme seu e-mail antes de entrar.'
+                : 'Não foi possível entrar. Confira e-mail e senha ou use o login com Google.');
+            return;
+        }
+        try {
+            if (lembrar.checked) localStorage.setItem(chaveEmail, email.value.trim());
+            else localStorage.removeItem(chaveEmail);
+        } catch { /* Lembrar o e-mail é opcional. */ }
+        senha.value = '';
+        window.location.replace(formulario.action);
     } catch {
-        // O armazenamento é opcional e não bloqueia a navegação.
+        mostrarStatusGoogle('Não foi possível conectar. Tente novamente.');
+    } finally {
+        botao.disabled = botaoGoogle.disabled = false;
     }
 });
 

@@ -1,3 +1,23 @@
+(async () => {
+    const clientePerfil = window.supabase?.createClient(
+        'https://mtbxxnunuwbmkzfzwnjy.supabase.co',
+        'sb_publishable_3wUv8rwr5d_V3Ios-5i_IA_NbR5fBJp',
+        { auth: { flowType: 'pkce', detectSessionInUrl: false } },
+    );
+    window.clientePerfil = clientePerfil; // Compartilha a sessão com Meus posts antes do carregamento assíncrono.
+    let identidade;
+    try {
+        const { data, error } = await clientePerfil.auth.getUser();
+        if (error || !data?.user) throw new Error();
+        identidade = data.user;
+    } catch {
+        window.location.replace(new URL('login.html', window.location.href).href);
+        return;
+    }
+    const localStorage = window.criarArmazenamentoPrivado(identidade.id);
+    clientePerfil.auth.onAuthStateChange((_evento, sessao) => {
+        if (sessao?.user?.id !== identidade.id) window.location.reload();
+    });
 /* Cada campo segue a mesma sequência do nome: pegar, salvar, carregar e escutar as mudanças. */
 
 /* Dados pessoais: pegando os elementos do HTML. */
@@ -470,11 +490,7 @@ fotoPerfil.addEventListener("load", () => {
 async function carregarFotoDaConta() { // Carrega os dados e a foto da sessão existente.
     botaoFoto.disabled = botaoSalvar.disabled = true; // Pausa as ações até identificar a conta.
     try { // Protege o carregamento caso a sessão ou o armazenamento falhe.
-        clienteConta = window.supabase?.createClient( // Cria o cliente se a biblioteca estiver disponível.
-            "https://mtbxxnunuwbmkzfzwnjy.supabase.co", // Indica a URL do projeto Supabase.
-            "sb_publishable_3wUv8rwr5d_V3Ios-5i_IA_NbR5fBJp", // Usa a chave publicável do projeto.
-            { auth: { flowType: "pkce", detectSessionInUrl: false } }, // Configura PKCE e deixa o retorno do login para a página de entrada.
-        ); // Encerra a criação do cliente.
+        clienteConta = clientePerfil;
         const resposta = await clienteConta?.auth.getUser(); // Usa a sessão existente do login.
         const usuario = resposta?.data?.user; // Extrai o usuário da resposta quando ele existe.
         if (usuario) { // Preenche os campos se a pessoa estiver autenticada.
@@ -782,3 +798,5 @@ document.querySelector("#voltar-da-conta").addEventListener("click", (evento) =>
     evento.preventDefault(); // Impede que o link abra Notícias quando há uma página anterior.
     window.history.back(); // Volta preservando o histórico do navegador.
 }); // Encerra a ação de voltar.
+
+})();

@@ -1,3 +1,22 @@
+function renderizarTextoComFontes(elemento, texto) {
+  elemento.replaceChildren();
+  const padrao = /https?:\/\/[^\s<>]+/g;
+  let inicio = 0;
+  for (const resultado of texto.matchAll(padrao)) {
+    const endereco = resultado[0].replace(/[.,;!?]+$/, '');
+    elemento.append(document.createTextNode(texto.slice(inicio, resultado.index)));
+    const link = document.createElement('a');
+    link.href = endereco;
+    link.textContent = endereco;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    link.style.overflowWrap = 'anywhere';
+    elemento.append(link);
+    inicio = resultado.index + endereco.length;
+  }
+  elemento.append(document.createTextNode(texto.slice(inicio)));
+}
+
 (function () {
   'use strict';
 
@@ -531,7 +550,7 @@ const clienteNoticias = window.clienteCabecalho; // Reusa a sessão do cabeçalh
     assinaturaConversa = ''; // Solicita uma conversa nova para este post.
     const exemplo = exemplos.some(registro => registro.id === item.id); // Identifica quando a conversa é ilustrativa.
     pegar('comunidade-post-autor').textContent = item.autor + ' · ' + (exemplo ? 'Exemplo' : formatoData.format(new Date(item.criado_em))); // Mostra autoria e horário.
-    pegar('comunidade-post-texto').textContent = item.texto; // Exibe o conteúdo completo.
+    renderizarTextoComFontes(pegar('comunidade-post-texto'), item.texto); // Exibe o conteúdo completo.
     const linkMapa = pegar('comunidade-ver-no-mapa'); // Encontra o atalho do ponto marcado.
     linkMapa.hidden = !Number.isFinite(item.latitude) || !Number.isFinite(item.longitude); // Publicações comuns não têm um ponto.
     if (!linkMapa.hidden) linkMapa.href = 'mapa2.html?publicacao=' + encodeURIComponent(item.id); // Abre o marcador pelo ID compartilhado.
@@ -569,7 +588,8 @@ const clienteNoticias = window.clienteCabecalho; // Reusa a sessão do cabeçalh
     if (!verPosts && dados.length) await completarAutores(dados); // Busca os perfis dos comentários reais.
     if (revisao !== revisaoFeed) return; // Preserva a visão escolhida durante a consulta.
     aviso.textContent = falha ? 'Não foi possível carregar as publicações compartilhadas.' : sessao ? '' : 'Entre para publicar e comentar.'; // Informa como acessar o conteúdo real.
-    const data = [...dados, ...(verPosts ? exemplos : [...lerComentariosTeste().reverse(), ...comentariosExemplo])]; // Mantém os exemplos depois dos registros reais.
+    const data = dados; // O feed público contém somente registros reais.
+    if (!falha && sessao && !data.length) aviso.textContent = verPosts ? 'Ainda não há notícias da comunidade.' : 'Ainda não há comentários na comunidade.';
     const assinatura = modo + ':' + JSON.stringify(data.map(item => [item.id, item.autor, item.avatar])); // Detecta mudanças em um feed de registros imutáveis.
     if (assinatura === assinaturaFeed) return; // Evita substituir controles em foco.
     assinaturaFeed = assinatura; // Guarda a seleção já exibida.

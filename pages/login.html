@@ -11,7 +11,7 @@
     <link rel="icon" href="../assets/Favicon.png?v=2" type="image/png"> <!-- Define o favicon PNG da aba e usa uma versão para atualizar o cache do navegador. -->
 
     <!-- Caminho relativo à localização deste HTML. -->
-    <link rel="stylesheet" href="../css/login.css">
+    <link rel="stylesheet" href="../css/login.css?v=0a39a4e264">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -27,7 +27,7 @@
 <body>
     <!-- Conteúdo principal da página. -->
     <main class="container" aria-label="Acesso à conta">
-        <!-- Abre Notícias no fluxo local do protótipo. -->
+        <!-- A sessão é validada antes de abrir Notícias. -->
         <form action="noticias.html">
             <!-- Caixa principal do formulário. -->
             <a href="../index.html" aria-label="Ir para a página inicial">
@@ -76,11 +76,11 @@
 
             </button>
             <a class="criar-conta" href="createAccount.html">Criar conta</a>
-        </form>
+        <p style="font-size:.8rem;text-align:center"><a href="termos.html" style="color:inherit">Termos de uso</a> · <a href="privacidade.html" style="color:inherit">Privacidade</a></p></form>
         
     </main>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.89.0/dist/umd/supabase.js"></script>
-    <script src="../js/login.js"></script>
+    <script src="../js/login.js?v=7c27c0afd9"></script>
 </body>
 
 </html>

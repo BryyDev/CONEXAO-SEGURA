@@ -10,7 +10,11 @@ document.getElementById('mapa2-voltar')?.addEventListener('click', evento => { /
   window.history.back(); // Volta para a página anterior do site.
 }); // Encerra a configuração do atalho.
 
-(() => {
+(async () => {
+  // A sessão identifica somente o espaço local; autorização continua no Supabase.
+  let idLocal;
+  try { idLocal = (await window.clienteCabecalho?.auth.getSession())?.data?.session?.user?.id; } catch {}
+  const localStorage = window.criarArmazenamentoPrivado(idLocal);
   // Controlador da página: conecta os controles do HTML aos módulos do mapa.
   // Os módulos de mapa, camadas e dados devem carregar antes deste arquivo.
   // A visão ampla inicia a aproximação até a posição autorizada; MapLibre usa [longitude, latitude].
@@ -2757,4 +2761,12 @@ document.getElementById('mapa2-voltar')?.addEventListener('click', evento => { /
       else acoes[acao]?.();
     });
   });
+  const acaoInicial = new URLSearchParams(window.location.search).get('acao');
+  if (['rotas', 'alertas', 'contato-emergencia', 'transporte-publico'].includes(acaoInicial)) {
+    acoes[acaoInicial]();
+  } else if (['apoio', 'reportar'].includes(acaoInicial)) {
+    // These need a loaded map; MapLibre's load event fires once.
+    if (mapa?.loaded()) acoes[acaoInicial]();
+    else mapa?.once('load', () => acoes[acaoInicial]());
+  }
 })();

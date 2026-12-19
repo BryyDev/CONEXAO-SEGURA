@@ -12,28 +12,29 @@
     href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap"
   >
   <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@3.6.2/dist/maplibre-gl.css">
-  <link rel="stylesheet" href="../css/mapa2-app.css?v=20">
+  <link rel="stylesheet" href="../css/mapa2-app.css?v=c4cc2d4899">
 
   <!-- Carregue o MapLibre e os módulos antes do controlador principal, que usa suas funções globais. -->
+<script src="../../js/perfil-storage.js?v=b968c33d37" defer></script>
   <script src="https://unpkg.com/maplibre-gl@3.6.2/dist/maplibre-gl.js" defer></script>
-  <script src="../js/mapa2.js?v=2" defer></script>
-  <script src="../js/mapa2-iluminacao.js" defer></script>
+  <script src="../js/mapa2.js?v=586e765cbe" defer></script>
+  <script src="../js/mapa2-iluminacao.js?v=4a41f16883" defer></script>
 
   <!-- Ocorrências usam um instantâneo agregado da SSP; atualize os pontos de alagamento com o script Node, pois o WFS bloqueia fetch no navegador. -->
-  <script src="../js/mapa2-ocorrencias-dados.js" defer></script>
-  <script src="../js/mapa2-ocorrencias.js?v=2" defer></script>
-  <script src="../js/mapa2-alagamentos-dados.js" defer></script>
-  <script src="../js/mapa2-alagamentos.js" defer></script>
-  <script src="../js/mapa2-noticias-locais.js?v=9" defer></script>
-  <script src="../js/mapa2-noticias-api.js" defer></script>
-  <script src="../js/mapa2-alertas-locais.js?v=1" defer></script>
-  <script src="../js/mapa2-clima.js" defer></script>
-  <script src="../js/mapa2-zonas.js" defer></script>
+  <script src="../js/mapa2-ocorrencias-dados.js?v=18309194ec" defer></script>
+  <script src="../js/mapa2-ocorrencias.js?v=b8ada12471" defer></script>
+  <script src="../js/mapa2-alagamentos-dados.js?v=7cedc24ae0" defer></script>
+  <script src="../js/mapa2-alagamentos.js?v=2bba91118e" defer></script>
+  <script src="../js/mapa2-noticias-locais.js?v=59c9e36625" defer></script>
+  <script src="../js/mapa2-noticias-api.js?v=692dd9a08f" defer></script>
+  <script src="../js/mapa2-alertas-locais.js?v=31d4388b0a" defer></script>
+  <script src="../js/mapa2-clima.js?v=c90b422cf2" defer></script>
+  <script src="../js/mapa2-zonas.js?v=501f816ed1" defer></script>
 
   <!-- O controlador deve ser o último script para encontrar os módulos anteriores já carregados. -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.89.0/dist/umd/supabase.js" defer></script>
-  <script src="../../js/header-conta.js" defer></script> <!-- Sincroniza a sessão deste cabeçalho. -->
-  <script src="../js/mapa2-app.js?v=23" defer></script>
+  <script src="../../js/header-conta.js?v=39a40689f5" defer></script> <!-- Sincroniza a sessão deste cabeçalho. -->
+  <script src="../js/mapa2-app.js?v=d82bcbb884" defer></script>
 
   <!-- EmailJS usa chave pública; os modelos devem manter To Email e Reply To fixos. -->
   <meta

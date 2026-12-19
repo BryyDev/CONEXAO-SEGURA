@@ -1,116 +1,14 @@
-<!DOCTYPE html> <!-- Indica que o documento usa HTML5. -->
-<html lang="pt-BR"> <!-- Define o idioma principal da página. -->
-<head> <!-- Reúne as configurações e os recursos do documento. -->
-    <meta charset="utf-8"> <!-- Informa ao navegador uma configuração da página. -->
-    <meta name="viewport" content="width=device-width, initial-scale=1"> <!-- Informa ao navegador uma configuração da página. -->
-    <title>Termos de Uso | Conexão Segura</title> <!-- Define o título mostrado na aba do navegador. -->
-    <link rel="icon" href="../assets/Favicon.png" type="image/png"> <!-- Carrega a fonte, o ícone da aba ou a folha de estilos indicada. -->
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700&display=swap"> <!-- Carrega a fonte, o ícone da aba ou a folha de estilos indicada. -->
-    <link rel="stylesheet" href="../css/termos.css"> <!-- Carrega a fonte, o ícone da aba ou a folha de estilos indicada. -->
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.89.0/dist/umd/supabase.js" defer></script> <!-- Carrega o cliente de autenticação. -->
-  <script src="../js/header-conta.js" defer></script> <!-- Sincroniza a sessão deste cabeçalho. -->
-</head> <!-- Encerra o elemento head. -->
-<body id="inicio"> <!-- Inicia o conteúdo visível da página. -->
-    <header class="termos-cabecalho"> <!-- Exibe a marca, o menu principal e as ações da conta. -->
-        <div class="termos-limite termos-navegacao"> <!-- Agrupa o conteúdo deste bloco. -->
-            <a href="../index.html"><img src="../assets/Elementos/termos-logooriginalbrancacopiadadomapa.png" width="124" height="67" alt="Conexão Segura"></a> <!-- Abre a seção ou página indicada pelo link. -->
-            <nav aria-label="Principal"> <!-- Agrupa links em uma região de navegação identificável. -->
-                <a href="../index.html">Início</a> <!-- Abre a seção ou página indicada pelo link. -->
-                <a href="ferramentas.html">Ferramentas</a> <!-- Abre a seção ou página indicada pelo link. -->
-                <a href="noticias.html">Notícias</a> <!-- Abre a seção ou página indicada pelo link. -->
-                <a href="../mapa2/pages/mapa2.html">Mapa</a> <!-- Abre a seção ou página indicada pelo link. -->
-                <a href="SobreNós.html">Sobre</a> <!-- Abre a seção ou página indicada pelo link. -->
-                <a href="contato.html">Contato</a> <!-- Abre a seção ou página indicada pelo link. -->
-                <a href="../pages/login.html" data-conta-acao="../pages/login.html">Entrar</a> <!-- Alterna entre entrar e sair da conta. -->
-            </nav> <!-- Encerra o elemento nav. -->
-        </div> <!-- Fecha o agrupamento. -->
-    </header> <!-- Encerra o elemento header. -->
-    <main> <!-- Inicia o conteúdo principal. -->
-        <section class="hero" aria-labelledby="titulo-termos"> <!-- Organiza uma seção temática da página. -->
-            <div class="termos-limite termos-abertura"> <!-- Agrupa o conteúdo deste bloco. -->
-                <div> <!-- Insere o elemento div. -->
-                    <p class="crumb"><a href="../index.html">Início</a> / Termos de Uso</p> <!-- Apresenta o texto deste bloco. -->
-                    <p class="selo">Transparência em cada conexão.</p> <!-- Apresenta o texto deste bloco. -->
-                    <h1 id="titulo-termos">Termos de Uso</h1> <!-- Apresenta o título principal da página. -->
-                    <p class="introducao">Leia com calma: aqui explicamos como usar o Conexão Segura, quais são seus direitos e deveres e, principalmente, os limites e os riscos do serviço. Nenhuma ferramenta elimina todos os riscos, e queremos que você saiba disso antes de começar.</p> <!-- Apresenta o texto deste bloco. -->
-                    <ul class="pills" aria-label="Informações do documento"> <!-- Agrupa os itens da lista. -->
-                        <li class="pill"><img src="../assets/Elementos/termos-iconefile.svg" alt="">Versão 1.0 — minuta</li> <!-- Apresenta um item da lista. -->
-                        <li class="pill"><img src="../assets/Elementos/termos-iconecalendar.svg" alt="">Vigência: [a definir]</li> <!-- Apresenta um item da lista. -->
-                        <li class="pill"><img src="../assets/Elementos/termos-iconeclock.svg" alt="">Leitura: cerca de 8 min</li> <!-- Apresenta um item da lista. -->
-                    </ul> <!-- Encerra o elemento ul. -->
-                </div> <!-- Fecha o agrupamento. -->
-                <img class="shield" src="../assets/Elementos/termos-ilustracaoescudo.svg" alt=""> <!-- Carrega o recurso visual local e reserva o espaço de exibição. -->
-            </div> <!-- Fecha o agrupamento. -->
-        </section> <!-- Fecha a seção. -->
-        <div class="termos-limite termos-conteudo"> <!-- Agrupa o conteúdo deste bloco. -->
-            <section aria-labelledby="titulo-resumo"> <!-- Organiza uma seção temática da página. -->
-                <p class="kick">Resumo rápido</p> <!-- Apresenta o texto deste bloco. -->
-                <h2 id="titulo-resumo">O essencial, em 1 minuto</h2> <!-- Apresenta o título da seção. -->
-                <p class="sub">Um resumo em linguagem simples. Ele não substitui os termos completos logo abaixo.</p> <!-- Apresenta o texto deste bloco. -->
-                <div class="cards5" id="cards5"></div> <!-- Agrupa o conteúdo deste bloco. -->
-            </section> <!-- Fecha a seção. -->
-            <div class="layout"> <!-- Agrupa o conteúdo deste bloco. -->
-                <aside aria-label="Índice e serviços de emergência"> <!-- Insere o elemento aside. -->
-                    <nav class="toc" aria-labelledby="titulo-indice"> <!-- Agrupa links em uma região de navegação identificável. -->
-                        <h2 id="titulo-indice">Nesta página</h2> <!-- Apresenta o título da seção. -->
-                        <div id="toc"></div> <!-- Insere o elemento div. -->
-                    </nav> <!-- Encerra o elemento nav. -->
-                    <section class="emerg" aria-labelledby="titulo-emergencia"> <!-- Organiza uma seção temática da página. -->
-                        <h2 id="titulo-emergencia"><img src="../assets/Elementos/termos-iconealert.svg" alt="">Em perigo agora?</h2> <!-- Apresenta o título da seção. -->
-                        <p>Não use o app: ligue.</p> <!-- Apresenta o texto deste bloco. -->
-                        <div id="emergencia-numeros"></div> <!-- Insere o elemento div. -->
-                    </section> <!-- Fecha a seção. -->
-                </aside> <!-- Encerra o elemento aside. -->
-                <article class="doc" aria-label="Termos completos"> <!-- Isola o conteúdo de um cartão. -->
-                    <div class="minuta"> <!-- Agrupa o conteúdo deste bloco. -->
-                        <img src="../assets/Elementos/termos-iconeinfo.svg" alt=""> <!-- Carrega o recurso visual local e reserva o espaço de exibição. -->
-                        <div> <!-- Insere o elemento div. -->
-                            <strong>Minuta para revisão jurídica</strong> <!-- Insere o elemento strong. -->
-                            <p>Modelo de trabalho elaborado para o projeto. Os campos entre [colchetes], como razão social, CPF/CNPJ, e-mails, foro e data de vigência, precisam ser preenchidos, e o texto deve ser revisado por um(a) advogado(a) antes da publicação.</p> <!-- Apresenta o texto deste bloco. -->
-                        </div> <!-- Fecha o agrupamento. -->
-                    </div> <!-- Fecha o agrupamento. -->
-                    <div class="alert"> <!-- Agrupa o conteúdo deste bloco. -->
-                        <h2><img src="../assets/Elementos/termos-iconealert1.svg" alt="">Leia com atenção: o Conexão Segura ajuda, mas não elimina riscos.</h2> <!-- Apresenta o título da seção. -->
-                        <p>Mapas, rotas e alertas são um apoio à sua decisão. Eles podem estar errados ou desatualizados, e acidentes e imprevistos podem acontecer mesmo que você siga as orientações do serviço. Se estiver em perigo, ligue para os serviços de emergência.</p> <!-- Apresenta o texto deste bloco. -->
-                        <div class="chips" id="chipsTop"></div> <!-- Agrupa o conteúdo deste bloco. -->
-                    </div> <!-- Fecha o agrupamento. -->
-                    <div id="secs"></div> <!-- Insere o elemento div. -->
-                    <section class="cta" aria-labelledby="titulo-cta"> <!-- Organiza uma seção temática da página. -->
-                        <h2 id="titulo-cta">Entendeu o essencial?</h2> <!-- Apresenta o título da seção. -->
-                        <p>Ao continuar usando o Conexão Segura, você declara que leu e concorda com estes termos. Se algo não ficou claro, fale com a gente antes de usar o serviço.</p> <!-- Apresenta o texto deste bloco. -->
-                        <div class="termos-acoes"> <!-- Agrupa o conteúdo deste bloco. -->
-                            <a class="btn alt" href="contato.html">Fale conosco</a> <!-- Abre a seção ou página indicada pelo link. -->
-                            <a class="btn ghost" href="../index.html">← Voltar ao início</a> <!-- Abre a seção ou página indicada pelo link. -->
-                        </div> <!-- Fecha o agrupamento. -->
-                        <small>Versão 1.0 (minuta) · Última atualização: [data de vigência]</small> <!-- Insere o elemento small. -->
-                    </section> <!-- Fecha a seção. -->
-                </article> <!-- Fecha o cartão. -->
-            </div> <!-- Fecha o agrupamento. -->
-        </div> <!-- Fecha o agrupamento. -->
-    </main> <!-- Fecha o conteúdo principal. -->
-    <footer class="termos-rodape" id="contato"> <!-- Agrupa navegação e informações do rodapé. -->
-        <div class="termos-limite"> <!-- Agrupa o conteúdo deste bloco. -->
-            <div class="termos-rodape-colunas"> <!-- Agrupa o conteúdo deste bloco. -->
-                <div> <!-- Insere o elemento div. -->
-                    <h2>Conexão Segura</h2> <!-- Apresenta o título da seção. -->
-                    <p>Informação e ferramentas para escolher caminhos mais seguros no seu dia a dia.</p> <!-- Apresenta o texto deste bloco. -->
-                </div> <!-- Fecha o agrupamento. -->
-                <nav aria-label="Explorar"> <!-- Agrupa links em uma região de navegação identificável. -->
-                    <h2>Explorar</h2> <!-- Apresenta o título da seção. -->
-                    <a href="../index.html">Início</a> <!-- Abre a seção ou página indicada pelo link. -->
-                    <a href="ferramentas.html">Ferramentas</a> <!-- Abre a seção ou página indicada pelo link. -->
-                    <a href="noticias.html">Notícias</a> <!-- Abre a seção ou página indicada pelo link. -->
-                    <a href="../mapa2/pages/mapa2.html">Mapa</a> <!-- Abre a seção ou página indicada pelo link. -->
-                </nav> <!-- Encerra o elemento nav. -->
-                <nav aria-label="Informações legais"> <!-- Agrupa links em uma região de navegação identificável. -->
-                    <h2>Informações legais</h2> <!-- Apresenta o título da seção. -->
-                    <a href="#sec-7">Política de Privacidade</a> <!-- Abre a seção ou página indicada pelo link. -->
-                    <a href="#inicio" aria-current="page">Termos de Uso</a> <!-- Abre a seção ou página indicada pelo link. -->
-                </nav> <!-- Encerra o elemento nav. -->
-            </div> <!-- Fecha o agrupamento. -->
-            <p class="termos-direitos">© 2026 Conexão Segura. Todos os direitos reservados.</p> <!-- Apresenta o texto deste bloco. -->
-        </div> <!-- Fecha o agrupamento. -->
-    </footer> <!-- Encerra o elemento footer. -->
-    <script src="../js/termos.js" defer></script> <!-- Executa o código da página após a leitura do HTML. -->
-</body> <!-- Encerra o elemento body. -->
-</html> <!-- Encerra o elemento html. -->
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Termos de uso | Conexão Segura</title><meta name="description" content="Termos de uso do Conexão Segura."><link rel="icon" href="../assets/Favicon.png"><link rel="stylesheet" href="../css/informacoes.css?v=ca178a49d9">
+<!-- publicacao-social -->
+<link rel="canonical" href="https://conexao-segura-gold.vercel.app/pages/termos.html">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:site_name" content="Conexão Segura">
+<meta property="og:title" content="Termos de uso | Conexão Segura">
+<meta property="og:description" content="Termos de uso do Conexão Segura.">
+<meta property="og:url" content="https://conexao-segura-gold.vercel.app/pages/termos.html">
+<meta property="og:image" content="https://conexao-segura-gold.vercel.app/assets/index/background-desktop.png">
+<meta property="og:image:alt" content="Conexão Segura: informação para planejar seus caminhos">
+<meta name="twitter:card" content="summary_large_image">
+<!-- fim-publicacao-social -->
+</head><body><main><nav aria-label="Navegação"><a href="../index.html">Início</a><a href="mapa2.html">Mapa</a><a href="contato.html">Contato</a></nav><h1>Termos de uso</h1><p>Versão 1.0 · Atualizados em 18/12/2026.</p><p>O Conexão Segura é um projeto educacional em evolução, mantido pela equipe Conexão Segura. Contato: <a href="mailto:equipe.conexaosegura@gmail.com">equipe.conexaosegura@gmail.com</a>.</p><h2>Finalidade e limites</h2><p>O serviço reúne notícias, relatos da comunidade, mapas e planejamento de trajetos. Estimativas históricas, pontos de apoio e relatos não garantem condições atuais nem um caminho livre de riscos. Confira data, fonte e informações oficiais antes de decidir. O serviço não substitui atendimento de emergência.</p><h2>Sua conta</h2><p>Guarde suas credenciais e use apenas a sua conta. Alguns recursos exigem login. Nome e e-mail podem ser atualizados em Minha conta; dados adicionais e preferências podem ser exclusivos deste navegador. Veja a <a href="privacidade.html">Política de Privacidade</a>.</p><h2>Participação na comunidade</h2><p>Publique informações com contexto, data e localização. Cite a fonte de notícias e tenha autorização para fotos e outros conteúdos. Identifique imagens ilustrativas. Não publique ameaças, discriminação, spam, acusações sem fundamento ou dados privados de terceiros. A autoria é vinculada à conta conectada.</p><p>Relatos podem conter erros ou estar desatualizados. A presença ou ausência de um marcador não comprova que um local seja perigoso ou seguro. A equipe pode analisar denúncias e retirar conteúdo incompatível com estas regras.</p><h2>Exclusão e contato</h2><p>Suas publicações podem ser excluídas em Minha conta → Meus posts. Para solicitar encerramento de conta, correção de dados, revisão de conteúdo ou relatar problemas, escreva ao contato da equipe. Não há exclusão automática de conta pelo formulário de perfil.</p><h2>Disponibilidade</h2><p>O funcionamento depende de internet e de serviços externos de autenticação, mapas, rotas, notícias e e-mail. Eles podem falhar ou atrasar. Não dependa exclusivamente do aplicativo em uma situação de risco. Recursos em evolução podem mudar; confira os avisos e a versão destes termos ao voltar ao serviço.</p><section><p><a href="termos.html">Termos de uso</a> · <a href="privacidade.html">Privacidade</a> · <a href="acessibilidade.html">Acessibilidade</a></p></section></main></body></html>

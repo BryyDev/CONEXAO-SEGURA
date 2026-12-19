@@ -8,11 +8,23 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="shortcut icon" href="../assets/Favicon.png" type="image/x-icon">
-  <link rel="stylesheet" href="../css/noticias.css?v=24">
-  <link rel="stylesheet" href="../css/cabecalho-interno.css"> <!-- Compartilha o cabeçalho usado em Ferramentas. -->
+  <link rel="stylesheet" href="../css/noticias.css?v=1f24767be0">
+  <link rel="stylesheet" href="../css/cabecalho-interno.css?v=57c03fedc8"> <!-- Compartilha o cabeçalho usado em Ferramentas. -->
   <!-- MAPA: estilos padrão da biblioteca MapLibre + o CSS do mapa deste site -->
   <link href="https://unpkg.com/maplibre-gl@3.6.2/dist/maplibre-gl.css" rel="stylesheet">
-  <link rel="stylesheet" href="../css/mapa.css?v=1">
+  <link rel="stylesheet" href="../css/mapa.css?v=08a4696084">
+<!-- publicacao-social -->
+<link rel="canonical" href="https://conexao-segura-gold.vercel.app/pages/noticias.html">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:site_name" content="Conexão Segura">
+<meta property="og:title" content="Notícias | Conexão Segura">
+<meta property="og:description" content="Notícias da comunidade, mapas e planejamento de trajetos. Confira as fontes e os limites das informações.">
+<meta property="og:url" content="https://conexao-segura-gold.vercel.app/pages/noticias.html">
+<meta property="og:image" content="https://conexao-segura-gold.vercel.app/assets/index/background-desktop.png">
+<meta property="og:image:alt" content="Conexão Segura: informação para planejar seus caminhos">
+<meta name="twitter:card" content="summary_large_image">
+<!-- fim-publicacao-social -->
 </head>
 <body>
 
@@ -28,7 +40,7 @@
       <!-- Link da página atual; aria-current avisa que é a página onde o usuário está -->
       <a href="noticias.html" aria-current="page">Notícias</a>
       <!-- Rola até a seção do mapa (id="mapa") -->
-      <a href="../mapa2/pages/mapa2.html">Mapa</a>
+      <a href="mapa2.html">Mapa</a>
       <!-- Leva para a página "Sobre nós" -->
       <a href="./SobreNós.html">Sobre</a>
       <!-- Abre a página de contato. -->
@@ -55,7 +67,7 @@
         <a href="../index.html">Início</a>
         <a href="./ferramentas.html">Ferramentas</a>
         <a href="noticias.html" aria-current="page">Notícias</a>
-        <a href="../mapa2/pages/mapa2.html">Mapa</a>
+        <a href="mapa2.html">Mapa</a>
         <a href="./SobreNós.html">Sobre</a>
         <a href="contato.html">Contato</a>
       </nav>
@@ -63,19 +75,8 @@
   <!-- Fecha o cabeçalho -->
   </header>
 
-  <!-- BARRA AO VIVO: cada item é um botão. A classe "active" (fundo azul) fica só no item selecionado; quem troca é o JavaScript no fim da página. -->
   <!-- role="group" agrupa os botões; aria-label descreve o grupo para leitores de tela -->
-  <div class="live-bar" role="group" aria-label="Status ao vivo">
-    <!-- Item já selecionado (active); aria-pressed="true" informa que está ligado -->
-    <button type="button" class="live-item active" aria-pressed="true">AO VIVO</button>
-    <!-- Item desligado (aria-pressed="false") -->
-    <button type="button" class="live-item" aria-pressed="false">LINHA COM ACESSO</button>
-    <!-- Item desligado: alagamentos -->
-    <button type="button" class="live-item" aria-pressed="false">ALAGAMENTO EM VIA PRINCIPAL</button>
-    <!-- Item desligado: obras -->
-    <button type="button" class="live-item" aria-pressed="false">RUAS EM OBRAS</button>
-  <!-- Fecha a barra ao vivo -->
-  </div>
+  <p class="live-bar">Confira a data e a fonte de cada notícia. Relatos da comunidade podem estar desatualizados.</p>
 
   <!-- Abre a área principal da página; "container" centraliza e limita a largura -->
   <main class="container">
@@ -134,13 +135,13 @@
       <!-- Caixa que organiza os 4 atalhos lado a lado -->
       <div class="quick">
         <!-- Atalho 1: ícone de ônibus + texto -->
-        <a href="#" class="quick-card"><span class="icon-box"><img src="../assets/noticias-mapa/Bus.png" alt=""></span>STATUS DO TRANSPORTE</a>
+        <a href="mapa2.html?acao=transporte-publico" class="quick-card"><span class="icon-box"><img src="../assets/noticias-mapa/Bus.png" alt=""></span>STATUS DO TRANSPORTE</a>
         <!-- Atalho 2: ícone de navegação + texto -->
-        <a href="#" class="quick-card"><span class="icon-box"><img src="../assets/noticias-mapa/Near Me.png" alt=""></span>ROTAS MAIS SEGURAS</a>
+        <a href="mapa2.html?acao=rotas" class="quick-card"><span class="icon-box"><img src="../assets/noticias-mapa/Near Me.png" alt=""></span>ROTAS MAIS SEGURAS</a>
         <!-- Atalho 3: ícone de marcador de mapa + texto -->
-        <a href="#" class="quick-card"><span class="icon-box"><img src="../assets/noticias-mapa/Place Marker.png" alt=""></span>PONTOS DE APOIO</a>
+        <a href="mapa2.html?acao=apoio" class="quick-card"><span class="icon-box"><img src="../assets/noticias-mapa/Place Marker.png" alt=""></span>PONTOS DE APOIO</a>
         <!-- Atalho 4: ícone de escudo + texto -->
-        <a href="#" class="quick-card"><span class="icon-box"><img src="../assets/noticias-mapa/Shield.png" alt=""></span>DICAS DE SEGURANÇA</a>
+        <a href="orientacoes.html" class="quick-card"><span class="icon-box"><img src="../assets/noticias-mapa/Shield.png" alt=""></span>DICAS DE SEGURANÇA</a>
       <!-- Fecha a caixa de atalhos -->
       </div>
     <!-- Fecha a seção -->
@@ -261,31 +262,9 @@
         <!-- Título; <br> quebra a linha e <em> dá ênfase (o CSS provavelmente colore) -->
         <h2>A segurança continua<br><em>além do seu caminho.</em></h2>
         <!-- Parágrafo explicativo -->
-        <p>Acompanhe o Conexão Segura nas redes sociais e fique por dentro de notícias, informações e iniciativas que ajudam a construir cidades mais seguras para todas.</p>
+        <p>Converse com a equipe e participe da construção de comunidades mais informadas.</p>
         <!-- Caixa que agrupa os cards das redes -->
-        <div class="social">
-          <!-- Card do Instagram (troque "#" pelo link do perfil) -->
-          <a href="#" class="social-card">
-            <!-- Caixa do ícone; dentro, o logo do Instagram desenhado em SVG: quadrado arredondado, círculo (lente) e ponto (flash) -->
-            <span class="social-icon"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#fff" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="#fff"/></svg></span>
-            <!-- Nome da rede em negrito e descrição pequena -->
-            <span><strong>Instagram</strong><small>Informação, novidades e conscientização.</small></span>
-            <!-- Seta verde apontando para a direita -->
-            <svg class="arrow" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#3ddc97" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-          <!-- Fecha o card do Instagram -->
-          </a>
-          <!-- Card do YouTube (troque "#" pelo link do canal) -->
-          <a href="#" class="social-card">
-            <!-- Ícone do YouTube em SVG: retângulo arredondado com triângulo de "play" -->
-            <span class="social-icon"><svg viewBox="0 0 24 24" width="24" height="24" fill="#fff" aria-hidden="true"><path d="M21.6 7.2a2.5 2.5 0 0 0-1.8-1.8C18.2 5 12 5 12 5s-6.2 0-7.8.4A2.5 2.5 0 0 0 2.4 7.2C2 8.8 2 12 2 12s0 3.2.4 4.8a2.5 2.5 0 0 0 1.8 1.8C5.8 19 12 19 12 19s6.2 0 7.8-.4a2.5 2.5 0 0 0 1.8-1.8c.4-1.6.4-4.8.4-4.8s0-3.2-.4-4.8zM10 15V9l5.2 3z"/></svg></span>
-            <!-- Nome e descrição -->
-            <span><strong>YouTube</strong><small>Conteúdos, projetos e discussões sobre segurança.</small></span>
-            <!-- Seta verde -->
-            <svg class="arrow" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#3ddc97" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-          <!-- Fecha o card do YouTube -->
-          </a>
-        <!-- Fecha a caixa das redes -->
-        </div>
+        <div class="social"><a class="social-card" href="contato.html"><span><strong>Fale com a equipe</strong><small>Dúvidas, sugestões e problemas no site.</small></span></a></div>
         <!-- Slogan final -->
         <p class="slogan">Mais informação. Mais conexão. Mais segurança.</p>
       <!-- Fecha a coluna do texto -->
@@ -373,8 +352,8 @@
         <h4>Explorar</h4>
         <!-- Links do site -->
         <a href="../index.html">Início</a>
-        <a href="#ferramentas">Ferramentas</a>
-        <a href="#mapa">Mapa</a>
+        <a href="ferramentas.html">Ferramentas</a>
+        <a href="mapa2.html">Mapa</a>
         <a href="noticias.html">Notícias</a>
       <!-- Fecha a coluna 2 -->
       </div>
@@ -386,7 +365,7 @@
         <a href="SobreNós.html">Sobre o Conexão Segura</a>
         <!-- Links ainda sem destino ("#") -->
         <a href="contato.html#duvidas">Perguntas frequentes</a>
-        <a href="#">Acessibilidade</a>
+        <a href="acessibilidade.html">Acessibilidade</a>
       <!-- Fecha a coluna 3 -->
       </div>
       <!-- Coluna 4: acesso à página de contato. -->
@@ -406,7 +385,7 @@
       <!-- Aviso de direitos autorais -->
       <span>© 2026 Conexão Segura. Todos os direitos reservados.</span>
       <!-- Links legais lado a lado -->
-      <span><a href="#">Política de Privacidade</a><a href="#">Termos de Uso</a></span>
+      <span><a href="privacidade.html">Política de Privacidade</a><a href="termos.html">Termos de Uso</a></span>
     <!-- Fecha a linha final -->
     </div>
   <!-- Fecha o rodapé -->
@@ -414,11 +393,11 @@
 
   <!-- Carrega o JavaScript no fim do body (assim o HTML já existe quando o script roda). Ele cuida dos filtros, curtidas, comentários e barra ao vivo -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.89.0/dist/umd/supabase.js"></script>
-  <script src="../js/header-conta.js"></script> <!-- Sincroniza a sessão deste cabeçalho. -->
-  <script src="../js/noticias.js?v=24"></script>
+  <script src="../js/header-conta.js?v=39a40689f5"></script> <!-- Sincroniza a sessão deste cabeçalho. -->
+  <script src="../js/noticias.js?v=33afeea93e"></script>
   <!-- MAPA: primeiro a biblioteca MapLibre e depois o mapa.js (a biblioteca precisa vir ANTES) -->
   <script src="https://unpkg.com/maplibre-gl@3.6.2/dist/maplibre-gl.js"></script>
-  <script src="../js/mapa.js?v=1"></script>
+  <script src="../js/mapa.js?v=e8ae07ca63"></script>
 <!-- Fecha o corpo -->
 </body>
 <!-- Fecha o documento -->

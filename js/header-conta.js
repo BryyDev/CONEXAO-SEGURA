@@ -51,6 +51,7 @@ window.clienteCabecalho = window.supabase?.createClient( // Usa o mesmo projeto 
 
   auth.onAuthStateChange((evento, sessao) => { // Escuta a sessão inicial e alterações entre abas.
     const tinhaConta = Boolean(usuario); // Lembra se havia dados privados renderizados na página.
+    if (usuario?.id && sessao?.user?.id && usuario.id !== sessao.user.id) { window.location.reload(); return; }
     atualizar(sessao); // Reflete o estado atual no cabeçalho.
     if (evento === 'SIGNED_OUT' && tinhaConta && !saindo) window.location.reload(); // Limpa a interface se outra aba encerrou a sessão.
   }); // Encerra a escuta.

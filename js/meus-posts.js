@@ -8,7 +8,7 @@
   if (!painel) return;
   let pagina = 0, revisao = 0, carregando = false, conta;
   const ids = new Set();
-  const cliente = typeof clienteConta !== 'undefined' ? clienteConta : null;
+  const cliente = window.clientePerfil;
   const datas = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
 
   async function carregar(reiniciar = false) {
