@@ -614,7 +614,19 @@ const clienteNoticias = window.clienteCabecalho; // Reusa a sessão do cabeçalh
       acao.textContent = (verPosts ? 'Abrir comentários' : 'Ver publicação') + ' · ' + (item.publicacao ? 'Exemplo' : item.criado_em ? formatoData.format(new Date(item.criado_em)) : 'Exemplo'); // Exibe ação e horário.
       card.append(autor, texto, acao); // Organiza a prévia da interação.
       card.addEventListener('click', () => abrirPublicacao(publicacao)); // Abre o post e sua conversa.
-      lista.append(card); // Insere o item na visão atual.
+      const entrada = document.createElement('article');
+      entrada.className = 'comunidade-entrada';
+      entrada.append(card);
+      if (Number.isFinite(publicacao.latitude) && Math.abs(publicacao.latitude) <= 90
+          && Number.isFinite(publicacao.longitude) && Math.abs(publicacao.longitude) <= 180) {
+        const mapa = document.createElement('a');
+        mapa.className = 'noticia-link-mapa';
+        mapa.href = 'mapa2.html?publicacao=' + encodeURIComponent(publicacao.id);
+        mapa.setAttribute('aria-label', 'Ver no mapa o local desta publicação: ' + publicacao.texto.slice(0, 80));
+        mapa.innerHTML = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3V6Zm6-3v15M15 6v15" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Ver no mapa</span>';
+        entrada.append(mapa);
+      }
+      lista.append(entrada); // Mantém o link do mapa separado do botão da conversa.
     } // Encerra a montagem do feed.
   } // Encerra o carregamento.
 

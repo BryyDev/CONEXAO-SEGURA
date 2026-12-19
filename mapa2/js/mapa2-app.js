@@ -2329,6 +2329,10 @@ document.getElementById('mapa2-voltar')?.addEventListener('click', evento => { /
     // Sem armazenamento, a escolha será solicitada ao abrir a página.
   }
   async function iniciarLocalizacaoAoAbrir() {
+    // Um link de notícia tem prioridade sobre a centralização automática por GPS.
+    // O botão Localizar continua disponível para uma escolha explícita da pessoa.
+    const publicacaoInicial = new URLSearchParams(window.location.search).get('publicacao');
+    if (publicacaoInicial && /^[a-f0-9-]{36}$/i.test(publicacaoInicial)) return;
     // A permissão pertence ao navegador e continua válida em uma nova sessão/aba.
     // Não depende de cookies de preferências nem guarda coordenadas do usuário.
     if (navigator.permissions) {
@@ -2361,6 +2365,7 @@ document.getElementById('mapa2-voltar')?.addEventListener('click', evento => { /
   }
 
   function mostrarCamposRota(abertos) {
+    if (abertos) rota.hidden = false;
     if (abertos) {
       document.getElementById('mapa2-temas').hidden = true; // Abre só um painel por vez.
       document.querySelector('[data-acao="camadas"]').setAttribute('aria-expanded', 'false');
@@ -2370,9 +2375,22 @@ document.getElementById('mapa2-voltar')?.addEventListener('click', evento => { /
   }
 
   mostrarSidebar(false); // Deixa o mapa livre até a pessoa abrir o menu.
-  mostrarCamposRota(false); // Abre o mapa com o planejador recolhido.
+  mostrarCamposRota(false);
+  rota.hidden = true; // Mantém a visualização inicial livre de painéis de rota.
+  campoBusca.addEventListener('focus', () => { rota.hidden = false; });
+  rota.addEventListener('keydown', evento => {
+    if (evento.key === 'Escape') {
+      mostrarCamposRota(false);
+      rota.hidden = true;
+      document.querySelector('[data-acao="rotas"]')?.focus();
+    }
+  });
   menuToggle.addEventListener('click', () => mostrarSidebar(sidebar.hidden));
-  rotaToggle.addEventListener('click', () => mostrarCamposRota(camposRota.hidden));
+  rotaToggle.addEventListener('click', () => {
+    const abrir = camposRota.hidden;
+    mostrarCamposRota(abrir);
+    if (!abrir) { rota.hidden = true; document.querySelector('[data-acao="rotas"]')?.focus(); }
+  });
   sidebar.addEventListener('keydown', evento => {
     if (evento.key === 'Escape') mostrarSidebar(false);
   });

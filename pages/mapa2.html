@@ -34,7 +34,7 @@
   <!-- O controlador deve ser o último script para encontrar os módulos anteriores já carregados. -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.89.0/dist/umd/supabase.js" defer></script>
   <script src="../js/header-conta.js?v=39a40689f5" defer></script> <!-- Sincroniza a sessão deste cabeçalho. -->
-  <script src="../mapa2/js/mapa2-app.js?v=d82bcbb884" defer></script>
+  <script src="../mapa2/js/mapa2-app.js?v=22d9ead304" defer></script>
 
   <!-- EmailJS usa chave pública; os modelos devem manter To Email e Reply To fixos. -->
   <meta
@@ -341,7 +341,7 @@
       aria-label="Mapa do Estado de São Paulo"
     ></div>
     <!-- Formulário de busca, confirmação, cálculo e simulação de rotas. -->
-    <form class="mapa2-rota" id="mapa2-rota">
+    <form class="mapa2-rota" id="mapa2-rota" hidden>
       <button
         class="mapa2-rota-toggle"
         type="button"

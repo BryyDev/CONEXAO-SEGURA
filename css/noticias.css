@@ -1511,3 +1511,14 @@ button {
 
 #comunidade-post .comunidade-acoes #comunidade-excluir-post { color: #ffb8bd; }
 #comunidade-post .comunidade-acoes #comunidade-excluir-post[hidden] { display: none; }
+
+/* Atalho para a localização real da publicação, fora do botão de comentários. */
+.comunidade-entrada { min-width: 0; border: 1px solid #c4d4eb; border-radius: .75rem; overflow: hidden; background: #fff; }
+.comunidade-entrada .comunidade-item { border: 0; border-radius: 0; }
+.noticia-link-mapa:not([hidden]) { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 44px; padding: .6rem .9rem; border: 1px solid #c4d4eb; border-radius: .6rem; background: #edf5ff; color: #123d69; font-size: .85rem; font-weight: 600; text-decoration: none; transition: background .2s, color .2s; }
+.comunidade-entrada .noticia-link-mapa { margin: 0 .85rem .85rem; }
+.noticia-link-mapa svg { flex: 0 0 20px; width: 20px; height: 20px; }
+.noticia-link-mapa:hover { background: #123d69; color: #fff; }
+.noticia-link-mapa:focus-visible { outline: 3px solid #e7ac37; outline-offset: 2px; }
+#comunidade-ver-no-mapa { color: #123d69; }
+#comunidade-ver-no-mapa:hover { color: #fff; }

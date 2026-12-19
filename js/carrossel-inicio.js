@@ -9,8 +9,8 @@ const seletores = [
 
 const videos = [
     { arquivo: player.getAttribute('src'), rotulo: 'Pitch do Conexão Segura' },
-    { arquivo: null, rotulo: 'Vídeo 2' },
-    { arquivo: null, rotulo: 'Vídeo 3' },
+    { arquivo: './assets/index/conexao-segura-motion-mapas.mp4', rotulo: 'Conexão Segura — mapas' },
+    { arquivo: './assets/index/conexao-segura-noticias-comunidade.mp4', rotulo: 'Conexão Segura — notícias e comunidade' },
 ];
 let ativo = 0;
 

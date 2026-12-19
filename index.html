@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0"> <!-- Usa a largura do dispositivo sem impedir que a pessoa amplie a página. -->
     <meta name="description" content="Informação e ferramentas para escolher caminhos mais seguros no seu dia a dia."> <!-- Resume a finalidade da página inicial. -->
     <link rel="icon" href="./assets/Favicon.png" type="image/png"> <!-- Mantém o favicon PNG usado no restante do site. -->
-    <link rel="stylesheet" href="css/index.css?v=c86ecbb27b"> <!-- Carrega os estilos exclusivos da página inicial. -->
+    <link rel="stylesheet" href="css/index.css?v=973ba9d497"> <!-- Carrega os estilos exclusivos da página inicial. -->
     <link rel="preconnect" href="https://fonts.googleapis.com"> <!-- Antecipa a conexão com o serviço de fontes. -->
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin> <!-- Prepara a conexão que entrega os arquivos da fonte. -->
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;900&display=swap" rel="stylesheet"> <!-- Carrega somente os pesos de Poppins usados nesta página. -->
@@ -105,22 +105,58 @@
                 </section>
             </div> <!-- Encerra o fundo claro da seção. -->
         </section> <!-- Encerra a apresentação das ferramentas. -->
-        <section class="infos" id="noticias" aria-labelledby="titulo-noticias"> <!-- Organiza a área de notícias sem alterar seu conteúdo pendente. -->
-            <div class="h2text"> <!-- Mantém o alinhamento do título desta seção. -->
-                <h2 id="titulo-noticias">Informações que protegem.</h2> <!-- Identifica a seção de notícias. -->
-            </div> <!-- Encerra a área do título. -->
-            <div class="container"> <!-- Alinha as setas decorativas e a lista de cartões. -->
-                <span class="seta-noticias" aria-hidden="true"><img src="./assets/index/esquerda.svg" width="24" height="24" alt="" loading="lazy"></span> <!-- Mantém a seta visual sem apresentar uma ação que ainda não foi implementada. -->
-                <div class="lista-noticias" role="region" aria-label="Cartões de notícias; em telas menores, role para os lados" tabindex="0"> <!-- Permite rolar os cartões por toque e pelo teclado em telas menores. -->
-                    <div class="noticia direita"><img src="./assets/index/noticia-escolas.png" alt="Travessias próximas a escolas recebem reforço" loading="lazy" decoding="async"></div>
-                    <div class="noticia"><img src="./assets/index/noticia-onibus.png" alt="Pontos de ônibus recebem melhorias" loading="lazy" decoding="async"></div>
-                    <div class="noticia esquerda"><img src="./assets/index/noticia-pracas.png" alt="Praças recebem reforço na iluminação" loading="lazy" decoding="async"></div>
-                </div> <!-- Encerra a lista que pode rolar sem mover a página inteira. -->
-                <span class="seta-noticias" aria-hidden="true"><img src="./assets/index/direita.svg" width="24" height="24" alt="" loading="lazy"></span> <!-- Mantém a seta decorativa do design original. -->
-            </div> <!-- Encerra a composição dos cartões. -->
-            <img class="pontos-noticias" src="./assets/index/3 pontinhos.svg" alt="" aria-hidden="true" loading="lazy"> <!-- Mantém o indicador decorativo já usado na página. -->
-            <a href="./pages/noticias.html" class="tdsNoticias">Ver todas as Noticias</a> <!-- Oferece o acesso funcional à página de notícias. -->
-        </section> <!-- Encerra a seção de notícias. -->
+        <section class="papeis-projeto" id="noticias" aria-labelledby="titulo-papeis">
+            <div class="papeis-cabecalho">
+                <span class="papeis-etiqueta">FORMAÇÃO, PROPÓSITO E TRANSFORMAÇÃO</span>
+                <h2 id="titulo-papeis">Quem faz parte dessa história</h2>
+                <p>Toque em cada marca e conheça o seu papel nessa jornada.</p>
+            </div>
+            <div class="papeis-carrossel" aria-label="Conheça a origem do projeto">
+                <button class="papeis-seta" type="button" data-papeis-direcao="-1" aria-label="Ver cartão anterior">←</button>
+                <div class="papeis-lista" id="papeis-lista" role="region" aria-label="PROA, Conexão Segura e Serasa Experian" tabindex="0">
+                    <article class="papeis-cartao" data-papel="proa">
+                        <button class="papeis-abrir" type="button" aria-expanded="false" aria-controls="papel-proa" id="marca-proa">
+                            <span class="papeis-marca"><img class="papeis-logo-proa" src="./assets/index/proa-oficial.png" width="1345" height="357" alt="PROA" loading="lazy" decoding="async"></span>
+                            <span class="papeis-tipo">A formação</span>
+                            <span class="papeis-convite">Conheça o papel do Instituto PROA <span class="papeis-mais" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" focusable="false"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span></span>
+                        </button>
+                        <div class="papeis-resumo" id="papel-proa" role="region" aria-labelledby="marca-proa" hidden>
+                            <p>O Instituto PROA aproxima jovens da formação e do mercado de trabalho. Foi no programa Transforme-se que nossa equipe desenvolveu as habilidades para tirar esta ideia do papel.</p>
+                            <a href="https://www.proa.org.br/" target="_blank" rel="noopener noreferrer">Conheça o Instituto PROA <span aria-hidden="true">↗</span></a>
+                        </div>
+                    </article>
+                    <article class="papeis-cartao is-current" data-papel="conexao">
+                        <button class="papeis-abrir" type="button" aria-expanded="false" aria-controls="papel-conexao" id="marca-conexao">
+                            <span class="papeis-marca"><img class="papeis-logo-conexao" src="./assets/noticias-mapa/logo_header.png" width="1571" height="578" alt="Conexão Segura" loading="lazy" decoding="async"></span>
+                            <span class="papeis-tipo">O nosso projeto</span>
+                            <span class="papeis-convite">Conheça o propósito do Conexão <span class="papeis-mais" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" focusable="false"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span></span>
+                        </button>
+                        <div class="papeis-resumo" id="papel-conexao" role="region" aria-labelledby="marca-conexao" hidden>
+                            <p>Transformamos aprendizado em uma plataforma de informação cidadã. Notícias, mapas e relatos da comunidade ajudam as pessoas a conhecer melhor sua região e planejar seus caminhos.</p>
+                            <a href="./pages/SobreNós.html">Conheça nossa história <span aria-hidden="true">↗</span></a>
+                        </div>
+                    </article>
+                    <article class="papeis-cartao" data-papel="serasa">
+                        <button class="papeis-abrir" type="button" aria-expanded="false" aria-controls="papel-serasa" id="marca-serasa">
+                            <span class="papeis-marca"><img class="papeis-logo-serasa" src="./assets/index/serasa-experian-hd.png" width="223" height="99" alt="Serasa Experian" loading="lazy" decoding="async"></span>
+                            <span class="papeis-tipo">A oportunidade</span>
+                            <span class="papeis-convite">Conheça o papel da Serasa Experian <span class="papeis-mais" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" focusable="false"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span></span>
+                        </button>
+                        <div class="papeis-resumo" id="papel-serasa" role="region" aria-labelledby="marca-serasa" hidden>
+                            <p>A Serasa Experian promove o Transforme-se, uma iniciativa de qualificação profissional com instituições parceiras, entre elas o Instituto PROA. Essa oportunidade faz parte da jornada de formação da nossa equipe.</p>
+                            <a href="https://www.serasaexperian.com.br/transforme-se/" target="_blank" rel="noopener noreferrer">Conheça o Transforme-se <span aria-hidden="true">↗</span></a>
+                        </div>
+                    </article>
+                </div>
+                <button class="papeis-seta" type="button" data-papeis-direcao="1" aria-label="Ver próximo cartão">→</button>
+            </div>
+            <div class="papeis-indicadores" role="group" aria-label="Escolher cartão">
+                <button type="button" data-papeis-indice="0" aria-label="Ver Instituto PROA" aria-pressed="false"></button>
+                <button type="button" data-papeis-indice="1" aria-label="Ver Conexão Segura" aria-pressed="true"></button>
+                <button type="button" data-papeis-indice="2" aria-label="Ver Serasa Experian" aria-pressed="false"></button>
+            </div>
+            <p class="papeis-nota">Um projeto independente, criado por estudantes do programa Transforme-se.</p>
+        </section>
     </main> <!-- Encerra o conteúdo principal. -->
     <footer> <!-- Apresenta os links institucionais em um rodapé que cresce com o conteúdo. -->
         <div class="container"> <!-- Organiza as colunas do rodapé. -->
@@ -163,6 +199,7 @@
             </div> <!-- Encerra os textos legais. -->
         </div> <!-- Encerra a linha final do rodapé. -->
     </footer> <!-- Encerra o rodapé do site. -->
-    <script src="./js/carrossel-inicio.js?v=83b52d7711" defer></script>
+    <script src="./js/carrossel-inicio.js?v=6a3946cf32" defer></script>
+    <script src="./js/papeis-projeto.js?v=122fb2e8c1" defer></script>
 </body> <!-- Encerra o conteúdo visível. -->
 </html> <!-- Encerra o documento HTML. -->

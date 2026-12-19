@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="shortcut icon" href="../assets/Favicon.png" type="image/x-icon">
-  <link rel="stylesheet" href="../css/noticias.css?v=1f24767be0">
+  <link rel="stylesheet" href="../css/noticias.css?v=2b7bc0ce28">
   <link rel="stylesheet" href="../css/cabecalho-interno.css?v=57c03fedc8"> <!-- Compartilha o cabeçalho usado em Ferramentas. -->
   <!-- MAPA: estilos padrão da biblioteca MapLibre + o CSS do mapa deste site -->
   <link href="https://unpkg.com/maplibre-gl@3.6.2/dist/maplibre-gl.css" rel="stylesheet">
@@ -186,7 +186,7 @@
       </header> <!-- Encerra o cabeçalho da janela. -->
         <div class="comunidade-post-conversa"> <!-- Permite rolar a conversa separadamente no desktop. -->
           <p id="comunidade-post-texto"></p>
-          <a id="comunidade-ver-no-mapa" hidden>Ver no mapa</a> <!-- Liga a publicação ao ponto marcado. --> <!-- Recebe o texto completo da publicação. -->
+          <a id="comunidade-ver-no-mapa" class="noticia-link-mapa" hidden><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3V6Zm6-3v15M15 6v15" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Ver no mapa</span></a> <!-- Liga a publicação ao ponto marcado. --> <!-- Recebe o texto completo da publicação. -->
           <h3 id="comunidade-titulo-conversa">Comentários</h3> <!-- Identifica a conversa do post aberto. -->
           <div id="comunidade-post-comentarios"></div> <!-- Recebe apenas os comentários deste post. -->
         </div> <!-- Encerra a área rolável da conversa. -->
@@ -394,7 +394,7 @@
   <!-- Carrega o JavaScript no fim do body (assim o HTML já existe quando o script roda). Ele cuida dos filtros, curtidas, comentários e barra ao vivo -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.89.0/dist/umd/supabase.js"></script>
   <script src="../js/header-conta.js?v=39a40689f5"></script> <!-- Sincroniza a sessão deste cabeçalho. -->
-  <script src="../js/noticias.js?v=33afeea93e"></script>
+  <script src="../js/noticias.js?v=1703eb96d5"></script>
   <!-- MAPA: primeiro a biblioteca MapLibre e depois o mapa.js (a biblioteca precisa vir ANTES) -->
   <script src="https://unpkg.com/maplibre-gl@3.6.2/dist/maplibre-gl.js"></script>
   <script src="../js/mapa.js?v=e8ae07ca63"></script>
