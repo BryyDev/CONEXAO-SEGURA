@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0"> <!-- Usa a largura do dispositivo sem impedir que a pessoa amplie a página. -->
     <meta name="description" content="Informação e ferramentas para escolher caminhos mais seguros no seu dia a dia."> <!-- Resume a finalidade da página inicial. -->
     <link rel="icon" href="./assets/Favicon.png" type="image/png"> <!-- Mantém o favicon PNG usado no restante do site. -->
-    <link rel="stylesheet" href="css/index.css?v=b68f528795"> <!-- Carrega os estilos exclusivos da página inicial. -->
+    <link rel="stylesheet" href="css/index.css?v=c86ecbb27b"> <!-- Carrega os estilos exclusivos da página inicial. -->
     <link rel="preconnect" href="https://fonts.googleapis.com"> <!-- Antecipa a conexão com o serviço de fontes. -->
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin> <!-- Prepara a conexão que entrega os arquivos da fonte. -->
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;900&display=swap" rel="stylesheet"> <!-- Carrega somente os pesos de Poppins usados nesta página. -->
@@ -82,7 +82,14 @@
                         <p>Com conta gratuita, você pode encontrar, personalizar e navegar facilmente por aventuras ao ar livre sem fim.</p> <!-- Deixa o navegador distribuir o texto sem uma quebra fixa para desktop. -->
                     </div> <!-- Encerra os textos da apresentação. -->
                     <div class="mockup"> <!-- Reserva uma área flexível para a imagem dos celulares. -->
-                        <img src="./assets/index/celulares.svg" width="472" height="529" alt="Prévia do Conexão Segura em dois celulares" loading="lazy" decoding="async"> <!-- Mantém a proporção da imagem e adia seu carregamento fora da primeira tela. -->
+                        <div class="previa-celulares" role="group" aria-label="Telas reais do Conexão Segura em dois celulares">
+                            <figure class="previa-celular previa-celular-mapa">
+                                <img src="./assets/index/previa-mapa-real.png" width="394" height="817" alt="Tela real do mapa do Conexão Segura na região da Praça da Sé" loading="lazy" decoding="async">
+                            </figure>
+                            <figure class="previa-celular previa-celular-noticias">
+                                <img src="./assets/index/previa-noticias-real.png" width="394" height="817" alt="Tela real de Notícias do Conexão Segura com categorias e manchetes da Agência Brasil" loading="lazy" decoding="async">
+                            </figure>
+                        </div> <!-- Usa capturas reais, sem recriar o conteúdo das telas. -->
                     </div> <!-- Encerra a área dos celulares. -->
                 </div> <!-- Encerra a composição de texto e imagem. -->
                 <section class="carrossel-videos" aria-label="Carrossel de vídeos">

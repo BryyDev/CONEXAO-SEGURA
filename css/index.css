@@ -683,3 +683,44 @@ footer { /* Organiza o rodapé sem limitar a altura do seu conteúdo. */
         left: 16%;
     }
 }
+
+/* Apresentação dos celulares com capturas reais do produto. */
+.sect2 .mockup .previa-celulares {
+    position: relative;
+    width: 100%;
+    max-width: 30rem;
+    aspect-ratio: 472 / 529;
+    isolation: isolate;
+}
+.sect2 .mockup .previa-celular {
+    position: absolute;
+    width: 44%;
+    margin: 0;
+    padding: 1%;
+    border: 1px solid #565656;
+    border-radius: clamp(12px, 2vw, 24px);
+    background: #17191c;
+    box-shadow: 0 14px 28px -14px rgb(0 0 0 / 45%), inset 0 0 0 1px #777;
+    overflow: hidden;
+}
+.sect2 .mockup .previa-celular img {
+    display: block;
+    width: 100%;
+    max-width: none;
+    height: auto;
+    border-radius: clamp(9px, 1.6vw, 19px);
+}
+.sect2 .mockup .previa-celular-mapa {
+    left: 8%;
+    top: 5%;
+    transform: rotate(-6deg);
+}
+.sect2 .mockup .previa-celular-noticias {
+    right: 7%;
+    top: 12%;
+    z-index: 1;
+    transform: rotate(6deg);
+}
+@media (max-width: 600px) {
+    .sect2 .mockup .previa-celulares { max-width: 22rem; }
+}
